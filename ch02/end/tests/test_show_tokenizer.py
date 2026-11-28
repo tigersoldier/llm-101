@@ -113,8 +113,10 @@ def test_stage_seven_feeds_tokenizer_ids_to_model() -> None:
     assert "vocab size      512" in output
     assert "parameters      12928" in output
     assert "ids (4)         [366, 185, 186, 21]" in output
+    assert "tokens          ['the cat sat ', 'on the ', 'ma', 't']" in output
     assert "logits shape    (1, 4, 512)" in output
     assert "ids (3)         [365, 184, 207]" in output
+    assert "tokens          ['小猫', '坐在', '垫子上']" in output
     assert "logits shape    (1, 3, 512)" in output
     assert "token           '乌龟放'" in output
     assert "reload match    True" in output

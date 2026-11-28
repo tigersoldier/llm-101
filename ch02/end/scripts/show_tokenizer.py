@@ -240,6 +240,10 @@ def _print_stage_seven() -> None:
         print()
         _line("text", text)
         _line(f"ids ({len(ids)})", ids)
+        _line(
+            "tokens",
+            [tokenizer.vocabulary[token_id] for token_id in ids],
+        )
         _line("logits shape", tuple(logits.shape))
         _line("argmax", argmax)
         _line("token", repr(tokenizer.vocabulary[argmax]))

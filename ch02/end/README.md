@@ -43,6 +43,7 @@ uv run pytest tests/test_samples.py -q
 - 中文 `小猫坐在垫子上`：7 个字符、9 个编号，其中 7 个 `<unk>`，`decoded` 是空字符串。
 - 手写合并：英文 13 个符号，加 `<bos>`/`<eos>` 是 15。
 - stage 4：英文 6 个 id、中文 5 个 id，`round trip` 为 `True`；`猫🦊` 是 4 个 id，默认解码为 `猫`；保存/加载后 `same encode` 为 `True`。
+- stage 7：词表 512、参数 12,928；每条样例在 ids 后输出 `tokens`，例如英文 `['the cat sat ', 'on the ', 'ma', 't']`、中文 `['小猫', '坐在', '垫子上']`，`reload match` 为 `True`。
 - `tests/test_show_tokenizer.py`：9 passed。
 - `uv run python scripts/tokenizer_report.py`：输出 512/143/366 和六行报告；英文样例 5.50、中文样例 2.33，留出句 1.50–3.90，3 个 `<unk>`。
 - `uv run pytest tests/test_tokenizer.py -q`：23 passed。
