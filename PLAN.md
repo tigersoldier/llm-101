@@ -349,7 +349,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 |2.1|第 1 章字符基线 + 手写片段合并占位|英文 24>16；中文 7 个 `<unk>`；手写合并后 13 个符号（加特殊 token 15）|
 |2.2|`merge_pair`、`count_pairs`、`learn_merges`|实际得到的合并（最多 16 条）；英文/中文符号序列|
 |2.3|`BPETokenizer.train`、词表顺序、特殊 token|实际词表大小；英文/中文 ids|
-|2.4|`encode`、`decode`、`save`、`load`|往返文本；未知字符的 `<unk>` 行为|
+|2.4|`encode`、`decode`；`save`/`load` 只给文件格式|往返文本；未知字符的 `<unk>` 行为|
 |2.5|`token_count`、`compression_ratio`、`unknown_count`、报告脚本|字符数、token 数、压缩率、OOV|
 |2.6|`GPTConfig.vocab_size` + 固定 id 回归|`[T, V]` logits、argmax；回归一致|
 
@@ -401,7 +401,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 1. 建 `ch02/start/` 与 `ch02/end/`：复制 `ch01/end/`，删除第 1 章专用文件，换 BPE 空壳与三个红测试。
 2. 写教学语料与 `samples/README.md`；跑 `test_samples.py`。
-3. 2.1 正文与 `show_tokenizer.py --stage 1`；2.2 合并算法；2.3 词表；2.4 编解码与保存/加载。
+3. 2.1 正文与 `show_tokenizer.py --stage 1`；2.2 合并算法；2.3 词表；2.4 编解码与保存/加载的文件格式。
 4. 2.5 指标与报告；2.6 模型接入、golden 回归与全章验收。
 5. 同步 `docs/course/ch02/index.md`、`mkdocs.yml`、`docs/glossary.md`、`docs/variables.md`，并补 `scripts/check_snapshots.py` 与 CI 章节矩阵。
 
@@ -415,7 +415,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 |BPE、子词、码点、相邻对、合并顺序|2.2|2.2 的合并算法|需要先有符号序列和频率|2.2 写全称、译名、来历和手算|
 |词表训练、特殊 token 顺序|2.3|2.3 的 `train`|需要先有合并列表|2.2 只讲合并，不讲词表训练和 id|
 |`encode`/`decode`、未知字符哨兵|2.4|2.4 的编码/解码|需要先有词表|2.3 只检查 `vocabulary`，不实现编解码|
-|保存/加载|2.4|2.4 的 `save`/`load`|需要完整 tokenizer|不放到 2.3|
+|保存/加载|2.4|2.4 的 `save`/`load` 格式说明|需要完整 tokenizer|不放到 2.3，不作为读者实现任务|
 |压缩率、OOV、序列长度|2.5|2.5 的报告|需要编码和留出句|2.4 只做往返与未知字符|
 |联合词表|2.5|2.5 的中英对比|需要两种语言都能编码|2.3 只建一份词表，2.5 才比较|
 |固定 id logits 回归|2.6|2.6 的测试|需要旧模型和 golden|不在 2.5 提前；不用新文本 id|
