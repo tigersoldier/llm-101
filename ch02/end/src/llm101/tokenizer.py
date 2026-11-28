@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
 
@@ -277,3 +278,54 @@ class BPETokenizer:
             merges=tuple(tuple(pair) for pair in payload["merges"]),
             special_tokens=tuple(payload["special_tokens"]),
         )
+
+
+@dataclass(frozen=True)
+class ReportRow:
+    """One row of a tokenizer evaluation report."""
+
+    label: str
+    chars: int
+    tokens: int
+    ratio: float
+    unknowns: int
+
+
+def token_count(tokenizer: BPETokenizer, text: str) -> int:
+    """Number of ids for ``text``, excluding BOS/EOS."""
+    return len(tokenizer.encode(text))
+
+
+def compression_ratio(tokenizer: BPETokenizer, text: str) -> float:
+    """Average number of code points per token; text must be non-empty."""
+    if not text:
+        raise ValueError("compression_ratio requires non-empty text")
+    return len(text) / token_count(tokenizer, text)
+
+
+def unknown_count(tokenizer: BPETokenizer, text: str) -> int:
+    """Number of ids equal to the tokenizer's unknown id."""
+    return sum(1 for token_id in tokenizer.encode(text) if token_id == tokenizer.unk_id)
+
+
+def build_report(
+    tokenizer: BPETokenizer,
+    items: Iterable[tuple[str, str]],
+) -> list[ReportRow]:
+    """Build report rows from ``(label, text)`` pairs."""
+    rows: list[ReportRow] = []
+    for label, text in items:
+        ids = tokenizer.encode(text)
+        tokens = len(ids)
+        rows.append(
+            ReportRow(
+                label=label,
+                chars=len(text),
+                tokens=tokens,
+                ratio=len(text) / tokens,
+                unknowns=sum(
+                    1 for token_id in ids if token_id == tokenizer.unk_id
+                ),
+            )
+        )
+    return rows

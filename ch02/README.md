@@ -47,7 +47,7 @@ ch02/
 |2.2|`merge_pair`、`count_pairs`、`learn_merges`|16 条合并；英文 5 个、中文 2 个片段|
 |2.3|`BPETokenizer.train`、词表顺序、特殊 token|512 个 token；英文 4、中文 3 个片段|
 |2.4|`encode`、`decode`；`save`/`load` 只给文件格式|英文 6、中文 5 个 id；未知字符留一个 `<unk>`；保存/加载一致|
-|2.5|`tokenizer_report.py`|英文/中文的字符数、token 数、压缩率、OOV|
+|2.5|`tokenizer_report.py`|英文 5.50、中文 2.33 压缩率；留出句 1.50–3.90；OOV 1 个|
 |2.6|`GPTConfig.vocab_size` + 固定 id 回归|`[T, V]` logits、argmax 片段；回归一致|
 
 2.1 只建立问题和基线，不引入 BPE 名称；2.2 才介绍 BPE 并实现合并；2.3 建好词表与编号顺序；2.4 完成文本 ↔ 编号；2.5 做评估；2.6 接回模型并收束全章。
@@ -158,7 +158,7 @@ uv run python scripts/show_tokenizer.py --stage 6
 - [x] 2.2 子词与相邻对合并（BPE）
 - [x] 2.3 训练词表：语料、特殊 token 与目标大小
 - [x] 2.4 编码与解码：接口与未知字符
-- [ ] 2.5 中英混合与词表评估
+- [x] 2.5 中英混合与词表评估
 - [ ] 2.6 接入模型、回归测试与交接
 
 ## 提交与发布

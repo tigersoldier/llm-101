@@ -16,7 +16,7 @@
 |`<eos>`|结束词元|end of sequence 的缩写；标出输入的结尾|[1.2](course/ch01/1.2.md)|
 |word-level|词级|以整词为切分单位，词表通常有几万到几十万个词|[1.2](course/ch01/1.2.md)|
 |RNN|循环神经网络|recurrent neural network；按时间步处理序列的神经网络|[1.2](course/ch01/1.2.md)|
-|OOV|未登录词|out-of-vocabulary；词表外的词，通常映射成 `<unk>`；正文首次定义在 2.5，1.2 的扩展阅读不算|第 2.5 节（待写）|
+|OOV|未登录词|out-of-vocabulary；正文首次定义在 2.5：编码时不在初始码点表里的码点，映射成 `<unk>`|[2.5](course/ch02/2.5.md)|
 |character-level|字符级|以单个字符为切分单位，本章词表有 68 个符号|[1.2](course/ch01/1.2.md)|
 |tensor|张量|多维数组；每一维长度固定，二维就是矩阵|[1.3](course/ch01/1.3.md)|
 |shape|形状|张量每一维的长度，如 `[T, C]`|[1.3](course/ch01/1.3.md)|
@@ -99,3 +99,5 @@
 |round trip|往返|文本编码成 id 再解码回文本；未知字符会丢失|[2.4](course/ch02/2.4.md)|
 |serialization|序列化、保存加载|把 tokenizer 的原料写成 JSON，加载时重建词表|[2.4](course/ch02/2.4.md)|
 |UTF-8|不译|Unicode 码点的字节编码；2.2 扩展阅读用于对比字节级 BPE|[2.2](course/ch02/2.2.md)|
+|compression ratio|压缩率|字符数除以 token 数；一个 token 平均覆盖多少码点|[2.5](course/ch02/2.5.md)|
+|fertility|切分率|平均每个词或字符被切成多少 token；与压缩率方向相反，统计单位可能不同|[2.5](course/ch02/2.5.md)|

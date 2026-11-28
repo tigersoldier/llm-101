@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="380" style="width:100%;height:auto" viewBox="0 0 820 380" role="img" aria-labelledby="title desc">
+<title id="title">压缩率：字符数除以 token 数</title>
+<desc id="desc">英文样例 5.50，中文样例 2.33；留出句压缩率在 1.50 到 3.90 之间。数值来自 stage 5 报告。</desc>
+<rect width="820" height="380" fill="#ffffff"/>
+<text x="28" y="34" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="600" fill="#1f2937">压缩率：字符数除以 token 数</text>
+<text x="28" y="58" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#64748b">数值来自 stage 5 报告；英文样例 5.50，中文样例 2.33，留出句 1.50–3.90。</text>
+<text x="28" y="106" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">英文样例</text>
+<rect x="190" y="86" width="485.8" height="28" rx="4" fill="#3b6ea5"/>
+<text x="683.8" y="105" font-family="ui-monospace, monospace" font-size="11" fill="#334155">5.50</text>
+<text x="28" y="148" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">英文留出 1</text>
+<rect x="190" y="128" width="176.7" height="28" rx="4" fill="#93c5fd"/>
+<text x="374.7" y="147" font-family="ui-monospace, monospace" font-size="11" fill="#334155">2.00</text>
+<text x="28" y="190" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">英文留出 2</text>
+<rect x="190" y="170" width="344.5" height="28" rx="4" fill="#93c5fd"/>
+<text x="542.5" y="189" font-family="ui-monospace, monospace" font-size="11" fill="#334155">3.90</text>
+<text x="28" y="232" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">中文样例</text>
+<rect x="190" y="212" width="205.8" height="28" rx="4" fill="#c2410c"/>
+<text x="403.8" y="231" font-family="ui-monospace, monospace" font-size="11" fill="#334155">2.33</text>
+<text x="28" y="274" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">中文留出 1</text>
+<rect x="190" y="254" width="141.3" height="28" rx="4" fill="#fdba74"/>
+<text x="339.3" y="273" font-family="ui-monospace, monospace" font-size="11" fill="#334155">1.60</text>
+<text x="28" y="316" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">中文留出 2</text>
+<rect x="190" y="296" width="132.5" height="28" rx="4" fill="#fdba74"/>
+<text x="330.5" y="315" font-family="ui-monospace, monospace" font-size="11" fill="#334155">1.50</text>
+<line x1="190" y1="340" x2="720" y2="340" stroke="#64748b" stroke-width="1.4"/>
+<line x1="190.0" y1="340" x2="190.0" y2="346" stroke="#64748b"/>
+<text x="190.0" y="364" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#475569">0</text>
+<line x1="278.3" y1="340" x2="278.3" y2="346" stroke="#64748b"/>
+<text x="278.3" y="364" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#475569">1</text>
+<line x1="366.7" y1="340" x2="366.7" y2="346" stroke="#64748b"/>
+<text x="366.7" y="364" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#475569">2</text>
+<line x1="455.0" y1="340" x2="455.0" y2="346" stroke="#64748b"/>
+<text x="455.0" y="364" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#475569">3</text>
+<line x1="543.3" y1="340" x2="543.3" y2="346" stroke="#64748b"/>
+<text x="543.3" y="364" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#475569">4</text>
+<line x1="631.7" y1="340" x2="631.7" y2="346" stroke="#64748b"/>
+<text x="631.7" y="364" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#475569">5</text>
+<line x1="720.0" y1="340" x2="720.0" y2="346" stroke="#64748b"/>
+<text x="720.0" y="364" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#475569">6</text>
+<text x="455.0" y="378" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">压缩率 R = 字符数 / token 数</text>
+</svg>

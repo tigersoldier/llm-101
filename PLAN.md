@@ -461,3 +461,5 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 - 2026-11-27：删除 2.3 的词表增长图（原图 2.3-2）；该图对理解词表训练算法没有额外作用，保留下来的 2.3-1 已说明 3+143+366。
 
 - 2026-11-27：2.4 已写完：`encode`/`decode`/`save`/`load`、哨兵与未知字符、stage 4、8 项测试与 4 张图；`ch02/end` 55 passed。
+
+- 2026-11-27：2.5 已写完：指标函数、`ReportRow`/`build_report`、stage 5、`tokenizer_report.py`、3 张图；`ch02/end` 61 passed。

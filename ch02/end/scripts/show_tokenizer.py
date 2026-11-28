@@ -1,6 +1,6 @@
 """Print the tokenizer pipeline state after a given section.
 
-Stages 1–4 are implemented through section 2.4; later sections add stages 5–6.
+Stages 1–5 are implemented through section 2.5; section 2.6 adds the model report.
 """
 
 from __future__ import annotations
@@ -13,11 +13,13 @@ from llm101.baseline import (
     CHINESE_SAMPLE,
     ENGLISH_SAMPLE,
     BaselineReport,
-    build_report,
     context_error,
 )
+from llm101.baseline import (
+    build_report as build_baseline_report,
+)
 
-from llm101.tokenizer import BPETokenizer, Pair, learn_merges, merge_pair
+from llm101.tokenizer import BPETokenizer, Pair, build_report, learn_merges, merge_pair
 
 SAMPLES_DIR = Path(__file__).resolve().parents[1] / "samples"
 DEMO_TEXTS: tuple[str, ...] = (
@@ -151,14 +153,48 @@ def _print_stage_four() -> None:
     )
 
 
+def _report_items() -> list[tuple[str, str]]:
+    items = [
+        ("英文样例", ENGLISH_SAMPLE),
+        ("中文样例", CHINESE_SAMPLE),
+    ]
+    for index, line in enumerate(
+        (SAMPLES_DIR / "heldout_english.txt").read_text(encoding="utf-8").splitlines(),
+        start=1,
+    ):
+        items.append((f"英文留出 {index}", line))
+    for index, line in enumerate(
+        (SAMPLES_DIR / "heldout_chinese.txt").read_text(encoding="utf-8").splitlines(),
+        start=1,
+    ):
+        items.append((f"中文留出 {index}", line))
+    return items
+
+
+def _print_stage_five() -> None:
+    tokenizer = BPETokenizer.train(_load_training_texts(), 512, min_frequency=2)
+    rows = build_report(tokenizer, _report_items())
+    print("stage 5 | tokenizer metrics")
+    _line("vocab size", tokenizer.vocab_size)
+    for row in rows:
+        _line(
+            row.label,
+            f"chars={row.chars} tokens={row.tokens} "
+            f"ratio={row.ratio:.2f} unk={row.unknowns}",
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, default=1)
     args = parser.parse_args()
 
-    if args.stage not in (1, 2, 3, 4):
-        parser.error("only --stage 1 to 4 are implemented through section 2.4")
+    if args.stage not in (1, 2, 3, 4, 5):
+        parser.error("only --stage 1 to 5 are implemented through section 2.5")
 
+    if args.stage == 5:
+        _print_stage_five()
+        return
     if args.stage == 4:
         _print_stage_four()
         return
@@ -172,7 +208,7 @@ def main() -> None:
     print("stage 1 | character baseline + hand merge")
     for text in (ENGLISH_SAMPLE, CHINESE_SAMPLE):
         print()
-        _print_report(build_report(text))
+        _print_report(build_baseline_report(text))
 
 
 if __name__ == "__main__":

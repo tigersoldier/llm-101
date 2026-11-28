@@ -84,3 +84,13 @@ def test_stage_four_encodes_decodes_and_saves() -> None:
     assert "unknown text    猫🦊" in output
     assert "decoded         '猫'" in output
     assert "same encode     True" in output
+
+
+def test_stage_five_reports_compression_and_oov() -> None:
+    output = _run_stage(5)
+
+    assert "stage 5 | tokenizer metrics" in output
+    assert "英文样例" in output
+    assert "ratio=5.50 unk=0" in output
+    assert "中文留出 1" in output
+    assert "unk=1" in output
