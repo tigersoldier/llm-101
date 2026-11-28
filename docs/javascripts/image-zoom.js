@@ -19,6 +19,15 @@
     return Math.min(high, Math.max(low, value));
   }
 
+  function isSvgSource(src) {
+    try {
+      const pathname = new URL(src, document.baseURI).pathname;
+      return pathname.toLowerCase().endsWith(".svg");
+    } catch {
+      return false;
+    }
+  }
+
   function applyTransform() {
     zoomCanvas.style.transform =
       `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale})`;
@@ -88,7 +97,7 @@
     document.body.classList.add("image-zoom-open");
     closeButton.focus({ preventScroll: true });
 
-    if (!src.toLowerCase().endsWith(".svg")) {
+    if (!isSvgSource(src)) {
       showImageFallback(src, alt);
       return;
     }
