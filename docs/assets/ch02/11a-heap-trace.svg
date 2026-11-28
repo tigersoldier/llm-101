@@ -41,10 +41,10 @@
 <text x="167.0" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">ab</text>
 <rect x="188" y="270" width="24" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
 <text x="200.0" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">c</text>
-<rect x="420" y="270" width="110" height="28" rx="5" fill="#fff7ed" stroke="#c2410c"/>
-<text x="475.0" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#7c2d12">(1, b+c)</text>
-<line x1="420" y1="298" x2="530" y2="270" stroke="#c2410c" stroke-width="1.6"/>
-<text x="475" y="314" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#c2410c">过期</text>
+<rect x="420" y="270" width="110" height="28" rx="5" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+<text x="475.0" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#9a3412">(1, b+c)</text>
+<rect x="451" y="303" width="48" height="16" rx="8" fill="#ffedd5" stroke="#c2410c"/>
+<text x="475" y="315" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#9a3412">过期</text>
 <rect x="540" y="270" width="110" height="28" rx="5" fill="#eff6ff" stroke="#3b6ea5"/>
 <text x="595.0" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">(2, ab+c)</text>
 <text x="680" y="288" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">弹出 rank 1</text>
@@ -52,8 +52,9 @@
 <text x="28" y="369" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">3</text>
 <rect x="150" y="350" width="44" height="28" rx="5" fill="#ede9fe" stroke="#6d28d9"/>
 <text x="172.0" y="369" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#3b0764">abc</text>
+<text x="420" y="369" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#94a3b8">（空）</text>
 <text x="680" y="368" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">弹出 rank 2，合并 ab+c→abc</text>
 <text x="680" y="384" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">堆空，结束</text>
 <text x="28" y="462" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#14532d">输出：abc</text>
-<text x="28" y="484" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#64748b">红色斜线和“过期”是弹出时才发现失效的堆项；每个节点只参与常数次入堆。</text>
+<text x="28" y="484" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#64748b">橙色框和“过期”标签是弹出时才发现失效、随即丢弃的堆项；每个节点只参与常数次入堆。</text>
 </svg>
