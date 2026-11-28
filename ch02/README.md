@@ -47,7 +47,7 @@ ch02/
 |2.2|`merge_pair`、`count_pairs`、`learn_merges`|16 条合并；英文 5 个、中文 2 个片段|
 |2.3|`BPETokenizer.train`、词表顺序、特殊 token|512 个 token；英文 4、中文 3 个片段|
 |2.4|`encode`、`decode`；`save`/`load` 只给文件格式|英文 6、中文 5 个 id；未知字符留一个 `<unk>`；保存/加载一致|
-|2.5|`tokenizer_report.py`|英文 5.50、中文 2.33 压缩率；留出句 1.50–3.90；OOV 1 个|
+|2.5|`tokenizer_report.py`|英文 5.50、中文 2.33 压缩率；留出句 1.50–3.90；3 个 `<unk>`|
 |2.6|`GPTConfig.vocab_size` + 固定 id 回归|`[T, V]` logits、argmax 片段；回归一致|
 
 2.1 只建立问题和基线，不引入 BPE 名称；2.2 才介绍 BPE 并实现合并；2.3 建好词表与编号顺序；2.4 完成文本 ↔ 编号；2.5 做评估；2.6 接回模型并收束全章。
@@ -130,7 +130,7 @@ uv run python scripts/show_tokenizer.py --stage 6
 
 ## 术语与引入时机
 
-每节写完把新术语补进 `docs/glossary.md`（BPE、子词、码点、相邻对、合并、合并顺序、字节级 BPE、WordPiece、Unigram、联合词表、压缩率、OOV），把短变量补进 `docs/variables.md`（$V$、$A$、$M$、$R$、$N$；$T$ 在 tokenizer 章节表示 token 数）。第 2 章的值单独成列或成节，不覆盖第 1 章的取值。
+每节写完把新术语补进 `docs/glossary.md`（BPE、子词、码点、相邻对、合并、合并顺序、字节级 BPE、WordPiece、Unigram、联合词表、压缩率、OOV），把短变量补进 `docs/variables.md`（$V$、$A$、$M$、$N$、$R$）。第 2 章的值单独成列或成节，不覆盖第 1 章的取值。
 
 |术语/概念|首次出现|处理|
 |---|---|---|
@@ -138,7 +138,7 @@ uv run python scripts/show_tokenizer.py --stage 6
 |BPE、子词、码点、相邻对、合并顺序|2.2|BPE 写全称 Byte Pair Encoding 与中文译名；码点写 Unicode code point|
 |词表训练、特殊 token 顺序、`<unk>`/`<bos>`/`<eos>`|2.3|特殊 token 已在第 1 章出现；这里只定顺序与 id|
 |重放合并、未知字符、保存/加载|2.4|未知字符行为与第 1 章一致：一个码点一个 `<unk>`，解码默认跳过|
-|联合词表、压缩率、OOV、序列长度|2.5|OOV 只在 1.2 扩展阅读出现，不算正文定义；2.5 正文第一次给出定义并量化|
+|联合词表、压缩率、OOV、序列长度|2.5|OOV 在 1.2 扩展阅读出现过，但不算正文定义；2.5 正文第一次给出完整定义并量化|
 |固定 id logits 回归|2.6|只用旧配置和手写 id，不用新文本 id|
 |`<pad>`|推迟|本章不加；到真正需要补齐序列的章节再引入|
 |字节级 BPE|2.2 扩展阅读|只解释与码点级的差别，不实现|

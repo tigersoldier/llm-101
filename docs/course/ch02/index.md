@@ -32,7 +32,7 @@
 |2.2|`merge_pair`、`count_pairs`、`learn_merges`|16 条合并；英文 5 个、中文 2 个片段|
 |2.3|`BPETokenizer.train`、词表、特殊 token|512 个 token；英文 4、中文 3 个片段|
 |2.4|`encode`、`decode`；`save`/`load` 只给文件格式|英文 6、中文 5 个 id；未知字符留一个 `<unk>`；保存/加载一致|
-|2.5|`tokenizer_report.py`|英文 5.50、中文 2.33 压缩率；留出句 OOV 1 个|
+|2.5|`tokenizer_report.py`|英文 5.50、中文 2.33 压缩率；留出句 3 个 `<unk>`|
 |2.6|`GPTConfig.vocab_size` + 固定 id 回归|`[T, V]` logits、argmax；回归一致|
 
 2.1 只建立问题和基线，不引入 BPE 名称；2.2 才介绍并实现合并；2.3 建好词表与编号顺序；2.4 完成文本与编号互转；2.5 做评估；2.6 接回模型并收束全章。模型架构不变，本章不重画 `architecture-N.svg`。
