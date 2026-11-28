@@ -59,7 +59,7 @@ ch02/
 ├── README.md          # 章节总览、小节清单、写作流程
 ├── sections/          # 7 个小节的计划
 ├── start/             # BPE 空壳 + 3 个红测试；samples/ 是 2.3 教学语料
-└── end/               # 2.1 完成态；BPE、链表编码、报告与回归随 2.2–2.7 加入
+└── end/               # 本章完成态；含 2.1 基线与 2.2–2.7 的 BPE、链表编码、报告和回归
 ```
 
 - 修改：`tokenizer.py`；新增 `scripts/show_tokenizer.py`、`scripts/tokenizer_report.py`、`tests/test_regression.py`、`tests/data/ch01-logits.json`、`samples/`。
