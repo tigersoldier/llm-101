@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="438" style="width:100%;height:auto" viewBox="0 0 900 438" role="img" aria-labelledby="title desc">
 <title id="title">自动机路线：一个玩具换能器</title>
-<desc id="desc">玩具合并表 a+b→ab、ab+c→abc；输入 abc 时，换能器从 q0 读 a 到 q1、读 b 到 q2、读 c 到 q3，转移本身不输出；停在接受状态 q1/q2/q3 的结束输出分别是 a/ab/abc，所以输入 abc 输出 abc。只画这一条接受路径，失败回退和未知字符状态从略。</desc>
+<desc id="desc">本节玩具合并表 rank 0 a+b→ab、rank 1 b+c→bc、rank 2 ab+c→abc；输入 abc 时，换能器从 q0 读 a 到 q1、读 b 到 q2、读 c 到 q3，转移本身不输出；停在接受状态 q1/q2/q3 的结束输出分别是 a/ab/abc，所以输入 abc 输出 abc。图中只画 abc 这一条接受路径，rank 1 的 b+c 不在这条路径上；失败回退和未知字符状态从略。</desc>
 <rect width="900" height="438" fill="#ffffff"/>
 <text x="28" y="34" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="600" fill="#1f2937">自动机路线：一个玩具换能器</text>
-<text x="28" y="58" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#64748b">玩具合并表：rank 0 a+b→ab，rank 1 ab+c→abc；输入 abc 沿 q0→q1→q2→q3 扫描。</text>
+<text x="28" y="58" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#64748b">本节玩具合并表：rank 0 a+b→ab，rank 1 b+c→bc，rank 2 ab+c→abc；图中只画输入 abc 的接受路径，rank 1 不在这条路径上。</text>
 <text x="28" y="76" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#64748b">双圈是接受状态；状态下方是输入停在这里时的结束输出。</text>
 <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#64748b"/></marker><marker id="arrow-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#3b6ea5"/></marker></defs>
 <line x1="100" y1="150" x2="148" y2="150" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
