@@ -17,7 +17,7 @@
 |4|[注意力、block 与整模型反向](ch04/index.md)|大纲|softmax 雅可比、因果 mask、多头、残差/Pre-LN、绑定权重梯度|
 |5|[优化器](ch05/index.md)|大纲|SGD、AdamW、偏差修正、weight decay、梯度裁剪、状态保存|
 |6|[训练循环](ch06/index.md)|大纲|小模型 + 教学语料，loss/perplexity、诊断指标、过拟合 sanity check|
-|7|[真实语料与最终 tokenizer](ch07/index.md)|大纲|TinyStories 中英、哈希切分、去重/配比、BPE 8192、token 流、许可|
+|7|[真实语料与最终 tokenizer](ch07/index.md)|大纲|TinyStories 中英、哈希切分、去重/配比观察、预切分 A/B/C、BPE 8192、token 流、许可|
 |8|[缩放与预算](ch08/index.md)|大纲|最终配置 256/4/4/1024/128、5,289,472 参数、FLOPs/激活内存、初始化|
 |9|[推理与生成](ch09/index.md)|大纲|贪心、temperature、top-k、EOS、上下文截断；不做 KV cache|
 |10|[限时训练、checkpoint 与续训](ch10/index.md)|大纲|按时长停止、信号安全保存、恢复、metrics/样例 artifact|

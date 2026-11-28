@@ -115,15 +115,15 @@ final/                    # 与 ch11/end 逐字节一致
 
 ### 第 7 章 真实语料与最终 tokenizer
 
-- 增量：`corpus.py`、`scripts/download_datasets.py`、`scripts/prepare_training_data.py`；固定修订号与 SHA-256；中文归档的哈希切分；去重/过滤；中英配比；BPE 8192；轻量预切分 A/B；并行编码；int32 `TokenStream`；manifest；许可讨论。
-- 内容：故事边界与 `BOS`/`EOS`；随机窗口跨故事；无语言控制 token；token 预算与语言覆盖计数；tokenizer 压缩率、覆盖率/fertility 与 OOV。
-- tokenizer 方案（7.4 做 A/B，不直接照搬大模型配置）：
+- 增量：`corpus.py`、`scripts/download_datasets.py`、`scripts/prepare_training_data.py`、`scripts/compare_tokenizers.py`；固定修订号与 SHA-256；中文归档的哈希切分；去重/过滤；语言配比观察；完整字符表 + 512 篇/语言 reservoir 合并训练；BPE 8192；轻量预切分 A/B 与字节级 C 参照；并行编码；int32 `TokenStream`；`comparison.json` 与 tokenizer/experiment manifest；许可讨论。
+- 内容：故事边界与 `BOS`/`EOS`；随机窗口跨故事；无语言控制 token；token 预算与语言覆盖计数；tokenizer 压缩率、覆盖率/fertility 与 OOV；语言配比只观察，不下采样。
+- tokenizer 方案（7.4–7.5 做 A/B/C，A/B 是预切分实验，C 是字节级参照）：
   - **A（第 2 章基线）**：码点级 BPE，无预切分；空格是普通码点，可能跨空格合并。
   - **B（推荐默认）**：码点级 BPE + 轻量预切分：按字母/数字块、标点和空白切块，空格附着到后一块，只在块内合并；训练和编码必须使用同一规则。中文连续汉字作为一个块，再在块内 BPE；不做英文词级分词。
-  - **C（行业参考/备选）**：byte-level BPE + 预切分；只作为对照，不默认采用。8192 词表对中文字节级可能偏小，若采用必须同时评估更大词表或 byte fallback。
+  - **C（行业参考/备选）**：byte-level BPE + 预切分；只作为对照，不默认采用。字节级天然覆盖任意 UTF-8，OOV 为 0，不与 A/B 的覆盖率/OOV 同表比较；C 只在 8192 预算下评估，若不如 A/B 就拒绝，不把词表变更留到第 8 章。
   - 不做英文词级分词、词干化/lemmatization，也不引入 jieba/spaCy 式分词；这些都不是现代 decoder-only LLM tokenizer 的主流做法。
-  - 选择依据：固定 token 预算下的压缩率、fertility、覆盖率/OOV、序列长度、下游 loss/PPL，以及实现复杂度；A/B 结果和选择理由写入 manifest 与正文。默认采用 B，若 A 在指标上更好则保留 A；不要静默切换方案。
-- 验收：manifest 可复现；token 数与词表尺寸记录；抽样解码正确；`TokenStream` 批次形状正确；预切分 A/B 的对比表与最终选择有记录；许可说明齐全。
+  - 选择依据：固定 token 预算下的分语言压缩率、fertility、覆盖率/OOV、序列长度和实现复杂度；正式下游 loss/PPL 留给第 10/11 章。A/B/C 各方案结果写入 `data/processed/tokenizers/comparison.json`，选择理由和 tokenizer 路径/SHA-256 写入 tokenizer manifest。默认采用 B，若 A 在指标上更好则保留 A；C 只作参照，不静默切换方案。
+- 验收：tokenizer manifest 与 experiment manifest 可复现；token 数与词表尺寸记录；抽样解码正确；`TokenStream` 批次形状正确；预切分 A/B/C 比较产物、tokenizer manifest 与最终选择有记录；许可说明齐全。
 - 不做什么：不训练（第 10 章）；不缩放（第 8 章）；不在第 2 章引入预切分。
 
 ### 第 8 章 缩放与预算
@@ -165,7 +165,7 @@ final/                    # 与 ch11/end 逐字节一致
 ## 7. 数据与许可边界
 
 - 第 1 章使用内置的 6 行示例；第 2 章建立英中教学语料（数百条，自写或明确许可），供第 2–6 章使用，不嵌入任何数据集原文，避免把 CDLA-Sharing 内容带进代码仓库。
-- 第 7 章起接入真实语料：英文 `roneneldan/TinyStories`、中文 `52AI/TinyStoriesZh`，沿用现有 SHA-256 固定与哈希切分，并补去重/过滤、语言配比和 token 预算。
+- 第 7 章起接入真实语料：英文 `roneneldan/TinyStories`、中文 `52AI/TinyStoriesZh`，沿用现有 SHA-256 固定与哈希切分，并补去重/过滤、语言配比观察和 token 预算。
 - 第 7 章开始讨论数据许可；权重再发布仍需先完成上游许可复核，在结论明确前只发布代码与文档。
 
 ## 8. 工程约束
@@ -475,4 +475,4 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 - 2026-11-28：插入新 2.5“加速 encode：双向链表与最小堆”；原 2.5 评估顺移为 2.6，原 2.6 模型接入顺移为 2.7。新增 `encode_naive` 对照、`test_linked_encode.py`、`12-linked-list.svg`，并把原堆/自动机示意图改为 13/14、原 12–16 顺移为 15–19；stage 5/6/7 顺移。
 
-- 2026-11-28：确定 tokenizer 预切分方案：不做英文词级分词/词干化；第 7 章 7.4 做“无预切分”“轻量预切分”“字节级 BPE”A/B，默认采用码点级 BPE + 轻量预切分，按压缩率、覆盖率、序列长度和下游 PPL 决定，并记录选择理由。
+- 2026-11-28：确定 tokenizer 预切分方案：不做英文词级分词/词干化；第 7 章 7.4–7.5 做 A/B/C，其中 A/B 是码点级预切分对比，C 是字节级参照；默认采用码点级 BPE + 轻量预切分，按分语言压缩率、覆盖率/OOV、序列长度决定，正式下游 PPL 留给第 10/11 章，并记录选择理由。
