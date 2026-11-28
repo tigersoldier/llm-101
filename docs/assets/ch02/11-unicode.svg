@@ -1,22 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="308" style="width:100%;height:auto" viewBox="0 0 820 308" role="img" aria-labelledby="title desc">
-<title id="title">码点与 UTF-8 字节</title>
-<desc id="desc">猫是一个码点，UTF-8 是 E7 8C AB 三个字节；另一个字符可以是 U+1F98A，UTF-8 是 F0 9F A6 8A 四个字节。码点级 BPE 把一个字符当一个初始符号，字节级 BPE 把每个字节当一个符号。</desc>
-<rect width="820" height="308" fill="#ffffff"/>
-<text x="28" y="34" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="600" fill="#1f2937">码点与 UTF-8 字节</text>
-<text x="28" y="58" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#64748b">同一个字符的两种表示；本章从码点开始，字节级 BPE 只作扩展阅读。</text>
-<text x="28" y="104" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">字符</text>
-<rect x="437.0" y="86" width="26" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
-<text x="450.0" y="106" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">猫</text>
-<text x="28" y="166" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">码点</text>
-<rect x="413.0" y="148" width="74" height="30" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
-<text x="450.0" y="168" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">U+732B</text>
-<text x="28" y="228" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">UTF-8 字节</text>
-<rect x="396.0" y="210" width="34" height="30" rx="5" fill="#ffedd5" stroke="#c2410c"/>
-<text x="413.0" y="230" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#7c2d12">E7</text>
-<rect x="433.0" y="210" width="34" height="30" rx="5" fill="#ffedd5" stroke="#c2410c"/>
-<text x="450.0" y="230" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#7c2d12">8C</text>
-<rect x="470.0" y="210" width="34" height="30" rx="5" fill="#ffedd5" stroke="#c2410c"/>
-<text x="487.0" y="230" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#7c2d12">AB</text>
-<text x="28" y="272" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#64748b">另一个字符同理：一个码点 U+1F98A，UTF-8 是 F0 9F A6 8A 四个字节。</text>
-<text x="28" y="290" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#64748b">码点级把整个字符当一个初始符号；字节级按 UTF-8 切分，“猫”是 3 个字节符号，U+1F98A 是 4 个。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="300" style="width:100%;height:auto" viewBox="0 0 700 300" role="img" aria-labelledby="title desc">
+<title id="title">码点与 UTF-8 字节：3 字节与 4 字节</title>
+<desc id="desc">左边是猫，U+732B，UTF-8 为 E7 8C AB 三个字节；右边是另一个字符 U+1F98A，UTF-8 为 F0 9F A6 8A 四个字节。码点级 BPE 把整个字符当一个初始符号，字节级 BPE 把每个字节当一个符号。</desc>
+<rect width="700" height="300" fill="#ffffff"/>
+<text x="28" y="34" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="600" fill="#1f2937">码点与 UTF-8 字节：3 字节与 4 字节</text>
+<text x="28" y="58" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#64748b">左边是猫；右边是另一个字符。问号只是占位，避免依赖 emoji 字体。</text>
+
+<text x="190" y="86" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#1f2937">猫（U+732B）</text>
+<text x="520" y="86" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#1f2937">另一个字符（U+1F98A）</text>
+
+<text x="28" y="118" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">字符</text>
+<rect x="177" y="100" width="26" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="190" y="120" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">猫</text>
+<rect x="507" y="100" width="26" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="520" y="120" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">?</text>
+
+<text x="28" y="178" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">码点</text>
+<rect x="153" y="160" width="74" height="30" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
+<text x="190" y="180" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">U+732B</text>
+<rect x="483" y="160" width="74" height="30" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
+<text x="520" y="180" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">U+1F98A</text>
+
+<text x="28" y="238" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">UTF-8 字节</text>
+<rect x="133" y="220" width="34" height="30" rx="5" fill="#ffedd5" stroke="#c2410c"/>
+<text x="150" y="240" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#7c2d12">E7</text>
+<rect x="170" y="220" width="34" height="30" rx="5" fill="#ffedd5" stroke="#c2410c"/>
+<text x="187" y="240" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#7c2d12">8C</text>
+<rect x="207" y="220" width="34" height="30" rx="5" fill="#ffedd5" stroke="#c2410c"/>
+<text x="224" y="240" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#7c2d12">AB</text>
+<rect x="453" y="220" width="34" height="30" rx="5" fill="#ffedd5" stroke="#c2410c"/>
+<text x="470" y="240" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#7c2d12">F0</text>
+<rect x="490" y="220" width="34" height="30" rx="5" fill="#ffedd5" stroke="#c2410c"/>
+<text x="507" y="240" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#7c2d12">9F</text>
+<rect x="527" y="220" width="34" height="30" rx="5" fill="#ffedd5" stroke="#c2410c"/>
+<text x="544" y="240" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#7c2d12">A6</text>
+<rect x="564" y="220" width="34" height="30" rx="5" fill="#ffedd5" stroke="#c2410c"/>
+<text x="581" y="240" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#7c2d12">8A</text>
+
+<text x="28" y="274" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#64748b">左边 3 个字节符号；右边 4 个。码点级 BPE 一个字符一个初始符号；字节级 BPE 一个字节一个符号。</text>
+<text x="28" y="292" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#64748b">右侧没有画出真实字形，只用 U+1F98A 和问号表示“另一个字符”。</text>
 </svg>
