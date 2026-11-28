@@ -7,8 +7,9 @@
 - 2.2：实现相邻对合并、频率统计和合并顺序。
 - 2.3：建立英中教学语料，训练约 512 个 token 的联合词表。
 - 2.4：实现编码、解码、未知字符和保存/加载。
-- 2.5：统计压缩率、OOV 与序列长度。
-- 2.6：接回 `TinyGPT`，用固定 id logits 回归证明模型代码没变。
+- 2.5：用双向链表和最小堆优化编码，接口不变。
+- 2.6：统计压缩率、OOV 与序列长度。
+- 2.7：接回 `TinyGPT`，用固定 id logits 回归证明模型代码没变。
 
 2.3 建立的教学语料已经在 `samples/`；本节先用测试里的 `low`、`lower`、`lowest` 三条短文本。
 
@@ -26,9 +27,9 @@ uv run pytest tests/test_tokenizer.py -q
 |---|---|
 |`test_learn_merges_shrinks_symbols`|2.2|
 |`test_tokenizer_contract_round_trip`|2.4|
-|`test_vocab_size_matches_model`|2.4 可跑，2.6 纳入整章验收|
+|`test_vocab_size_matches_model`|2.4 可跑，2.7 纳入整章验收|
 
-失败信息里的 `TODO 2.2`、`TODO 2.3` 指出缺口所在的小节；`test_learn_merges_shrinks_symbols` 在 2.2 通过，另外两个测试在 2.4 完成编解码后可跑，`test_vocab_size_matches_model` 到 2.6 纳入整章验收。不要先看 `../end/`，那是逐节完成态。
+失败信息里的 `TODO 2.2`、`TODO 2.3` 指出缺口所在的小节；`test_learn_merges_shrinks_symbols` 在 2.2 通过，另外两个测试在 2.4 完成编解码后可跑，`test_vocab_size_matches_model` 到 2.7 纳入整章验收。不要先看 `../end/`，那是逐节完成态。
 
 ## 阅读顺序
 

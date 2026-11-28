@@ -75,14 +75,14 @@ final/                    # 与 ch11/end 逐字节一致
 
 ### 第 2 章 真正的 tokenizer
 
-- 小节：2.1–2.6，计划与验收在 `ch02/sections/`；2.1 是起点（固定示例、第 1 章基线、三个红测试），2.2–2.5 各讲一个机制，2.6 接回模型并收尾。详见 §14–15。
+- 小节：2.1–2.7，计划与验收在 `ch02/sections/`；2.1 是起点（固定示例、第 1 章基线、三个红测试），2.2–2.6 各讲一个机制，2.7 接回模型并收尾。详见 §14–15。
 - `start/`：`ch01/end/` 的副本，删除第 1 章专用文件（`placeholder.py`、`show_placeholder.py`、`render_architecture.py`、`test_placeholder.py`），把 `tokenizer.py` 换成 BPE 空壳，保留 `test_structure.py`，新增 `samples/` 与三个红测试。
 - `end/`：`tokenizer.py`（BPE）、`samples/`、`scripts/show_tokenizer.py`、`scripts/tokenizer_report.py`、`tests/test_tokenizer.py`、`tests/test_report.py`、`tests/test_regression.py`、`tests/data/ch01-logits.json`。
 - 增量：`tokenizer.py` 换成 BPE；提供 `BPETokenizer.train`、`encode`、`decode`、保存/加载；`GPTConfig.vocab_size` 来自教学词表（目标约 512，实际由语料决定，不要求精确值）。
 - 内容：从 Unicode 码点出发的合并；英文空格与中文无空格的处理；联合词表；`<unk>`/`<bos>`/`<eos>`；词表大小、压缩率、OOV 与序列长度；建立英中教学语料（各 200 行，自写，CC BY 4.0），供第 2–6 章使用。
 - 契约：`encode`/`decode`/`vocab_size`/`bos_id`/`eos_id` 行为不变；构造/训练/加载接口可以不同，但要提供 `train`/`save`/`load`；词表顺序固定为特殊 token → 初始码点（字典序）→ 合并结果；`decode` 默认跳过特殊 token，未知码点编码成一个 `<unk>`，往返对未知字符有损（与第 1 章一致）；`<pad>` 暂不加入，直到真正实现 padding。
 - 等价性：固定 `GPTConfig`（68）、seed 和手写 id 的 logits 回归（证明模型代码没变）；tokenizer 契约测试；tokenizer 与模型 `vocab_size` 一致性测试。回归 golden 从 `ch01/end` 生成，不用新文本 id。
-- 验收：英文/中文往返；未知字符；特殊 token；合并示例；新词表下 `TinyGPT` 前向形状正确；教学语料可由固定文件重复得到；`show_tokenizer.py --stage 1` 到 `--stage 6` 可跑。
+- 验收：英文/中文往返；未知字符；特殊 token；合并示例；新词表下 `TinyGPT` 前向形状正确；教学语料可由固定文件重复得到；`show_tokenizer.py --stage 1` 到 `--stage 7` 可跑。
 - 不做什么：不接 TinyStories；不做 8192 词表（第 7 章）；不加 `<pad>`；不做字节级 BPE；不训练。
 
 ### 第 3 章 参数、层与手写梯度
@@ -185,7 +185,7 @@ final/                    # 与 ch11/end 逐字节一致
 截至 2026-11-27 的状态：
 
 - 第 1 章已完成：`ch01/start/` 是脚手架（3 个红测试），`ch01/end/` 是完成态（39 passed），正文在 `docs/course/ch01/1.1.md`–`1.9.md`。
-- 第 2 章已规划：`ch02/README.md` 与 `ch02/sections/2.1.md`–`2.6.md` 已写；2.1–2.6 已写完（`ch02/start/`、`ch02/end/`、图 2.1-1/2.1-2、2.2-1–2.2-4、2.3-1、2.4-1–2.4-6、2.5-1–2.5-3 与 2.6-1/2.6-2、正文）。
+- 第 2 章已规划：`ch02/README.md` 与 `ch02/sections/2.1.md`–`2.7.md` 已写；2.1–2.7 已写完（`ch02/start/`、`ch02/end/`、图 2.1-1/2.1-2、2.2-1–2.2-4、2.3-1、2.4-1–2.4-4、2.5-1–2.5-3、2.6-1–2.6-3 与 2.7-1/2.7-2、正文）。
 - `scripts/check_snapshots.py` 尚未实现；CI 只跑根目录和 `ch01/end`，还没有章节矩阵。
 - 第 1 章正文里指向旧章号的句子暂不回填；等第 2 章正文开工或章节号稳定后统一做一次指针修订，以本文件 §5 为准。
 
@@ -194,7 +194,7 @@ final/                    # 与 ch11/end 逐字节一致
 1. 读 `ch02/README.md`、`ch02/sections/2.1.md`、本文件 §14–15、`ch01/README.md`、`STYLE.md`。
 2. 从 `ch01/end/` 复制出 `ch02/start/`；按 2.1 的清单删除 `placeholder.py`、`show_placeholder.py`、`render_architecture.py`、`test_placeholder.py`，把 `tokenizer.py` 换成 BPE 空壳，写 `ch02/start/README.md`（本章要做什么、先跑哪个失败测试、按什么顺序读代码）。
 3. 建立 `ch02/start/samples/` 的英中教学语料与 `samples/README.md`；写三个红测试。
-4. 按 2.1–2.6 顺序写正文与 `ch02/end/` 代码；测试放 `ch02/end/tests/`：tokenizer 契约、报告指标、固定 id logits 回归、tokenizer/模型词表一致性。
+4. 按 2.1–2.7 顺序写正文与 `ch02/end/` 代码；测试放 `ch02/end/tests/`：tokenizer 契约、链表编码对照、报告指标、固定 id logits 回归、tokenizer/模型词表一致性。
 5. 同时补 `scripts/check_snapshots.py` 与 CI 章节矩阵；不要等第 11 章再补。
 6. 不接 TinyStories、不做 8192 词表、不训练、不加 `<pad>`；这些分别留给第 7 章和真正需要 padding 的章节。
 
@@ -332,7 +332,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 ## 14. 第 2 章详细设计与螺旋编排
 
-目标：每节结束时，读者都能用同一对固定样例跑一遍 tokenizer 管线，看到本节改动带来的输入→输出变化；2.6 接回模型并收束全章。第 2 章不重画模型架构图，管线重点是 tokenizer；模型只在 2.6 出现一次。
+目标：每节结束时，读者都能用同一对固定样例跑一遍 tokenizer 管线，看到本节改动带来的输入→输出变化；2.7 接回模型并收束全章。第 2 章不重画模型架构图，管线重点是 tokenizer；模型只在 2.7 出现一次。
 
 ### 固定示例与基线
 
@@ -350,8 +350,9 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 |2.2|`merge_pair`、`count_pairs`、`learn_merges`|实际得到的合并（最多 16 条）；英文/中文符号序列|
 |2.3|`BPETokenizer.train`、词表顺序、特殊 token|实际词表大小；英文/中文 ids|
 |2.4|`encode`、`decode`；`save`/`load` 只给文件格式|往返文本；未知字符的 `<unk>` 行为|
-|2.5|`token_count`、`compression_ratio`、`unknown_count`、报告脚本|字符数、token 数、压缩率、OOV|
-|2.6|`GPTConfig.vocab_size` + 固定 id 回归|`[T, V]` logits、argmax；回归一致|
+|2.5|`_merge_by_rank` 双向链表 + 最小堆|与朴素编码相同的 ids|
+|2.6|`token_count`、`compression_ratio`、`unknown_count`、报告脚本|字符数、token 数、压缩率、OOV|
+|2.7|`GPTConfig.vocab_size` + 固定 id 回归|`[T, V]` logits、argmax；回归一致|
 
 ### 2.1 的占位与删除
 
@@ -359,7 +360,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 - 2.1 是基线节，不要求读者实现新函数；`baseline.py` 的代码按“字符表与编码 → 手写合并 → 报告与上下文检查”三段直接嵌入正文，不设独立的“参考实现”块，也不做签名空壳。
 - `ch02/start/` 删除第 1 章专用文件 `placeholder.py`、`scripts/show_placeholder.py`、`scripts/render_architecture.py`、`tests/test_placeholder.py`；不做兼容层。
 - `CharacterTokenizer` 在 `ch02/start/` 和 `ch02/end/` 中删除；2.1 的基线在 `ch01/end` 里跑，`show_tokenizer.py --stage 1` 用 `ch02/end/src/llm101/baseline.py` 里冻结的字符表副本，只用于对比。
-- `ch02/end/` 不再生成 `architecture-N.svg`；模型没变，逐节重画架构图是噪声。2.6 用简化模型栈画 `15-tokenizer-model.svg`，并注明完整架构见 1.8。
+- `ch02/end/` 不再生成 `architecture-N.svg`；模型没变，逐节重画架构图是噪声。2.7 用简化模型栈画 `18-tokenizer-model.svg`，并注明完整架构见 1.8。
 
 ### API 与契约
 
@@ -374,27 +375,27 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 ### 教学语料
 
 - `samples/english.txt`、`samples/chinese.txt`：各 200 行，一行一句，UTF-8/LF，无空行；主题限定在动物、家庭、天气、日常动作；全部自写，随仓库文字采用 CC BY 4.0；不下载、不嵌入外部数据集原文。
-- `samples/README.md` 记录行数、字符数、许可、固定示例出现次数；`samples/heldout_english.txt`、`samples/heldout_chinese.txt` 只给 2.5 评估，不参与训练。
+- `samples/README.md` 记录行数、字符数、许可、固定示例出现次数；`samples/heldout_english.txt`、`samples/heldout_chinese.txt` 只给 2.6 评估，不参与训练。
 - 固定示例 `the cat sat on the mat`、`小猫坐在垫子上` 各整行出现至少 3 次；留出句里至少有一个训练语料没有的生僻字，用于 OOV 演示。
 - 目标词表 512：$V = S + A + M$，其中 $S$ 是特殊 token 数、$A$ 是初始码点数、$M$ 是合并新增的 token 数（按字符串去重后）。如果初始码点数 $A$ 太大、可用合并少于 100，补充语料或把目标调低到 $3+A+100$，并在正文记录实际值；不硬凑 512。
 
 ### 测试与验收
 
-- `ch02/start/tests/` 三个红测试：`test_learn_merges_shrinks_symbols`（2.2）、`test_tokenizer_contract_round_trip`（2.4）、`test_vocab_size_matches_model`（2.6 验收）。失败信息含 `TODO 2.x`。
-- `ch02/end/tests/`：`test_tokenizer.py`（合并、词表、编解码、保存/加载、约定）、`test_report.py`（指标与报告）、`test_samples.py`（语料格式与固定示例）、`test_regression.py`（固定 id logits 回归、词表一致性）、`test_structure.py`（第 1 章模型测试，保持通过）。
+- `ch02/start/tests/` 三个红测试：`test_learn_merges_shrinks_symbols`（2.2）、`test_tokenizer_contract_round_trip`（2.4）、`test_vocab_size_matches_model`（2.7 验收）。失败信息含 `TODO 2.x`。
+- `ch02/end/tests/`：`test_tokenizer.py`（合并、词表、编解码、保存/加载、约定）、`test_report.py`（指标与报告）、`test_samples.py`（语料格式与固定示例）、`test_linked_encode.py`（链表编码与朴素编码对照）、`test_regression.py`（固定 id logits 回归、词表一致性）、`test_structure.py`（第 1 章模型测试，保持通过）。
 - 回归 golden：旧配置 `vocab_size=68`、`d_model=16`、2 层、2 头、`d_ff=32`、`max_seq_len=16`、`generator=manual_seed(7)`、手写 ids `[5, 12, 3, 9]`；从 `ch01/end` 生成 logits 存到 `tests/data/ch01-logits.json`；比较用 `atol=1e-6`、`rtol=0`。
-- 验收：`ch02/end` 全绿；`ch01/end` 仍 39 passed；`show_tokenizer.py --stage 1` 到 `--stage 6` 可跑；根目录测试与 `mkdocs build --strict` 通过；`samples/README.md` 统计齐全。
+- 验收：`ch02/end` 全绿；`ch01/end` 仍 39 passed；`show_tokenizer.py --stage 1` 到 `--stage 7` 可跑；根目录测试与 `mkdocs build --strict` 通过；`samples/README.md` 统计齐全。
 
 ### 图与资产
 
-- 图放在 `docs/assets/ch02/`，序号 01–16；同一小节可以共用序号，语义名：`01-hand-merge`、`01-token-budget`、`02-pair-loop`、`03-merge-tree`、`04-symbols`、`05-subword-methods`、`06-vocabulary-layers`、`08-encode-decode`、`09-unknown`、`10-save-load`、`11-unicode`、`11a-heap-trace`、`11b-automaton-trace`、`12-compression`、`13-oov`、`14-tokenizer-eval`、`15-tokenizer-model`、`16-regression`。
-- 2.2、2.4、2.5 的扩展阅读各配一张；2.1、2.3、2.6 的正文图不承担扩展阅读。
+- 图放在 `docs/assets/ch02/`，序号 01–19；同一小节可以共用序号，语义名：`01-hand-merge`、`01-token-budget`、`02-pair-loop`、`03-merge-tree`、`04-symbols`、`05-subword-methods`、`06-vocabulary-layers`、`08-encode-decode`、`09-unknown`、`10-save-load`、`11-unicode`、`12-linked-list`、`13-linked-list-trace`、`14-automaton-trace`、`15-compression`、`16-oov`、`17-tokenizer-eval`、`18-tokenizer-model`、`19-regression`。
+- 2.2、2.4、2.5、2.6 的扩展阅读各配一张；2.1、2.3、2.7 的正文图不承担扩展阅读。
 - 改动 SVG 后把引用处 `?v=N` 加一；按 `docs/figures.md` 和 `llm101-figure-review` 在 1400/700/390 审核。
 
 ### 与第 1 章风格的差异（有意）
 
-- 不逐节重画架构图：模型不变，只在 2.6 画一次简化模型栈；每节仍有机制样例图。
-- 不新增 2.7 验收节：2.1 兼作起点，2.6 兼作接入模型、验收与交接；六个小节各讲一个机制。
+- 不逐节重画架构图：模型不变，只在 2.7 画一次简化模型栈；每节仍有机制样例图。
+- 不新增额外验收节：2.1 兼作起点，2.7 兼作接入模型、验收与交接；七个小节各讲一个机制。
 - 仍保留“每节一个可运行 stage、同一对固定样例、节末贴实际输出”的螺旋做法。
 
 ### 落地顺序
@@ -402,7 +403,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 1. 建 `ch02/start/` 与 `ch02/end/`：复制 `ch01/end/`，删除第 1 章专用文件，换 BPE 空壳与三个红测试。
 2. 写教学语料与 `samples/README.md`；跑 `test_samples.py`。
 3. 2.1 正文与 `show_tokenizer.py --stage 1`；2.2 合并算法；2.3 词表；2.4 编解码与保存/加载的文件格式。
-4. 2.5 指标与报告；2.6 模型接入、golden 回归与全章验收。
+4. 2.5 双向链表与最小堆；2.6 指标与报告；2.7 模型接入、golden 回归与全章验收。
 5. 同步 `docs/course/ch02/index.md`、`mkdocs.yml`、`docs/glossary.md`、`docs/variables.md`，并补 `scripts/check_snapshots.py` 与 CI 章节矩阵。
 
 ## 15. 第 2 章编排审计（概念引入时机）
@@ -416,15 +417,15 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 |词表训练、特殊 token 顺序|2.3|2.3 的 `train`|需要先有合并列表|2.2 只讲合并，不讲词表训练和 id|
 |`encode`/`decode`、未知字符哨兵|2.4|2.4 的编码/解码|需要先有词表|2.3 只检查 `vocabulary`，不实现编解码|
 |保存/加载|2.4|2.4 的 `save`/`load` 格式说明|需要完整 tokenizer|不放到 2.3，不作为读者实现任务|
-|压缩率、OOV、序列长度|2.5|2.5 的报告|需要编码和留出句|2.4 只做往返与未知字符|
-|联合词表|2.5|2.5 的中英对比|需要两种语言都能编码|2.3 只建一份词表，2.5 才比较|
-|固定 id logits 回归|2.6|2.6 的测试|需要旧模型和 golden|不在 2.5 提前；不用新文本 id|
-|`vocab_size` 接入模型|2.6|2.6 的前向|tokenizer 冻结后才接|2.3 只算词表大小|
+|压缩率、OOV、序列长度|2.6|2.6 的报告|需要编码和留出句|2.4 只做往返与未知字符|
+|联合词表|2.6|2.6 的中英对比|需要两种语言都能编码|2.3 只建一份词表，2.6 才比较|
+|固定 id logits 回归|2.7|2.7 的测试|需要旧模型和 golden|不在 2.6 提前；不用新文本 id|
+|`vocab_size` 接入模型|2.7|2.7 的前向|tokenizer 冻结后才接|2.3 只算词表大小|
 |`<pad>`|推迟|真正需要 padding 的章节|本章不补齐序列|不加|
 |字节级 BPE|2.2 扩展阅读|不实现|只解释与码点级的差别|不写字节级代码|
 |`initial_alphabet`、`max_texts`|第 7 章|真实语料的采样训练|教学语料不需要|本章不引入|
 |`CharacterTokenizer`|2.1 基线|2.1|2.2 起被替换|`ch02/end` 删除；2.1 用 `ch01/end` 与脚本冻结副本|
-|模型架构图|2.6 简化模型栈|2.6|模型没变，逐节重画是噪声|不生成 `architecture-N.svg`；2.6 画 `15-tokenizer-model.svg`|
+|模型架构图|2.7 简化模型栈|2.7|模型没变，逐节重画是噪声|不生成 `architecture-N.svg`；2.7 画 `18-tokenizer-model.svg`|
 
 ## 修订记录
 
@@ -465,3 +466,5 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 - 2026-11-27：2.5 已写完：指标函数、`ReportRow`/`build_report`、stage 5、`tokenizer_report.py`、3 张图；`ch02/end` 61 passed。
 
 - 2026-11-27：2.6 已写完：stage 6、参数量 12,928、固定 id 回归与 2 张图；`ch02/end` 67 passed，第 2 章小节完成。
+
+- 2026-11-28：插入新 2.5“加速 encode：双向链表与最小堆”；原 2.5 评估顺移为 2.6，原 2.6 模型接入顺移为 2.7。新增 `encode_naive` 对照、`test_linked_encode.py`、`12-linked-list.svg`，并把原 11a/11b 改为 13/14、原 12–16 顺移为 15–19；stage 5/6/7 顺移。

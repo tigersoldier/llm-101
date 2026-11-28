@@ -11,9 +11,9 @@
 ```text
 ch02/
 ├── README.md          # 本文件：章节总览、小节清单、写作流程
-├── sections/          # 6 个小节的计划：目标、内容安排、涉及代码、验收
+├── sections/          # 7 个小节的计划：目标、内容安排、涉及代码、验收
 ├── start/             # BPE 空壳 + 3 个红测试；samples/ 是 2.3 教学语料
-└── end/               # 2.1 完成态；BPE、报告与回归随 2.2–2.6 加入
+└── end/               # 2.1 完成态；BPE、链表编码、报告与回归随 2.2–2.7 加入
 ```
 
 ## 小节清单
@@ -24,12 +24,13 @@ ch02/
 |2.2|子词与相邻对合并（BPE）|统计相邻对、按频率合并、合并顺序就是编码规则|
 |2.3|训练词表：语料、特殊 token 与目标大小|特殊 token、初始码点、合并结果怎样组成 512 词表|
 |2.4|编码与解码：接口与未知字符|按顺序重放合并、处理未知字符、保存/加载的文件格式与接口契约|
-|2.5|中英混合与词表评估|联合词表、压缩率、OOV、序列长度与语言差异|
-|2.6|接入模型、回归测试与交接|只改 `vocab_size`，用固定 id logits 回归证明模型没变|
+|2.5|加速 encode：双向链表与最小堆|链表保存相邻关系、堆找下一个合并、惰性删除；接口不变|
+|2.6|中英混合与词表评估|联合词表、压缩率、OOV、序列长度与语言差异|
+|2.7|接入模型、回归测试与交接|只改 `vocab_size`，用固定 id logits 回归证明模型没变|
 
 ## 本章流程（与第 1 章同一节奏）
 
-第 1 章的螺旋编排是“每节用同一个示例输入跑一遍完整管线，节末贴实际输出”；本章沿用同一节奏，但管线的重点是 tokenizer，模型只在 2.6 出现一次。
+第 1 章的螺旋编排是“每节用同一个示例输入跑一遍完整管线，节末贴实际输出”；本章沿用同一节奏，但管线的重点是 tokenizer，模型只在 2.7 出现一次。
 
 ### 固定示例
 
@@ -37,7 +38,7 @@ ch02/
 - 中文：`小猫坐在垫子上`（7 个字符；第 1 章字符表没有中文，编码结果是 7 个 `<unk>`，加特殊 token 后 9 个编号）。
 - 失败点：英文样例本身就是长度失败（24>16）；中文样例是覆盖失败（7 个 `<unk>`）。不再单独设长句样例。
 
-两条固定样例一直用到 2.6：英文用来看空格和常见字母组合，中文用来看“没有空格”和“码点级切分”。正文里的数字一律来自实际运行，不写预期值。
+两条固定样例一直用到 2.7：英文用来看空格和常见字母组合，中文用来看“没有空格”和“码点级切分”。正文里的数字一律来自实际运行，不写预期值。
 
 ### 管线随小节增长
 
@@ -47,10 +48,11 @@ ch02/
 |2.2|`merge_pair`、`count_pairs`、`learn_merges`|16 条合并；英文 5 个、中文 2 个片段|
 |2.3|`BPETokenizer.train`、词表顺序、特殊 token|512 个 token；英文 4、中文 3 个片段|
 |2.4|`encode`、`decode`；`save`/`load` 只给文件格式|英文 6、中文 5 个 id；未知字符留一个 `<unk>`；保存/加载一致|
-|2.5|`tokenizer_report.py`|英文 5.50、中文 2.33 压缩率；留出句 1.50–3.90；3 个 `<unk>`|
-|2.6|`GPTConfig.vocab_size` + 固定 id 回归|参数 12,928；英文 `[1,4,512]`、中文 `[1,3,512]`；回归一致|
+|2.5|`_merge_by_rank` 链表编码|stage 5 输出与朴素编码相同；英文 4、中文 3 个 id|
+|2.6|`tokenizer_report.py`|英文 5.50、中文 2.33 压缩率；留出句 1.50–3.90；3 个 `<unk>`|
+|2.7|`GPTConfig.vocab_size` + 固定 id 回归|参数 12,928；英文 `[1,4,512]`、中文 `[1,3,512]`；回归一致|
 
-2.1 只建立问题和基线，不引入 BPE 名称；2.2 才介绍 BPE 并实现合并；2.3 建好词表与编号顺序；2.4 完成文本 ↔ 编号；2.5 做评估；2.6 接回模型并收束全章。
+2.1 只建立问题和基线，不引入 BPE 名称；2.2 才介绍 BPE 并实现合并；2.3 建好词表与编号顺序；2.4 完成文本 ↔ 编号；2.5 优化 encode；2.6 做评估；2.7 接回模型并收束全章。
 
 ### 2.1 的占位组件
 
@@ -81,17 +83,18 @@ uv run python scripts/show_tokenizer.py --stage 3
 uv run python scripts/show_tokenizer.py --stage 4
 uv run python scripts/show_tokenizer.py --stage 5
 uv run python scripts/show_tokenizer.py --stage 6
+uv run python scripts/show_tokenizer.py --stage 7
 ```
 
 - `--stage N` 只使用第 N 节已有的步骤；后面的步骤不出现。
 - stage 1 的字符基线是 `src/llm101/baseline.py` 里冻结的副本，只用于对比；库接口从 2.2 起是 BPE。
-- 每节正文末尾贴 `--stage N` 的实际输出：2.1 是编号、符号数和 `<unk>` 数；2.2 起是符号序列或 ids；2.6 是 logits 形状、argmax 和回归结果。
+- 每节正文末尾贴 `--stage N` 的实际输出：2.1 是编号、符号数和 `<unk>` 数；2.2 起是符号序列或 ids；2.7 是 logits 形状、argmax 和回归结果。
 
 ### 图与架构
 
 - 图放在 `docs/assets/ch02/`，文件名用“序号-语义名”（如 `02-pair-loop.svg`）。
-- 每节至少一张机制样例图；2.2、2.4、2.5 的扩展阅读各加一张。
-- 模型架构不变，本章不重画 `architecture-N.svg`。2.6 的 `15-tokenizer-model.svg` 用简化模型栈把 tokenizer 和模型接起来，并写明完整架构见 1.8。
+- 每节至少一张机制样例图；2.2、2.4、2.5、2.6 的扩展阅读各加一张。
+- 模型架构不变，本章不重画 `architecture-N.svg`。2.7 的 `18-tokenizer-model.svg` 用简化模型栈把 tokenizer 和模型接起来，并写明完整架构见 1.8。
 - 新增或修改 SVG 后，按 `docs/figures.md` 和 `llm101-figure-review` 在 1400/700/390 审核；没通过不算完成。
 
 ## 写作流程
@@ -119,13 +122,13 @@ uv run python scripts/show_tokenizer.py --stage 6
 `ch02/start/README.md`：
 
 1. 本章要做什么：把字符级 tokenizer 换成 BPE，保持五个接口，模型代码不改；先看教学语料与三个红测试。
-2. 先跑哪个失败测试：`cd ch02/start && uv sync --extra dev && uv run pytest -q`，应看到 3 个失败，失败信息指向 `TODO 2.2`、`TODO 2.3`；第一个测试在 2.2 转绿，后两个在 2.4 转绿，2.6 纳入整章验收。
+2. 先跑哪个失败测试：`cd ch02/start && uv sync --extra dev && uv run pytest -q`，应看到 3 个失败，失败信息指向 `TODO 2.2`、`TODO 2.3`；第一个测试在 2.2 转绿，后两个在 2.4 转绿，2.7 纳入整章验收。
 3. 按什么顺序读代码：`tokenizer.py` 的 BPE 空壳 → `samples/README.md` → `tests/test_tokenizer.py` 的三个红测试 → `model.py` 的 `GPTConfig`（只看 `vocab_size`）。
 
 `ch02/end/README.md`：
 
 1. 本章新增了什么：BPE tokenizer、英中教学语料、指标与报告脚本、固定 id logits 回归。
-2. 怎么验证：`cd ch02/end && uv sync --extra dev && uv run pytest -q`；`uv run python scripts/show_tokenizer.py --stage 6`；记录实际测试数与输出。
+2. 怎么验证：`cd ch02/end && uv sync --extra dev && uv run pytest -q`；`uv run python scripts/show_tokenizer.py --stage 7`；记录实际测试数与输出。
 3. 下一章入口：`ch02/end/` 是第 3 章 `start/` 的来源；tokenizer 与 `samples/` 冻结，模型结构不变，第 3 章加 `Parameter`、`backward` 和交叉熵。
 
 ## 术语与引入时机
@@ -138,8 +141,9 @@ uv run python scripts/show_tokenizer.py --stage 6
 |BPE、子词、码点、相邻对、合并顺序|2.2|BPE 写全称 Byte Pair Encoding 与中文译名；码点写 Unicode code point|
 |词表训练、特殊 token 顺序、`<unk>`/`<bos>`/`<eos>`|2.3|特殊 token 已在第 1 章出现；这里只定顺序与 id|
 |重放合并、未知字符、保存/加载|2.4|未知字符行为与第 1 章一致：一个码点一个 `<unk>`，解码默认跳过|
-|联合词表、压缩率、OOV、序列长度|2.5|OOV 在 1.2 扩展阅读出现过，但不算正文定义；2.5 正文第一次给出完整定义并量化|
-|固定 id logits 回归|2.6|只用旧配置和手写 id，不用新文本 id|
+|双向链表、最小堆、惰性删除|2.5|第一次出现给英文、结构和过期候选例子|
+|联合词表、压缩率、OOV、序列长度|2.6|OOV 在 1.2 扩展阅读出现过，但不算正文定义；2.6 正文第一次给出完整定义并量化|
+|固定 id logits 回归|2.7|只用旧配置和手写 id，不用新文本 id|
 |`<pad>`|推迟|本章不加；到真正需要补齐序列的章节再引入|
 |字节级 BPE|2.2 扩展阅读|只解释与码点级的差别，不实现|
 |`initial_alphabet`、`max_texts`|第 7 章|本章不引入|
@@ -158,8 +162,9 @@ uv run python scripts/show_tokenizer.py --stage 6
 - [x] 2.2 子词与相邻对合并（BPE）
 - [x] 2.3 训练词表：语料、特殊 token 与目标大小
 - [x] 2.4 编码与解码：接口与未知字符
-- [x] 2.5 中英混合与词表评估
-- [x] 2.6 接入模型、回归测试与交接
+- [x] 2.5 加速 encode：双向链表与最小堆
+- [x] 2.6 中英混合与词表评估
+- [x] 2.7 接入模型、回归测试与交接
 
 ## 提交与发布
 

@@ -1,6 +1,6 @@
 """Print the tokenizer pipeline state after a given section.
 
-Stages 1–6 are implemented through section 2.6.
+Stages 1–7 are implemented through section 2.7.
 """
 
 from __future__ import annotations
@@ -175,8 +175,23 @@ def _report_items() -> list[tuple[str, str]]:
 
 def _print_stage_five() -> None:
     tokenizer = BPETokenizer.train(_load_training_texts(), 512, min_frequency=2)
+    print("stage 5 | linked-list encode")
+    _line("vocab size", tokenizer.vocab_size)
+    _line("merges", len(tokenizer.merges))
+
+    for text in (ENGLISH_SAMPLE, CHINESE_SAMPLE):
+        ids = tokenizer.encode(text)
+        naive_ids = tokenizer.encode_naive(text)
+        print()
+        _line("text", text)
+        _line(f"ids ({len(ids)})", ids)
+        _line("same as naive", ids == naive_ids)
+
+
+def _print_stage_six() -> None:
+    tokenizer = BPETokenizer.train(_load_training_texts(), 512, min_frequency=2)
     rows = build_report(tokenizer, _report_items())
-    print("stage 5 | tokenizer metrics")
+    print("stage 6 | tokenizer metrics")
     _line("vocab size", tokenizer.vocab_size)
     for row in rows:
         _line(
@@ -186,7 +201,7 @@ def _print_stage_five() -> None:
         )
 
 
-def _print_stage_six() -> None:
+def _print_stage_seven() -> None:
     tokenizer = BPETokenizer.train(_load_training_texts(), 512, min_frequency=2)
     config = GPTConfig(
         vocab_size=tokenizer.vocab_size,
@@ -201,7 +216,7 @@ def _print_stage_six() -> None:
     tokenizer.save(path)
     loaded = BPETokenizer.load(path)
 
-    print("stage 6 | tokenizer + model")
+    print("stage 7 | tokenizer + model")
     _line("vocab size", tokenizer.vocab_size)
     _line("parameters", sum(parameter.numel() for parameter in model.parameters()))
     _line(
@@ -238,9 +253,12 @@ def main() -> None:
     parser.add_argument("--stage", type=int, default=1)
     args = parser.parse_args()
 
-    if args.stage not in (1, 2, 3, 4, 5, 6):
-        parser.error("only --stage 1 to 6 are implemented")
+    if args.stage not in (1, 2, 3, 4, 5, 6, 7):
+        parser.error("only --stage 1 to 7 are implemented")
 
+    if args.stage == 7:
+        _print_stage_seven()
+        return
     if args.stage == 6:
         _print_stage_six()
         return

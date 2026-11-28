@@ -64,7 +64,7 @@ $C$ 是**特征维**：一个位置的向量有多少个数字，本章是 16，
 |$M$|合并新增的 token 数|366|`len(vocabulary) - len(special_tokens) - len(initial_tokens)`|[2.3](course/ch02/2.3.md)|
 |$V$|词表大小|512|`vocab_size`|[2.3](course/ch02/2.3.md)|
 |$N$|参与合并统计的符号总数|随合并减少|—|[2.2](course/ch02/2.2.md)|
-|$R$|压缩率，字符数除以 token 数|英文样例 5.50，中文样例 2.33；留出句 1.50–3.90|`compression_ratio`|[2.5](course/ch02/2.5.md)|
-|$P$|模型参数量|旧词表 5,824；新词表 12,928|`sum(parameter.numel() ...)`|[2.6](course/ch02/2.6.md)|
+|$R$|压缩率，字符数除以 token 数|英文样例 5.50，中文样例 2.33；留出句 1.50–3.90|`compression_ratio`|[2.6](course/ch02/2.6.md)|
+|$P$|模型参数量|旧词表 5,824；新词表 12,928|`sum(parameter.numel() ...)`|[2.7](course/ch02/2.7.md)|
 
 $M$ 是“新增的 token 数”，不是“调用合并的次数”：如果两次合并得到同一个字符串，第二次不会让词表变大。$S + A$ 是 2.3 的初始词表（3 + 143 = 146），$V = S + A + M$。

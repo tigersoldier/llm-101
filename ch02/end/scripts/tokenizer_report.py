@@ -43,7 +43,7 @@ def format_table(rows: list[ReportRow]) -> str:
 def main() -> None:
     tokenizer = BPETokenizer.train(_training_texts(), 512, min_frequency=2)
     rows = build_report(tokenizer, _report_items())
-    print("stage 5 | tokenizer report")
+    print("stage 6 | tokenizer report")
     print(f"vocab size       {tokenizer.vocab_size}")
     print(f"alphabet         {len(tokenizer.initial_tokens)}")
     print(f"merges           {len(tokenizer.merges)}")

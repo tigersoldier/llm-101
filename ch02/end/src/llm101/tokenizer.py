@@ -3,11 +3,13 @@
 The five members used by the rest of the course are ``encode``, ``decode``,
 ``vocab_size``, ``bos_id`` and ``eos_id``. Section 2.2 implements the merge
 helpers; section 2.3 implements vocabulary construction and training. Encoding,
-decoding and persistence arrive in section 2.4.
+decoding and persistence arrive in section 2.4; section 2.5 replaces the scan
+encoder with a doubly linked list and a min-heap.
 """
 
 from __future__ import annotations
 
+import heapq
 import json
 from collections import Counter
 from collections.abc import Iterable, Sequence
@@ -85,6 +87,91 @@ def learn_merges(
     return merges
 
 
+class _SymbolNode:
+    """One live symbol in a doubly linked list."""
+
+    __slots__ = ("alive", "next", "node_id", "prev", "value", "version")
+
+    def __init__(self, value: str, node_id: int) -> None:
+        self.value = value
+        self.prev: _SymbolNode | None = None
+        self.next: _SymbolNode | None = None
+        self.alive = True
+        self.version = 0
+        self.node_id = node_id
+
+
+def _push_candidate(
+    heap: list[tuple[int, int, int, int, int]],
+    left: _SymbolNode | None,
+    ranks: dict[Pair, int],
+) -> None:
+    """Push one live adjacent pair if it has a known merge rank."""
+    if left is None or not left.alive:
+        return
+    right = left.next
+    if right is None or not right.alive:
+        return
+    rank = ranks.get((left.value, right.value))
+    if rank is None:
+        return
+    heapq.heappush(
+        heap,
+        (rank, left.node_id, left.version, right.node_id, right.version),
+    )
+
+
+def _merge_by_rank(symbols: Sequence[str], ranks: dict[Pair, int]) -> list[str]:
+    """Apply ranked BPE merges with a doubly linked list and a min-heap."""
+    count = len(symbols)
+    if count < 2 or not ranks:
+        return list(symbols)
+
+    nodes = [_SymbolNode(value, node_id) for node_id, value in enumerate(symbols)]
+    for index, node in enumerate(nodes):
+        if index > 0:
+            node.prev = nodes[index - 1]
+        if index + 1 < count:
+            node.next = nodes[index + 1]
+
+    heap: list[tuple[int, int, int, int, int]] = []
+    for index in range(count - 1):
+        _push_candidate(heap, nodes[index], ranks)
+
+    while heap:
+        rank, left_id, left_version, right_id, right_version = heapq.heappop(heap)
+        left = nodes[left_id]
+        right = nodes[right_id]
+        if (
+            not left.alive
+            or not right.alive
+            or left.next is not right
+            or left.version != left_version
+            or right.version != right_version
+            or ranks.get((left.value, right.value)) != rank
+        ):
+            continue
+
+        left.value += right.value
+        left.version += 1
+        right.alive = False
+        right.version += 1
+        left.next = right.next
+        if left.next is not None:
+            left.next.prev = left
+
+        _push_candidate(heap, left.prev, ranks)
+        _push_candidate(heap, left, ranks)
+
+    merged: list[str] = []
+    node: _SymbolNode | None = nodes[0]
+    while node is not None:
+        if node.alive:
+            merged.append(node.value)
+        node = node.next
+    return merged
+
+
 class BPETokenizer:
     """BPE tokenizer with three special tokens and a JSON save format."""
 
@@ -139,6 +226,10 @@ class BPETokenizer:
         self._token_to_id = {
             token: index for index, token in enumerate(vocabulary)
         }
+        merge_ranks: dict[Pair, int] = {}
+        for rank, pair in enumerate(merges):
+            merge_ranks.setdefault(pair, rank)
+        self._merge_ranks = merge_ranks
 
     @classmethod
     def train(
@@ -206,6 +297,46 @@ class BPETokenizer:
         """Id of the ``<eos>`` token."""
         return self._token_to_id[EOS_TOKEN]
 
+    def _prepare_symbols(self, text: str) -> list[str]:
+        """Validate text and replace unknown code points with the NUL sentinel."""
+        if not isinstance(text, str):
+            raise TypeError("text must be a string")
+        if _UNKNOWN_SYMBOL in text:
+            raise ValueError("text contains the reserved NUL symbol")
+
+        initial = set(self.initial_tokens)
+        return [
+            character if character in initial else _UNKNOWN_SYMBOL
+            for character in text
+        ]
+
+    def _lookup_ids(
+        self,
+        symbols: Sequence[str],
+        *,
+        add_bos: bool,
+        add_eos: bool,
+    ) -> list[int]:
+        ids = [self._token_to_id.get(piece, self.unk_id) for piece in symbols]
+        if add_bos:
+            ids.insert(0, self.bos_id)
+        if add_eos:
+            ids.append(self.eos_id)
+        return ids
+
+    def encode_naive(
+        self,
+        text: str,
+        *,
+        add_bos: bool = False,
+        add_eos: bool = False,
+    ) -> list[int]:
+        """Reference encoder that scans the sequence once per merge."""
+        symbols = self._prepare_symbols(text)
+        for pair in self.merges:
+            symbols = merge_pair(symbols, pair)
+        return self._lookup_ids(symbols, add_bos=add_bos, add_eos=add_eos)
+
     def encode(
         self,
         text: str,
@@ -213,26 +344,10 @@ class BPETokenizer:
         add_bos: bool = False,
         add_eos: bool = False,
     ) -> list[int]:
-        """Encode text, optionally adding beginning/end-of-sequence ids."""
-        if not isinstance(text, str):
-            raise TypeError("text must be a string")
-        if _UNKNOWN_SYMBOL in text:
-            raise ValueError("text contains the reserved NUL symbol")
-
-        initial = set(self.initial_tokens)
-        symbols = [
-            character if character in initial else _UNKNOWN_SYMBOL
-            for character in text
-        ]
-        for pair in self.merges:
-            symbols = merge_pair(symbols, pair)
-
-        ids = [self._token_to_id.get(piece, self.unk_id) for piece in symbols]
-        if add_bos:
-            ids.insert(0, self.bos_id)
-        if add_eos:
-            ids.append(self.eos_id)
-        return ids
+        """Encode text with the linked-list merge implementation."""
+        symbols = self._prepare_symbols(text)
+        merged = _merge_by_rank(symbols, self._merge_ranks)
+        return self._lookup_ids(merged, add_bos=add_bos, add_eos=add_eos)
 
     def decode(
         self,

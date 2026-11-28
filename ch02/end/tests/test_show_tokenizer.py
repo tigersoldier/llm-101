@@ -1,4 +1,4 @@
-"""Tests for the stage 1–6 command-line reports."""
+"""Tests for the stage 1–7 command-line reports."""
 
 from __future__ import annotations
 
@@ -86,20 +86,30 @@ def test_stage_four_encodes_decodes_and_saves() -> None:
     assert "same encode     True" in output
 
 
-def test_stage_five_reports_compression_and_oov() -> None:
+def test_stage_five_uses_the_linked_list_encoder() -> None:
     output = _run_stage(5)
 
-    assert "stage 5 | tokenizer metrics" in output
+    assert "stage 5 | linked-list encode" in output
+    assert "vocab size      512" in output
+    assert "merges          366" in output
+    assert "ids (4)         [366, 185, 186, 21]" in output
+    assert "same as naive   True" in output
+
+
+def test_stage_six_reports_compression_and_oov() -> None:
+    output = _run_stage(6)
+
+    assert "stage 6 | tokenizer metrics" in output
     assert "英文样例" in output
     assert "ratio=5.50 unk=0" in output
     assert "中文留出 1" in output
     assert "unk=1" in output
 
 
-def test_stage_six_feeds_tokenizer_ids_to_model() -> None:
-    output = _run_stage(6)
+def test_stage_seven_feeds_tokenizer_ids_to_model() -> None:
+    output = _run_stage(7)
 
-    assert "stage 6 | tokenizer + model" in output
+    assert "stage 7 | tokenizer + model" in output
     assert "vocab size      512" in output
     assert "parameters      12928" in output
     assert "ids (4)         [366, 185, 186, 21]" in output
