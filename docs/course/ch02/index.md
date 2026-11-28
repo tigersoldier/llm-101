@@ -1,6 +1,6 @@
 # 第 2 章 真正的 tokenizer
 
-> 状态：2.1–2.5 已上线；2.6 待写。小节计划在 `ch02/sections/`。
+> 状态：2.1–2.6 已完成。小节计划在 `ch02/sections/`。
 
 第 1 章用字符级 tokenizer 把文字变成编号：一个字符一个编号，`the cat sat` 加上 `<bos>`/`<eos>` 是 13 个编号。第 2 章把英文样例延长一句：`the cat sat on the mat` 是 22 个字符，加 `<bos>`/`<eos>` 后 24 个编号，模型根本读不完。第 1 章的字符表还是固定的 68 个英文符号，中文 `小猫坐在垫子上` 的 7 个字全部变成 `<unk>`。
 
@@ -33,7 +33,7 @@
 |2.3|`BPETokenizer.train`、词表、特殊 token|512 个 token；英文 4、中文 3 个片段|
 |2.4|`encode`、`decode`；`save`/`load` 只给文件格式|英文 6、中文 5 个 id；未知字符留一个 `<unk>`；保存/加载一致|
 |2.5|`tokenizer_report.py`|英文 5.50、中文 2.33 压缩率；留出句 3 个 `<unk>`|
-|2.6|`GPTConfig.vocab_size` + 固定 id 回归|`[T, V]` logits、argmax；回归一致|
+|2.6|`GPTConfig.vocab_size` + 固定 id 回归|参数 12,928；英文 `[1,4,512]`、中文 `[1,3,512]`；回归一致|
 
 2.1 只建立问题和基线，不引入 BPE 名称；2.2 才介绍并实现合并；2.3 建好词表与编号顺序；2.4 完成文本与编号互转；2.5 做评估；2.6 接回模型并收束全章。模型架构不变，本章不重画 `architecture-N.svg`。
 
@@ -46,7 +46,7 @@
 |2.3|[训练词表：语料、特殊 token 与目标大小](2.3.md)|特殊 token、初始码点、合并结果怎样组成 512 词表|
 |2.4|[编码与解码：接口与未知字符](2.4.md)|按顺序重放合并、处理未知字符、保存/加载的文件格式与接口契约|
 |2.5|[中英混合与词表评估](2.5.md)|联合词表、压缩率、OOV、序列长度与语言差异|
-|2.6|接入模型、回归测试与交接|只改 `vocab_size`，用固定 id logits 回归证明模型没变|
+|2.6|[接入模型、回归测试与交接](2.6.md)|只改 `vocab_size`，用固定 id logits 回归证明模型没变|
 
 小节页面随写作进度上线；标题是路线图，正文在各自小节展开。
 
@@ -60,13 +60,13 @@ ch02/
 └── end/               # 2.1 完成态；BPE、报告与回归随 2.2–2.6 加入
 ```
 
-- 修改：`tokenizer.py`；新增 `scripts/show_tokenizer.py`、`scripts/tokenizer_report.py`、`samples/`。
+- 修改：`tokenizer.py`；新增 `scripts/show_tokenizer.py`、`scripts/tokenizer_report.py`、`tests/test_regression.py`、`tests/data/ch01-logits.json`、`samples/`。
 - 复用：`model.py`、`layers.py`、`attention.py` 的前向不改。
 - 不新增：训练、优化器、真实语料管道。
 
 ## 本章验收
 
-- `cd ch02/end && uv run pytest -q` 全部通过（实际通过数在完成时记录）。
+- `cd ch02/end && uv run pytest -q` 67 passed。
 - 英文和中文固定样例都能往返；未知字符、特殊 token 的行为与第 1 章约定一致。
 - 固定 `GPTConfig`（68）、seed 和手写 id 的 logits 与 `ch01/end` 回归一致。
 - tokenizer 的 `vocab_size` 与模型配置一致；`TinyGPT` 在新词表下前向形状为 `[1, T, V]`。

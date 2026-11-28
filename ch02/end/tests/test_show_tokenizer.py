@@ -1,4 +1,4 @@
-"""Tests for the stage 1–4 command-line reports."""
+"""Tests for the stage 1–6 command-line reports."""
 
 from __future__ import annotations
 
@@ -94,3 +94,17 @@ def test_stage_five_reports_compression_and_oov() -> None:
     assert "ratio=5.50 unk=0" in output
     assert "中文留出 1" in output
     assert "unk=1" in output
+
+
+def test_stage_six_feeds_tokenizer_ids_to_model() -> None:
+    output = _run_stage(6)
+
+    assert "stage 6 | tokenizer + model" in output
+    assert "vocab size      512" in output
+    assert "parameters      12928" in output
+    assert "ids (4)         [366, 185, 186, 21]" in output
+    assert "logits shape    (1, 4, 512)" in output
+    assert "ids (3)         [365, 184, 207]" in output
+    assert "logits shape    (1, 3, 512)" in output
+    assert "token           '乌龟放'" in output
+    assert "reload match    True" in output

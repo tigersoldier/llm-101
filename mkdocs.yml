@@ -55,6 +55,7 @@ nav:
       - 2.3 训练词表：语料、特殊 token 与目标大小: course/ch02/2.3.md
       - 2.4 编码与解码：接口与未知字符: course/ch02/2.4.md
       - 2.5 中英混合与词表评估: course/ch02/2.5.md
+      - 2.6 接入模型、回归测试与交接: course/ch02/2.6.md
   - 第 3 章 参数、层与手写梯度:
       - 章节大纲: course/ch03/index.md
   - 第 4 章 注意力、block 与整模型反向:

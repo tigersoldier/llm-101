@@ -1,6 +1,6 @@
 """Print the tokenizer pipeline state after a given section.
 
-Stages 1–5 are implemented through section 2.5; section 2.6 adds the model report.
+Stages 1–6 are implemented through section 2.6.
 """
 
 from __future__ import annotations
@@ -9,6 +9,7 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 
+import torch
 from llm101.baseline import (
     CHINESE_SAMPLE,
     ENGLISH_SAMPLE,
@@ -19,6 +20,7 @@ from llm101.baseline import (
     build_report as build_baseline_report,
 )
 
+from llm101.model import GPTConfig, TinyGPT
 from llm101.tokenizer import BPETokenizer, Pair, build_report, learn_merges, merge_pair
 
 SAMPLES_DIR = Path(__file__).resolve().parents[1] / "samples"
@@ -184,14 +186,64 @@ def _print_stage_five() -> None:
         )
 
 
+def _print_stage_six() -> None:
+    tokenizer = BPETokenizer.train(_load_training_texts(), 512, min_frequency=2)
+    config = GPTConfig(
+        vocab_size=tokenizer.vocab_size,
+        d_model=16,
+        n_layers=2,
+        n_heads=2,
+        d_ff=32,
+        max_seq_len=16,
+    )
+    model = TinyGPT(config, generator=torch.Generator().manual_seed(7))
+    path = Path(__file__).resolve().parents[1] / "artifacts" / "tokenizer.json"
+    tokenizer.save(path)
+    loaded = BPETokenizer.load(path)
+
+    print("stage 6 | tokenizer + model")
+    _line("vocab size", tokenizer.vocab_size)
+    _line("parameters", sum(parameter.numel() for parameter in model.parameters()))
+    _line(
+        "config",
+        f"d_model={config.d_model} n_layers={config.n_layers} "
+        f"n_heads={config.n_heads} d_ff={config.d_ff} "
+        f"max_seq_len={config.max_seq_len}",
+    )
+
+    same_after_reload = True
+    for text in (ENGLISH_SAMPLE, CHINESE_SAMPLE):
+        ids = tokenizer.encode(text)
+        logits = model.forward(torch.tensor([ids]))
+        argmax = int(logits[0, -1].argmax())
+        reloaded_ids = loaded.encode(text)
+        reloaded_logits = model.forward(torch.tensor([reloaded_ids]))
+        same_after_reload = same_after_reload and torch.equal(
+            logits, reloaded_logits
+        )
+
+        print()
+        _line("text", text)
+        _line(f"ids ({len(ids)})", ids)
+        _line("logits shape", tuple(logits.shape))
+        _line("argmax", argmax)
+        _line("token", repr(tokenizer.vocabulary[argmax]))
+
+    print()
+    _line("reload match", same_after_reload)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, default=1)
     args = parser.parse_args()
 
-    if args.stage not in (1, 2, 3, 4, 5):
-        parser.error("only --stage 1 to 5 are implemented through section 2.5")
+    if args.stage not in (1, 2, 3, 4, 5, 6):
+        parser.error("only --stage 1 to 6 are implemented")
 
+    if args.stage == 6:
+        _print_stage_six()
+        return
     if args.stage == 5:
         _print_stage_five()
         return

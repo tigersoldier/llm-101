@@ -185,7 +185,7 @@ final/                    # 与 ch11/end 逐字节一致
 截至 2026-11-27 的状态：
 
 - 第 1 章已完成：`ch01/start/` 是脚手架（3 个红测试），`ch01/end/` 是完成态（39 passed），正文在 `docs/course/ch01/1.1.md`–`1.9.md`。
-- 第 2 章已规划：`ch02/README.md` 与 `ch02/sections/2.1.md`–`2.6.md` 已写；2.1–2.5 已写完（`ch02/start/`、`ch02/end/`、图 2.1-1/2.1-2、2.2-1–2.2-4、2.3-1、2.4-1–2.4-6 与 2.5-1–2.5-3、正文），2.6 待写。
+- 第 2 章已规划：`ch02/README.md` 与 `ch02/sections/2.1.md`–`2.6.md` 已写；2.1–2.6 已写完（`ch02/start/`、`ch02/end/`、图 2.1-1/2.1-2、2.2-1–2.2-4、2.3-1、2.4-1–2.4-6、2.5-1–2.5-3 与 2.6-1/2.6-2、正文）。
 - `scripts/check_snapshots.py` 尚未实现；CI 只跑根目录和 `ch01/end`，还没有章节矩阵。
 - 第 1 章正文里指向旧章号的句子暂不回填；等第 2 章正文开工或章节号稳定后统一做一次指针修订，以本文件 §5 为准。
 
@@ -463,3 +463,5 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 - 2026-11-27：2.4 已写完：`encode`/`decode`/`save`/`load`、哨兵与未知字符、stage 4、8 项测试与 4 张图；`ch02/end` 55 passed。
 
 - 2026-11-27：2.5 已写完：指标函数、`ReportRow`/`build_report`、stage 5、`tokenizer_report.py`、3 张图；`ch02/end` 61 passed。
+
+- 2026-11-27：2.6 已写完：stage 6、参数量 12,928、固定 id 回归与 2 张图；`ch02/end` 67 passed，第 2 章小节完成。
