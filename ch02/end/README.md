@@ -51,7 +51,7 @@ uv run pytest tests/test_samples.py -q
 
 ## 下一节入口
 
-第 2 章完成。第 3 章从 `ch02/end` 继续：给权重加 `Parameter`，补各层 `backward`，加 softmax/交叉熵和 next-token 目标；tokenizer 与 `samples/` 冻结。
+第 2 章完成。第 3 章从 `ch02/end` 继续：给权重加 `Parameter`，补 `Linear`、`Embedding`、`LayerNorm`、`GELU` 的 `backward`（注意力、block 和整模型的反向在第 4 章），加 softmax/交叉熵和 next-token 目标；tokenizer 与 `samples/` 冻结。
 
 ## 回归基准
 
