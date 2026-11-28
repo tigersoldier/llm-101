@@ -8,6 +8,7 @@ decoding and persistence arrive in section 2.4.
 
 from __future__ import annotations
 
+import json
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from itertools import pairwise
@@ -16,6 +17,8 @@ from pathlib import Path
 Pair = tuple[str, str]
 SPECIAL_TOKENS = ("<unk>", "<bos>", "<eos>")
 UNKNOWN_TOKEN, BOS_TOKEN, EOS_TOKEN = SPECIAL_TOKENS
+_UNKNOWN_SYMBOL = "\0"
+_FORMAT_VERSION = 1
 
 
 def merge_pair(symbols: Sequence[str], pair: Pair) -> list[str]:
@@ -108,6 +111,8 @@ class BPETokenizer:
             raise ValueError("initial tokens cannot be empty")
         if set(initial_tokens) & set(special_tokens):
             raise ValueError("initial tokens cannot collide with special tokens")
+        if _UNKNOWN_SYMBOL in special_tokens or _UNKNOWN_SYMBOL in initial_tokens:
+            raise ValueError("the reserved NUL symbol cannot be a vocabulary token")
 
         vocabulary = list(special_tokens) + list(initial_tokens)
         known_tokens = set(vocabulary)
@@ -152,7 +157,10 @@ class BPETokenizer:
         materialized = list(texts)
         if not materialized or not any(materialized):
             raise ValueError("cannot train without non-empty texts")
-        alphabet = sorted(set("".join(materialized)))
+        joined = "".join(materialized)
+        if _UNKNOWN_SYMBOL in joined:
+            raise ValueError("training texts cannot contain the reserved NUL symbol")
+        alphabet = sorted(set(joined))
         special_tokens = tuple(special_tokens)
         minimum_size = len(special_tokens) + len(alphabet)
         if vocab_size < minimum_size:
@@ -205,7 +213,25 @@ class BPETokenizer:
         add_eos: bool = False,
     ) -> list[int]:
         """Encode text, optionally adding beginning/end-of-sequence ids."""
-        raise NotImplementedError("TODO 2.4: encode text")
+        if not isinstance(text, str):
+            raise TypeError("text must be a string")
+        if _UNKNOWN_SYMBOL in text:
+            raise ValueError("text contains the reserved NUL symbol")
+
+        initial = set(self.initial_tokens)
+        symbols = [
+            character if character in initial else _UNKNOWN_SYMBOL
+            for character in text
+        ]
+        for pair in self.merges:
+            symbols = merge_pair(symbols, pair)
+
+        ids = [self._token_to_id.get(piece, self.unk_id) for piece in symbols]
+        if add_bos:
+            ids.insert(0, self.bos_id)
+        if add_eos:
+            ids.append(self.eos_id)
+        return ids
 
     def decode(
         self,
@@ -214,13 +240,40 @@ class BPETokenizer:
         skip_special_tokens: bool = True,
     ) -> str:
         """Decode ids to text, dropping special tokens by default."""
-        raise NotImplementedError("TODO 2.4: decode ids")
+        pieces: list[str] = []
+        special_tokens = set(self.special_tokens)
+        for token_id in ids:
+            if token_id < 0 or token_id >= self.vocab_size:
+                raise ValueError(f"token id out of range: {token_id}")
+            token = self._vocabulary[token_id]
+            if skip_special_tokens and token in special_tokens:
+                continue
+            pieces.append(token)
+        return "".join(pieces)
 
     def save(self, path: str | Path) -> None:
         """Save the tokenizer ingredients as UTF-8 JSON."""
-        raise NotImplementedError("TODO 2.4: save the tokenizer")
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "format_version": _FORMAT_VERSION,
+            "special_tokens": list(self.special_tokens),
+            "initial_tokens": list(self.initial_tokens),
+            "merges": [list(pair) for pair in self.merges],
+        }
+        target.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
 
     @classmethod
     def load(cls, path: str | Path) -> BPETokenizer:
         """Load a tokenizer saved by :meth:`save`."""
-        raise NotImplementedError("TODO 2.4: load the tokenizer")
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        if payload.get("format_version") != _FORMAT_VERSION:
+            raise ValueError("unsupported BPE tokenizer format version")
+        return cls(
+            initial_tokens=tuple(payload["initial_tokens"]),
+            merges=tuple(tuple(pair) for pair in payload["merges"]),
+            special_tokens=tuple(payload["special_tokens"]),
+        )

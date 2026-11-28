@@ -18,3 +18,5 @@ data/processed/
 !data/README.md
 artifacts/*
 !artifacts/README.md
+**/artifacts/*
+!**/artifacts/README.md

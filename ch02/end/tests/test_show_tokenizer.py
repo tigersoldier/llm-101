@@ -74,3 +74,13 @@ def test_stage_three_trains_teaching_vocabulary() -> None:
     assert "merges          366" in output
     assert "ids (4)" in output
     assert "ids (3)" in output
+
+
+def test_stage_four_encodes_decodes_and_saves() -> None:
+    output = _run_stage(4)
+
+    assert "stage 4 | encode/decode/save/load" in output
+    assert "round trip      True" in output
+    assert "unknown text    猫🦊" in output
+    assert "decoded         '猫'" in output
+    assert "same encode     True" in output

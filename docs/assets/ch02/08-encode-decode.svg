@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="470" style="width:100%;height:auto" viewBox="0 0 820 470" role="img" aria-labelledby="title desc">
+<title id="title">编码与解码：重放 merge rank</title>
+<desc id="desc">迷你 tokenizer 把 lower 编码成 1,11,3,6,2：初始符号 l,o,w,e,r，rank 0 合并 l+o，rank 1 合并 lo+w，查表得到 low,e,r 的 id，再用 BOS/EOS 包起来；解码把它们拼回 lower。</desc>
+<rect width="820" height="470" fill="#ffffff"/>
+<text x="28" y="34" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="600" fill="#1f2937">编码与解码：重放 merge rank</text>
+<text x="28" y="58" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#64748b">迷你 tokenizer（12 个 token，low/lower/lowest）编码 lower；BOS=1、EOS=2、low=11、e=3、r=6。</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#64748b"/></marker></defs>
+<text x="28" y="102" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">文本</text>
+<rect x="379.0" y="84" width="26" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="392.0" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">l</text>
+<rect x="408.0" y="84" width="26" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="421.0" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">o</text>
+<rect x="437.0" y="84" width="26" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="450.0" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">w</text>
+<rect x="466.0" y="84" width="26" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="479.0" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">e</text>
+<rect x="495.0" y="84" width="26" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="508.0" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">r</text>
+<line x1="450" y1="114" x2="450" y2="144" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="462" y="133.0" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">初始符号</text>
+<text x="28" y="162" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">初始符号（5 个）</text>
+<rect x="379.0" y="144" width="26" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="392.0" y="164" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">l</text>
+<rect x="408.0" y="144" width="26" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="421.0" y="164" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">o</text>
+<rect x="437.0" y="144" width="26" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="450.0" y="164" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">w</text>
+<rect x="466.0" y="144" width="26" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="479.0" y="164" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">e</text>
+<rect x="495.0" y="144" width="26" height="30" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="508.0" y="164" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">r</text>
+<line x1="450" y1="174" x2="450" y2="204" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="462" y="193.0" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">rank 0：l + o → lo</text>
+<text x="28" y="222" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">rank 0 之后</text>
+<rect x="389.5" y="204" width="34" height="30" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
+<text x="406.5" y="224" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">lo</text>
+<rect x="426.5" y="204" width="26" height="30" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
+<text x="439.5" y="224" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">w</text>
+<rect x="455.5" y="204" width="26" height="30" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
+<text x="468.5" y="224" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">e</text>
+<rect x="484.5" y="204" width="26" height="30" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
+<text x="497.5" y="224" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">r</text>
+<line x1="450" y1="234" x2="450" y2="264" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="462" y="253.0" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">rank 1：lo + w → low</text>
+<text x="28" y="282" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">rank 1 之后</text>
+<rect x="399.0" y="264" width="44" height="30" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
+<text x="421.0" y="284" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">low</text>
+<rect x="446.0" y="264" width="26" height="30" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
+<text x="459.0" y="284" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">e</text>
+<rect x="475.0" y="264" width="26" height="30" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
+<text x="488.0" y="284" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">r</text>
+<line x1="450" y1="294" x2="450" y2="324" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="462" y="313.0" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">查词表</text>
+<text x="28" y="342" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">ids（含 BOS/EOS）</text>
+<rect x="375.0" y="324" width="26" height="30" rx="5" fill="#ede9fe" stroke="#6d28d9"/>
+<text x="388.0" y="344" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#3b0764">1</text>
+<rect x="404.0" y="324" width="34" height="30" rx="5" fill="#ede9fe" stroke="#6d28d9"/>
+<text x="421.0" y="344" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#3b0764">11</text>
+<rect x="441.0" y="324" width="26" height="30" rx="5" fill="#ede9fe" stroke="#6d28d9"/>
+<text x="454.0" y="344" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#3b0764">3</text>
+<rect x="470.0" y="324" width="26" height="30" rx="5" fill="#ede9fe" stroke="#6d28d9"/>
+<text x="483.0" y="344" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#3b0764">6</text>
+<rect x="499.0" y="324" width="26" height="30" rx="5" fill="#ede9fe" stroke="#6d28d9"/>
+<text x="512.0" y="344" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#3b0764">2</text>
+<line x1="450" y1="354" x2="450" y2="384" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="462" y="373.0" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">decode</text>
+<text x="28" y="402" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">解码文本</text>
+<rect x="379.0" y="384" width="26" height="30" rx="5" fill="#dcfce7" stroke="#2f7d5c"/>
+<text x="392.0" y="404" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#14532d">l</text>
+<rect x="408.0" y="384" width="26" height="30" rx="5" fill="#dcfce7" stroke="#2f7d5c"/>
+<text x="421.0" y="404" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#14532d">o</text>
+<rect x="437.0" y="384" width="26" height="30" rx="5" fill="#dcfce7" stroke="#2f7d5c"/>
+<text x="450.0" y="404" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#14532d">w</text>
+<rect x="466.0" y="384" width="26" height="30" rx="5" fill="#dcfce7" stroke="#2f7d5c"/>
+<text x="479.0" y="404" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#14532d">e</text>
+<rect x="495.0" y="384" width="26" height="30" rx="5" fill="#dcfce7" stroke="#2f7d5c"/>
+<text x="508.0" y="404" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#14532d">r</text>
+<text x="28" y="450" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#64748b">紫色是特殊 token；蓝色是合并后的片段。解码默认跳过特殊 token，所以 1 和 2 不会出现在文本里。</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="300" style="width:100%;height:auto" viewBox="0 0 820 300" role="img" aria-labelledby="title desc">
+<title id="title">保存与加载：只存原料</title>
+<desc id="desc">tokenizer.json 保存 format_version、special_tokens、initial_tokens、merges；load 用这些原料重建词表，所以保存前后编码一致。</desc>
+<rect width="820" height="300" fill="#ffffff"/>
+<text x="28" y="34" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="600" fill="#1f2937">保存与加载：只存原料</text>
+<text x="28" y="58" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#64748b">不保存派生出来的 vocabulary；加载时按同一顺序重建，避免文件与代码不一致。</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#64748b"/></marker></defs>
+<rect x="40" y="86" width="330" height="160" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="205" y="112" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="#1f2937">tokenizer.json</text>
+<text x="58" y="140" font-family="ui-monospace, monospace" font-size="11" fill="#475569">{</text>
+<text x="58" y="158" font-family="ui-monospace, monospace" font-size="11" fill="#475569">  "format_version": 1,</text>
+<text x="58" y="176" font-family="ui-monospace, monospace" font-size="11" fill="#475569">  "special_tokens": [...],</text>
+<text x="58" y="194" font-family="ui-monospace, monospace" font-size="11" fill="#475569">  "initial_tokens": [...],</text>
+<text x="58" y="212" font-family="ui-monospace, monospace" font-size="11" fill="#475569">  "merges": [[...], ...]</text>
+<text x="58" y="230" font-family="ui-monospace, monospace" font-size="11" fill="#475569">}</text>
+<line x1="370" y1="166" x2="440" y2="166" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="405" y="156" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">load</text>
+<line x1="440" y1="190" x2="370" y2="190" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="405" y="206" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">save</text>
+<rect x="450" y="86" width="330" height="160" rx="8" fill="#ecfdf5" stroke="#2f7d5c"/>
+<text x="615" y="112" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="13" fill="#14532d">BPETokenizer</text>
+<text x="468" y="140" font-family="ui-monospace, monospace" font-size="11" fill="#14532d">special_tokens</text>
+<text x="468" y="158" font-family="ui-monospace, monospace" font-size="11" fill="#14532d">initial_tokens</text>
+<text x="468" y="176" font-family="ui-monospace, monospace" font-size="11" fill="#14532d">merges</text>
+<text x="468" y="200" font-family="ui-monospace, monospace" font-size="11" fill="#14532d">→ vocabulary</text>
+<text x="468" y="218" font-family="ui-monospace, monospace" font-size="11" fill="#14532d">→ token_to_id</text>
+<text x="28" y="278" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#64748b">format_version 由 load 检查；本次保存的是 format_version=1。</text>
+</svg>

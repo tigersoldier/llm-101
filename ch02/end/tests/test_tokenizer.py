@@ -5,6 +5,9 @@ work, and the model check is part of the 2.6 acceptance. Failure messages
 contain the section that owns the missing implementation.
 """
 
+import json
+from pathlib import Path
+
 import pytest
 import torch
 
@@ -12,6 +15,19 @@ from llm101.model import GPTConfig, TinyGPT
 from llm101.tokenizer import BPETokenizer, count_pairs, learn_merges, merge_pair
 
 TEXTS = ["low", "lower", "lowest"]
+_SAMPLES = Path(__file__).resolve().parents[1] / "samples"
+
+
+@pytest.fixture()
+def mini_tokenizer() -> BPETokenizer:
+    return BPETokenizer.train(TEXTS, 12)
+
+
+def _full_tokenizer() -> BPETokenizer:
+    texts: list[str] = []
+    for name in ("english.txt", "chinese.txt"):
+        texts.extend((_SAMPLES / name).read_text(encoding="utf-8").splitlines())
+    return BPETokenizer.train(texts, 512, min_frequency=2)
 
 
 def test_learn_merges_shrinks_symbols() -> None:
@@ -149,6 +165,89 @@ def test_duplicate_merge_result() -> None:
         "bc",
         "abc",
     )
+
+
+def test_encode_uses_merge_rank(mini_tokenizer: BPETokenizer) -> None:
+    """Encoding replays the learned merge list in rank order."""
+    assert mini_tokenizer.encode("lower", add_bos=True, add_eos=True) == [
+        1,
+        11,
+        3,
+        6,
+        2,
+    ]
+
+
+def test_decode_reconstructs(mini_tokenizer: BPETokenizer) -> None:
+    """Decode concatenates pieces and can keep or skip specials."""
+    assert mini_tokenizer.decode([1, 11, 3, 6, 2]) == "lower"
+    assert (
+        mini_tokenizer.decode([1, 11, 3, 6, 2], skip_special_tokens=False)
+        == "<bos>lower<eos>"
+    )
+
+
+def test_round_trip_fixed_examples() -> None:
+    """Known English and Chinese samples survive an encode/decode round trip."""
+    tokenizer = _full_tokenizer()
+    for text in ("the cat sat on the mat", "小猫坐在垫子上"):
+        ids = tokenizer.encode(text, add_bos=True, add_eos=True)
+        assert tokenizer.decode(ids) == text
+
+
+def test_unknown_code_point(mini_tokenizer: BPETokenizer) -> None:
+    """An unseen code point becomes one unknown id and blocks merges."""
+    ids = mini_tokenizer.encode("lowx", add_bos=True, add_eos=True)
+
+    assert ids == [1, 11, 0, 2]
+    assert mini_tokenizer.decode(ids) == "low"
+    assert (
+        mini_tokenizer.decode(ids, skip_special_tokens=False)
+        == "<bos>low<unk><eos>"
+    )
+
+
+def test_decode_skips_specials(mini_tokenizer: BPETokenizer) -> None:
+    """Special tokens disappear by default and survive with the flag off."""
+    assert mini_tokenizer.decode([0, 1, 2]) == ""
+    assert (
+        mini_tokenizer.decode([0, 1, 2], skip_special_tokens=False)
+        == "<unk><bos><eos>"
+    )
+
+
+def test_decode_rejects_out_of_range(mini_tokenizer: BPETokenizer) -> None:
+    """An id outside the vocabulary is an error."""
+    with pytest.raises(ValueError, match="out of range"):
+        mini_tokenizer.decode([12])
+
+
+def test_save_load_round_trip(
+    mini_tokenizer: BPETokenizer,
+    tmp_path: Path,
+) -> None:
+    """Saving and loading preserves the vocabulary and encoding."""
+    path = tmp_path / "tokenizer.json"
+    mini_tokenizer.save(path)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+
+    assert set(payload) == {
+        "format_version",
+        "special_tokens",
+        "initial_tokens",
+        "merges",
+    }
+    loaded = BPETokenizer.load(path)
+    assert loaded.vocabulary == mini_tokenizer.vocabulary
+    assert loaded.encode("lower", add_bos=True, add_eos=True) == mini_tokenizer.encode(
+        "lower", add_bos=True, add_eos=True
+    )
+
+
+def test_encode_rejects_nul(mini_tokenizer: BPETokenizer) -> None:
+    """The NUL code point is reserved for the unknown-symbol sentinel."""
+    with pytest.raises(ValueError, match="NUL"):
+        mini_tokenizer.encode("a\0b")
 
 
 def test_tokenizer_contract_round_trip() -> None:

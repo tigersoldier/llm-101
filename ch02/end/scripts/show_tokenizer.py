@@ -1,6 +1,6 @@
 """Print the tokenizer pipeline state after a given section.
 
-Stages 1–3 are implemented through section 2.3; later sections add stages 4–6.
+Stages 1–4 are implemented through section 2.4; later sections add stages 5–6.
 """
 
 from __future__ import annotations
@@ -112,14 +112,56 @@ def _print_stage_three() -> None:
         _line(f"ids ({len(ids)})", ids)
 
 
+def _print_stage_four() -> None:
+    texts = _load_training_texts()
+    tokenizer = BPETokenizer.train(texts, 512, min_frequency=2)
+    print("stage 4 | encode/decode/save/load")
+    _line("vocab size", tokenizer.vocab_size)
+
+    for text in (ENGLISH_SAMPLE, CHINESE_SAMPLE):
+        ids = tokenizer.encode(text, add_bos=True, add_eos=True)
+        decoded = tokenizer.decode(ids)
+        print()
+        _line("text", text)
+        _line(f"ids ({len(ids)})", ids)
+        _line("decoded", repr(decoded))
+        _line("round trip", decoded == text)
+
+    unknown = "猫🦊"
+    ids = tokenizer.encode(unknown, add_bos=True, add_eos=True)
+    print()
+    _line("unknown text", unknown)
+    _line(f"ids ({len(ids)})", ids)
+    _line("decoded", repr(tokenizer.decode(ids)))
+    _line(
+        "keep specials",
+        repr(tokenizer.decode(ids, skip_special_tokens=False)),
+    )
+
+    path = Path(__file__).resolve().parents[1] / "artifacts" / "tokenizer.json"
+    tokenizer.save(path)
+    loaded = BPETokenizer.load(path)
+    print()
+    _line("saved", "ch02/end/artifacts/tokenizer.json")
+    _line("loaded vocab", loaded.vocab_size)
+    _line(
+        "same encode",
+        loaded.encode(ENGLISH_SAMPLE, add_bos=True, add_eos=True)
+        == tokenizer.encode(ENGLISH_SAMPLE, add_bos=True, add_eos=True),
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, default=1)
     args = parser.parse_args()
 
-    if args.stage not in (1, 2, 3):
-        parser.error("only --stage 1 to 3 are implemented through section 2.3")
+    if args.stage not in (1, 2, 3, 4):
+        parser.error("only --stage 1 to 4 are implemented through section 2.4")
 
+    if args.stage == 4:
+        _print_stage_four()
+        return
     if args.stage == 3:
         _print_stage_three()
         return

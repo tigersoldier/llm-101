@@ -95,3 +95,7 @@
 |initial alphabet|初始码点表|训练语料中出现过的所有不同码点；按字典序放在特殊 token 之后，代码里叫 `initial_tokens`|[2.3](course/ch02/2.3.md)|
 |vocabulary training|词表训练|用语料统计合并并排定 token 与 id；没有参数、损失或反向传播|[2.3](course/ch02/2.3.md)|
 |special-token order|特殊 token 顺序|特殊 token 排在词表最前面，id 由给定顺序决定|[2.3](course/ch02/2.3.md)|
+|sentinel|哨兵|用于阻断合并或标记缺失的保留符号；本章的哨兵是 NUL|[2.4](course/ch02/2.4.md)|
+|round trip|往返|文本编码成 id 再解码回文本；未知字符会丢失|[2.4](course/ch02/2.4.md)|
+|serialization|序列化、保存加载|把 tokenizer 的原料写成 JSON，加载时重建词表|[2.4](course/ch02/2.4.md)|
+|UTF-8|不译|Unicode 码点的字节编码；本章扩展阅读用于对比字节级 BPE|[2.4](course/ch02/2.4.md)|
