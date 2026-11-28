@@ -1,8 +1,8 @@
 """Tests for the chapter 2 BPE tokenizer.
 
-The first check turns green in 2.2; the other two need the 2.4 encode/decode
-work, and the model check is part of the 2.6 acceptance. Failure messages
-contain the section that owns the missing implementation.
+The first check turns green in 2.2; the second needs the 2.4 encode/decode
+work, and the model check also uses it but is part of the 2.6 acceptance.
+Failure messages contain the section that owns the missing implementation.
 """
 
 import json

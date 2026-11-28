@@ -3,8 +3,8 @@
 ## 本节新增了什么
 
 - `src/llm101/baseline.py`：冻结的第 1 章 68 符号字符表、`character_encode`、`character_decode`、`hand_merge`、`build_report` 和 `context_error`。
-- `scripts/show_tokenizer.py`：stage 1 的命令行输出，打印英文/中文基线、未知编号数和手写合并结果。
-- `tests/test_show_tokenizer.py`：5 项测试，检查 stage 1 的英文/中文基线、stage 2 的合并结果和 stage 3 的 512 词表。
+- `scripts/show_tokenizer.py`：stage 1–4 的命令行输出，打印英文/中文基线、合并结果、512 词表、编解码与保存/加载。
+- `tests/test_show_tokenizer.py`：6 项测试，检查 stage 1 的英文/中文基线、stage 2 的合并结果、stage 3 的 512 词表和 stage 4 的编解码与保存/加载。
 - `docs/assets/ch02/01-hand-merge.svg`：图 2.1-1，手写合并的工作过程。
 - `docs/assets/ch02/01-token-budget.svg`：图 2.1-2，字符级编号与上下文 16 的对比。
 - 2.2 新增 `merge_pair`、`count_pairs`、`learn_merges`，以及 `--stage 2` 和 4 张 2.2 图。
@@ -31,6 +31,7 @@ uv run pytest tests/test_samples.py -q
 - 英文 `the cat sat on the mat`：22 个字符、24 个编号，`model` 行是 `ValueError: sequence length 24 exceeds the model context of 16`。
 - 中文 `小猫坐在垫子上`：7 个字符、9 个编号，其中 7 个 `<unk>`，`decoded` 是空字符串。
 - 手写合并：英文 13 个符号，加 `<bos>`/`<eos>` 是 15。
+- stage 4：英文 6 个 id、中文 5 个 id，`round trip` 为 `True`；`猫🦊` 是 4 个 id，默认解码为 `猫`；保存/加载后 `same encode` 为 `True`。
 - `tests/test_show_tokenizer.py`：6 passed。
 - `uv run pytest tests/test_tokenizer.py -q`：23 passed。
 - `uv run pytest tests/test_samples.py -q`：3 passed。

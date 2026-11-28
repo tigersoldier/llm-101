@@ -1,4 +1,4 @@
-"""Tests for the stage 1–3 command-line reports."""
+"""Tests for the stage 1–4 command-line reports."""
 
 from __future__ import annotations
 
