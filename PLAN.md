@@ -185,7 +185,7 @@ final/                    # 与 ch11/end 逐字节一致
 截至 2026-11-27 的状态：
 
 - 第 1 章已完成：`ch01/start/` 是脚手架（3 个红测试），`ch01/end/` 是完成态（39 passed），正文在 `docs/course/ch01/1.1.md`–`1.9.md`。
-- 第 2 章已规划：`ch02/README.md` 与 `ch02/sections/2.1.md`–`2.6.md` 已写；2.1–2.3 已写完（`ch02/start/`、`ch02/end/`、图 2.1-1/2.1-2、2.2-1–2.2-4 与 2.3-1/2.3-2、正文），2.4–2.6 待写。
+- 第 2 章已规划：`ch02/README.md` 与 `ch02/sections/2.1.md`–`2.6.md` 已写；2.1–2.3 已写完（`ch02/start/`、`ch02/end/`、图 2.1-1/2.1-2、2.2-1–2.2-4 与 2.3-1、正文），2.4–2.6 待写。
 - `scripts/check_snapshots.py` 尚未实现；CI 只跑根目录和 `ch01/end`，还没有章节矩阵。
 - 第 1 章正文里指向旧章号的句子暂不回填；等第 2 章正文开工或章节号稳定后统一做一次指针修订，以本文件 §5 为准。
 
@@ -387,7 +387,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 ### 图与资产
 
-- 图放在 `docs/assets/ch02/`，序号 01–16；同一小节可以共用序号，语义名：`01-hand-merge`、`01-token-budget`、`02-pair-loop`、`03-merge-tree`、`04-symbols`、`05-subword-methods`、`06-vocabulary-layers`、`07-vocab-growth`、`08-encode-decode`、`09-unknown`、`10-save-load`、`11-unicode`、`12-compression`、`13-oov`、`14-tokenizer-eval`、`15-tokenizer-model`、`16-regression`。
+- 图放在 `docs/assets/ch02/`，序号 01–16；同一小节可以共用序号，语义名：`01-hand-merge`、`01-token-budget`、`02-pair-loop`、`03-merge-tree`、`04-symbols`、`05-subword-methods`、`06-vocabulary-layers`、`08-encode-decode`、`09-unknown`、`10-save-load`、`11-unicode`、`12-compression`、`13-oov`、`14-tokenizer-eval`、`15-tokenizer-model`、`16-regression`。
 - 2.2、2.4、2.5 的扩展阅读各配一张；2.1、2.3、2.6 的正文图不承担扩展阅读。
 - 改动 SVG 后把引用处 `?v=N` 加一；按 `docs/figures.md` 和 `llm101-figure-review` 在 1400/700/390 审核。
 
@@ -457,3 +457,5 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 - 2026-11-27：2.2 评审修正：字节级 BPE 的首次介绍改为 2.2 扩展阅读，并同步术语表、章节 README 与正文的固定样例说明。
 
 - 2026-11-27：2.3 已写完：教学语料 `samples/`（400 行、12,709 字符、143 码点）、`BPETokenizer.train` 与 512 词表、stage 3、词表层图与增长图；2.4 起实现编解码。
+
+- 2026-11-27：删除 2.3 的词表增长图（原图 2.3-2）；该图对理解词表训练算法没有额外作用，保留下来的 2.3-1 已说明 3+143+366。
