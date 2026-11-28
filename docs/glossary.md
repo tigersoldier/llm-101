@@ -100,12 +100,15 @@
 |round trip|往返|文本编码成 id 再解码回文本；未知字符会丢失|[2.4](course/ch02/2.4.md)|
 |serialization|序列化、保存加载|把 tokenizer 的原料写成 JSON，加载时重建词表|[2.4](course/ch02/2.4.md)|
 |UTF-8|不译|Unicode 码点的字节编码；2.2 扩展阅读用于对比字节级 BPE|[2.2](course/ch02/2.2.md)|
+|doubly linked list|双向链表|每个节点同时有 `prev` 和 `next`，合并只改局部链接|[2.5](course/ch02/2.5.md)|
+|node|节点|链表里的一个当前符号，带 `prev`、`next`、`alive`、`node_id` 和 `version`|[2.5](course/ch02/2.5.md)|
+|version|版本号|节点参与合并或被删除时加一的整数；用来判断堆项是否过期|[2.5](course/ch02/2.5.md)|
+|candidate|候选|链表里真实相邻、且该 pair 在 merge rank 表中的两个节点|[2.5](course/ch02/2.5.md)|
+|min-heap|最小堆|每次取出最小元素的堆；候选按 `(rank, left.node_id, left.version, right.node_id, right.version)` 排序|[2.5](course/ch02/2.5.md)|
+|lazy deletion|惰性删除|不主动删除旧候选，弹出时检查版本和邻接关系再丢弃|[2.5](course/ch02/2.5.md)|
 |compression ratio|压缩率|字符数除以 token 数；一个 token 平均覆盖多少码点|[2.6](course/ch02/2.6.md)|
 |coverage|覆盖率|输入中能被词表表示的码点比例；本章按 1 减去 OOV 率计算|[2.6](course/ch02/2.6.md)|
 |fertility|切分率|平均每个词或字符被切成多少 token；按字符计时是压缩率的倒数，按词计时统计单位不同|[2.6](course/ch02/2.6.md)|
 |regression test|回归测试|用固定输入和固定期望输出检查已有行为没有改变|[2.7](course/ch02/2.7.md)|
 |checkpoint|检查点|训练过程中保存的权重快照；换词表时形状必须匹配|[2.7](course/ch02/2.7.md)|
 |absolute tolerance|绝对容差|比较浮点结果时允许的绝对误差；本章回归用 `atol=1e-6`|[2.7](course/ch02/2.7.md)|
-|doubly linked list|双向链表|每个节点同时有 `prev` 和 `next`，合并只改局部链接|[2.5](course/ch02/2.5.md)|
-|min-heap|最小堆|每次取出最小元素的堆；候选按 `(rank, 左节点编号)` 排序|[2.5](course/ch02/2.5.md)|
-|lazy deletion|惰性删除|不主动删除旧候选，弹出时检查版本和邻接关系再丢弃|[2.5](course/ch02/2.5.md)|

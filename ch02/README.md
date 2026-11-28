@@ -133,7 +133,7 @@ uv run python scripts/show_tokenizer.py --stage 7
 
 ## 术语与引入时机
 
-每节写完把新术语补进 `docs/glossary.md`（BPE、子词、码点、相邻对、合并、合并顺序、字节级 BPE、WordPiece、Unigram、联合词表、压缩率、OOV），把短变量补进 `docs/variables.md`（$V$、$A$、$M$、$N$、$R$）。第 2 章的值单独成列或成节，不覆盖第 1 章的取值。
+每节写完把新术语补进 `docs/glossary.md`（BPE、子词、码点、相邻对、合并、合并顺序、字节级 BPE、WordPiece、Unigram、联合词表、压缩率、OOV），把短变量补进 `docs/variables.md`（$V$、$A$、$M$、$K$、$N$、$R$）。第 2 章的值单独成列或成节，不覆盖第 1 章的取值。
 
 |术语/概念|首次出现|处理|
 |---|---|---|
@@ -141,7 +141,7 @@ uv run python scripts/show_tokenizer.py --stage 7
 |BPE、子词、码点、相邻对、合并顺序|2.2|BPE 写全称 Byte Pair Encoding 与中文译名；码点写 Unicode code point|
 |词表训练、特殊 token 顺序、`<unk>`/`<bos>`/`<eos>`|2.3|特殊 token 已在第 1 章出现；这里只定顺序与 id|
 |重放合并、未知字符、保存/加载|2.4|未知字符行为与第 1 章一致：一个码点一个 `<unk>`，解码默认跳过|
-|双向链表、最小堆、惰性删除|2.5|第一次出现给英文、结构和过期候选例子|
+|双向链表、节点、版本号、最小堆、惰性删除|2.5|第一次出现给英文、结构和过期候选例子|
 |联合词表、压缩率、OOV、序列长度|2.6|OOV 在 1.2 扩展阅读出现过，但不算正文定义；2.6 正文第一次给出完整定义并量化|
 |固定 id logits 回归|2.7|只用旧配置和手写 id，不用新文本 id|
 |`<pad>`|推迟|本章不加；到真正需要补齐序列的章节再引入|

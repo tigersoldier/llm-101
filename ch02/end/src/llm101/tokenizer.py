@@ -88,7 +88,7 @@ def learn_merges(
 
 
 class _SymbolNode:
-    """One live symbol in a doubly linked list."""
+    """One symbol node in the doubly linked list."""
 
     __slots__ = ("alive", "next", "node_id", "prev", "value", "version")
 
@@ -96,9 +96,9 @@ class _SymbolNode:
         self.value = value
         self.prev: _SymbolNode | None = None
         self.next: _SymbolNode | None = None
-        self.alive = True
-        self.version = 0
-        self.node_id = node_id
+        self.alive: bool = True
+        self.version: int = 0
+        self.node_id: int = node_id
 
 
 def _push_candidate(
@@ -228,6 +228,8 @@ class BPETokenizer:
         }
         merge_ranks: dict[Pair, int] = {}
         for rank, pair in enumerate(merges):
+            # Keep the earliest rank for a repeated pair, matching the merge
+            # order used by ``encode_naive``.
             merge_ranks.setdefault(pair, rank)
         self._merge_ranks = merge_ranks
 
@@ -331,7 +333,7 @@ class BPETokenizer:
         add_bos: bool = False,
         add_eos: bool = False,
     ) -> list[int]:
-        """Reference encoder that scans the sequence once per merge."""
+        """Reference scan encoder kept only to check the linked-list version."""
         symbols = self._prepare_symbols(text)
         for pair in self.merges:
             symbols = merge_pair(symbols, pair)

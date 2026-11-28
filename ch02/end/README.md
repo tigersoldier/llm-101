@@ -10,7 +10,7 @@
 - 2.2 新增 `merge_pair`、`count_pairs`、`learn_merges`，以及 `--stage 2` 和 4 张 2.2 图。
 - 2.3 新增 `samples/` 教学语料、`BPETokenizer.__init__`/`train`/只读属性、`--stage 3`、`tests/test_samples.py` 与图 2.3-1。
 - 2.4 新增 `encode`/`decode`，以及作为只读文件格式参考的 `save`/`load`；另加 `--stage 4`、8 项 tokenizer 测试与 4 张 2.4 图。
-- 2.5 新增双向链表编码 `_merge_by_rank`、`_SymbolNode`、`_push_candidate`、`encode_naive` 与 `--stage 5`；另加 5 项 `test_linked_encode.py` 和 3 张 2.5 图。
+- 2.5 新增双向链表编码 `_merge_by_rank`、`_SymbolNode`、`_push_candidate`、仅作对照的 `encode_naive` 与 `--stage 5`；另加 5 项 `test_linked_encode.py` 和 3 张 2.5 图。
 - 2.6 新增 `token_count`、`compression_ratio`、`unknown_count`、`ReportRow`、`build_report` 与 `scripts/tokenizer_report.py`；另加 `--stage 6`、5 项 `test_report.py` 测试与 3 张 2.6 图。
 - 2.7 新增 `--stage 7`、`tests/test_regression.py` 的 5 项回归/一致性测试、`tests/data/ch01-logits.json` 基准与 2 张 2.7 图；`model.py` 未改。
 
