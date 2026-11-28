@@ -105,9 +105,10 @@ uv run python scripts/show_tokenizer.py --stage 7
 2. 正文写到 `docs/course/ch02/<编号>.md`；页面上线时同步更新 `mkdocs.yml` 的子导航和 `docs/course/ch02/index.md` 的小节链接。
 3. 代码在 `ch02/end/` 里实现。**2.1 时先把 `ch01/end/` 复制成 `ch02/start/`**，按 `sections/2.1.md` 的清单删除第 1 章专用文件、换上 BPE 空壳和三个红测试；之后只改 `end/`，`start/` 保持脚手架原样。
 4. 跑该节“验收”里列出的测试或命令；新增测试放 `ch02/end/tests/`。
-5. 全节写完先做一次指针自检：`grep -nE "第 [0-9]+ (章|节)|[0-9]+\.[0-9]+ " docs/course/ch02/*.md ch02/README.md`，确认没有指向已取消或已改号的章节或小节。
+5. 全节写完先做一次指针自检：`grep -nE "第 [0-9]+ (章|节)|[0-9]+\.[0-9]+ " docs/course/ch02/*.md ch02/README.md`，确认没有指向已取消或已改号的章节或小节；插入/重编号按 `STYLE.md` §10 的传播清单处理。
 6. 把 `sections/<编号>.md` 的“状态：待写”改成“状态：完成”，并在本文件的进度清单里打勾。
-7. 全章写完后，`ch02/end/` 即为第 3 章 `start/` 的来源。
+7. 正文和图分别交给独立 subagent 审核，按 `STYLE.md` §11 循环到双 PASS；不要用作者总结代替 reviewer 看实际文件。
+8. 全章写完后，`ch02/end/` 即为第 3 章 `start/` 的来源。
 
 **术语顺序**：正文只使用本节或更早小节已经介绍过的术语。2.1 不出现 BPE、子词、码点、相邻对；用“常见片段”“符号”，并明确“2.2 会讲算法”。2.2 第一次出现 BPE 时写全称与中文译名；码点、相邻对、合并顺序，以及字节级 BPE、WordPiece、Unigram 都在 2.2 介绍。
 
