@@ -9,7 +9,7 @@
 - `docs/assets/ch02/01-token-budget.svg`：图 2.1-2，字符级编号与上下文 16 的对比。
 - 2.2 新增 `merge_pair`、`count_pairs`、`learn_merges`，以及 `--stage 2` 和 4 张 2.2 图。
 - 2.3 新增 `samples/` 教学语料、`BPETokenizer.__init__`/`train`/只读属性、`--stage 3`、`tests/test_samples.py` 与图 2.3-1。
-- 2.4 新增 `encode`/`decode`/`save`/`load`、`--stage 4`、8 项 tokenizer 测试与 4 张 2.4 图。
+- 2.4 新增 `encode`/`decode`/`save`/`load`、`--stage 4`、8 项 tokenizer 测试与 6 张 2.4 图。
 
 `src/llm101/tokenizer.py` 已经是完整 tokenizer；`tests/test_tokenizer.py` 现在 23 passed，`tests/test_show_tokenizer.py` 6 passed，`tests/test_samples.py` 3 passed，整章 `ch02/end` 55 passed。
 

@@ -387,7 +387,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 ### 图与资产
 
-- 图放在 `docs/assets/ch02/`，序号 01–16；同一小节可以共用序号，语义名：`01-hand-merge`、`01-token-budget`、`02-pair-loop`、`03-merge-tree`、`04-symbols`、`05-subword-methods`、`06-vocabulary-layers`、`08-encode-decode`、`09-unknown`、`10-save-load`、`11-unicode`、`12-compression`、`13-oov`、`14-tokenizer-eval`、`15-tokenizer-model`、`16-regression`。
+- 图放在 `docs/assets/ch02/`，序号 01–16；同一小节可以共用序号，语义名：`01-hand-merge`、`01-token-budget`、`02-pair-loop`、`03-merge-tree`、`04-symbols`、`05-subword-methods`、`06-vocabulary-layers`、`08-encode-decode`、`09-unknown`、`10-save-load`、`11-unicode`、`11a-heap-trace`、`11b-automaton-trace`、`12-compression`、`13-oov`、`14-tokenizer-eval`、`15-tokenizer-model`、`16-regression`。
 - 2.2、2.4、2.5 的扩展阅读各配一张；2.1、2.3、2.6 的正文图不承担扩展阅读。
 - 改动 SVG 后把引用处 `?v=N` 加一；按 `docs/figures.md` 和 `llm101-figure-review` 在 1400/700/390 审核。
 
