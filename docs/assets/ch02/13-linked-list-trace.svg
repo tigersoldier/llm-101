@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" style="width:100%;height:auto" viewBox="0 0 900 500" role="img" aria-labelledby="title desc">
 <title id="title">堆与链表的一步一步运行</title>
-<desc id="desc">玩具合并表 a+b→ab、b+c→bc、ab+c→abc；输入 abc。堆先弹出 rank 0 合并 a+b，再丢弃 b+c 的过期项，最后合并 ab+c。</desc>
+<desc id="desc">玩具合并表 a+b→ab、b+c→bc、ab+c→abc、c+a→ca、d+a→da；输入 abcd。c+d 没有 rank，rank 3/4 不出现。堆先弹出 rank 0 合并 a+b，再丢弃 b+c 的过期项，最后合并 ab+c；输出 abc 和 d。</desc>
 <rect width="900" height="500" fill="#ffffff"/>
 <text x="28" y="34" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="600" fill="#1f2937">堆与链表的一步一步运行</text>
-<text x="28" y="58" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#64748b">玩具合并表：rank 0 a+b→ab，rank 1 b+c→bc，rank 2 ab+c→abc；输入 abc。链表中的相邻对按 rank 放进最小堆。</text>
+<text x="28" y="58" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#64748b">合并表：rank 0 a+b→ab，rank 1 b+c→bc，rank 2 ab+c→abc，rank 3 c+a→ca，rank 4 d+a→da；输入 abcd。c+d 无 rank，rank 3/4 不出现。</text>
 <text x="28" y="88" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600" fill="#334155">步骤</text>
 <text x="150" y="88" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600" fill="#334155">链表（符号）</text>
 <text x="420" y="88" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600" fill="#334155">最小堆（rank，对）</text>
@@ -12,49 +12,63 @@
 <line x1="28" y1="250" x2="872" y2="250" stroke="#e2e8f0" stroke-width="1"/>
 <line x1="28" y1="330" x2="872" y2="330" stroke="#e2e8f0" stroke-width="1"/>
 <line x1="28" y1="410" x2="872" y2="410" stroke="#e2e8f0" stroke-width="1"/>
+
 <text x="28" y="129" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">初始</text>
-<rect x="150" y="110" width="24" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
-<text x="162.0" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">a</text>
-<rect x="178" y="110" width="24" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
-<text x="190.0" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">b</text>
-<rect x="206" y="110" width="24" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
-<text x="218.0" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">c</text>
+<rect x="140" y="110" width="26" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="153" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">a</text>
+<rect x="170" y="110" width="26" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="183" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">b</text>
+<rect x="200" y="110" width="26" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="213" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">c</text>
+<rect x="230" y="110" width="26" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="243" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">d</text>
+<text x="260" y="104" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="9" fill="#c2410c">c+d 无 rank</text>
 <rect x="420" y="110" width="110" height="28" rx="5" fill="#eff6ff" stroke="#3b6ea5"/>
-<text x="475.0" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">(0, a+b)</text>
+<text x="475" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">(0, a+b)</text>
 <rect x="540" y="110" width="110" height="28" rx="5" fill="#eff6ff" stroke="#3b6ea5"/>
-<text x="595.0" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">(1, b+c)</text>
-<text x="680" y="128" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">读入 abc</text>
-<text x="680" y="144" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">两个候选对都入堆</text>
+<text x="595" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">(1, b+c)</text>
+<text x="680" y="126" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10.5" fill="#475569">读入 abcd；c+d 不成候选</text>
+<text x="680" y="144" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10.5" fill="#475569">rank 3/4 不出现</text>
+
 <text x="28" y="209" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">1</text>
-<rect x="150" y="190" width="34" height="28" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
-<text x="167.0" y="209" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">ab</text>
-<rect x="188" y="190" width="24" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
-<text x="200.0" y="209" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">c</text>
+<rect x="140" y="190" width="34" height="28" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
+<text x="157" y="209" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">ab</text>
+<rect x="180" y="190" width="26" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="193" y="209" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">c</text>
+<rect x="210" y="190" width="26" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="223" y="209" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">d</text>
 <rect x="420" y="190" width="110" height="28" rx="5" fill="#eff6ff" stroke="#3b6ea5"/>
-<text x="475.0" y="209" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">(1, b+c)</text>
+<text x="475" y="209" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">(1, b+c)</text>
 <rect x="540" y="190" width="110" height="28" rx="5" fill="#eff6ff" stroke="#3b6ea5"/>
-<text x="595.0" y="209" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">(2, ab+c)</text>
-<text x="680" y="208" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">弹出 rank 0，合并 a+b→ab</text>
-<text x="680" y="224" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">把新对 (2, ab+c) 入堆</text>
+<text x="595" y="209" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">(2, ab+c)</text>
+<text x="680" y="208" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10.5" fill="#475569">弹出 rank 0，合并 a+b→ab</text>
+<text x="680" y="224" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10.5" fill="#475569">新对 (2,ab+c) 入堆；c+d 无 rank</text>
+
 <text x="28" y="289" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">2</text>
-<rect x="150" y="270" width="34" height="28" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
-<text x="167.0" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">ab</text>
-<rect x="188" y="270" width="24" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
-<text x="200.0" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">c</text>
+<rect x="140" y="270" width="34" height="28" rx="5" fill="#dbeafe" stroke="#3b6ea5"/>
+<text x="157" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">ab</text>
+<rect x="180" y="270" width="26" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="193" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">c</text>
+<rect x="210" y="270" width="26" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="223" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">d</text>
 <rect x="420" y="270" width="110" height="28" rx="5" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
-<text x="475.0" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#9a3412">(1, b+c)</text>
+<text x="475" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#9a3412">(1, b+c)</text>
 <rect x="451" y="303" width="48" height="16" rx="8" fill="#ffedd5" stroke="#c2410c"/>
 <text x="475" y="315" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#9a3412">过期</text>
 <rect x="540" y="270" width="110" height="28" rx="5" fill="#eff6ff" stroke="#3b6ea5"/>
-<text x="595.0" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">(2, ab+c)</text>
-<text x="680" y="288" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">弹出 rank 1</text>
-<text x="680" y="304" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">b 已并入 ab，丢弃过期项</text>
+<text x="595" y="289" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1e3a5f">(2, ab+c)</text>
+<text x="680" y="288" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10.5" fill="#475569">弹出 rank 1；b 已并入 ab</text>
+<text x="680" y="304" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10.5" fill="#475569">丢弃过期项；c+d 仍无 rank</text>
+
 <text x="28" y="369" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#334155">3</text>
-<rect x="150" y="350" width="44" height="28" rx="5" fill="#ede9fe" stroke="#6d28d9"/>
-<text x="172.0" y="369" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#3b0764">abc</text>
+<rect x="140" y="350" width="44" height="28" rx="5" fill="#ede9fe" stroke="#6d28d9"/>
+<text x="162" y="369" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#3b0764">abc</text>
+<rect x="190" y="350" width="26" height="28" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="203" y="369" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#1f2937">d</text>
 <text x="420" y="369" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#94a3b8">（空）</text>
-<text x="680" y="368" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">弹出 rank 2，合并 ab+c→abc</text>
-<text x="680" y="384" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">堆空，结束</text>
-<text x="28" y="462" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#14532d">输出：abc</text>
+<text x="680" y="368" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10.5" fill="#475569">弹出 rank 2，合并 ab+c→abc</text>
+<text x="680" y="384" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10.5" fill="#475569">c+d 无 rank，d 保持单独；堆空</text>
+
+<text x="28" y="462" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#14532d">输出：abc + d</text>
 <text x="28" y="484" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#64748b">橙色框和“过期”标签是弹出时才发现失效、随即丢弃的堆项；每次成功合并最多新增两个候选。</text>
 </svg>

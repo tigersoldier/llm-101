@@ -47,11 +47,21 @@ def test_linked_encode_matches_naive_on_random_strings(
 
 def test_linked_encode_matches_naive_on_toy_overlaps() -> None:
     tokenizer = BPETokenizer(
-        ("a", "b", "c"),
-        (("a", "b"), ("b", "c"), ("ab", "c")),
+        ("a", "b", "c", "d"),
+        (
+            ("a", "b"),
+            ("b", "c"),
+            ("ab", "c"),
+            ("c", "a"),
+            ("d", "a"),
+        ),
     )
-    for text in ("abc", "aabc", "abbc", "abcabc", "acb", "bbb"):
+    for text in ("abcd", "abc", "abcabc", "acb", "bbb"):
         assert tokenizer.encode(text) == tokenizer.encode_naive(text)
+    assert tokenizer.encode("abcd") == [
+        tokenizer.vocabulary.index("abc"),
+        tokenizer.vocabulary.index("d"),
+    ]
 
 
 def test_linked_encode_matches_naive_for_long_text(tokenizer: BPETokenizer) -> None:

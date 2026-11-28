@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="820" height="410" style="width:100%;height:auto" viewBox="0 0 820 410" role="img" aria-labelledby="title desc">
 <title id="title">双向链表与候选堆</title>
-<desc id="desc">左边合并前，双向链表 a、b、c 的 next 实线向后、prev 虚线向前，堆里有候选 (0,a+b) 和 (1,b+c)。右边合并 a+b 后，a 变成 ab，b 被标记为不存活，ab.next 指向 c；堆里 (1,b+c) 变成过期项，(2,ab+c) 是新候选。</desc>
+<desc id="desc">输入 abcd。左边合并前，双向链表 a、b、c、d 的 next 实线向后、prev 虚线向前；c+d 没有 rank，不进堆；rank 3 c+a 和 rank 4 d+a 在输入里不出现，也不进堆。堆只有 (0,a+b) 和 (1,b+c)。右边合并 a+b 后，a 变成 ab，b 被标记为不存活，ab.next 指向 c；堆里 (1,b+c) 变成过期项，(2,ab+c) 是新候选，d 保持单独。</desc>
 <rect width="820" height="410" fill="#ffffff"/>
 <text x="28" y="34" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="20" font-weight="600" fill="#1f2937">双向链表与候选堆：合并 a+b 前后</text>
-<text x="28" y="58" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#64748b">链表保存当前符号和 prev/next；堆保存带版本号的候选。合并只改相邻链接，过期候选留在堆里，弹出时再丢弃。</text>
+<text x="28" y="58" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#64748b">输入 abcd；c+d 无 rank，rank 3/4 的 c+a、d+a 不出现。链表保存 prev/next，堆只收有 rank 的真实相邻对。</text>
 <defs>
   <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#64748b"/></marker>
   <marker id="arrow-dash" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#94a3b8"/></marker>
@@ -11,43 +11,52 @@
 
 <text x="40" y="88" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600" fill="#1e3a5f">合并前</text>
 <text x="40" y="106" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#64748b">head = a；实线 next，虚线 prev</text>
-<rect x="70" y="122" width="62" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
-<text x="101" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="#1f2937">a</text>
-<rect x="176" y="122" width="62" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
-<text x="207" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="#1f2937">b</text>
-<rect x="282" y="122" width="62" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
-<text x="313" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="#1f2937">c</text>
-<line x1="132" y1="136" x2="174" y2="136" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
-<line x1="238" y1="136" x2="280" y2="136" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
-<line x1="174" y1="154" x2="134" y2="154" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow-dash)"/>
-<line x1="280" y1="154" x2="240" y2="154" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow-dash)"/>
+<rect x="42" y="122" width="58" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="71" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="#1f2937">a</text>
+<rect x="128" y="122" width="58" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="157" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="#1f2937">b</text>
+<rect x="214" y="122" width="58" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="243" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="#1f2937">c</text>
+<rect x="300" y="122" width="58" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="329" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="#1f2937">d</text>
+<line x1="100" y1="136" x2="126" y2="136" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="186" y1="136" x2="212" y2="136" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="272" y1="136" x2="298" y2="136" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="126" y1="154" x2="102" y2="154" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow-dash)"/>
+<line x1="212" y1="154" x2="188" y2="154" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow-dash)"/>
+<line x1="298" y1="154" x2="274" y2="154" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow-dash)"/>
+<text x="272" y="112" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="9" fill="#c2410c">c+d 无 rank</text>
 <text x="40" y="204" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">堆（按 rank 排序）</text>
 <rect x="70" y="216" width="104" height="30" rx="5" fill="#eff6ff" stroke="#3b6ea5"/>
 <text x="122" y="236" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1e3a5f">(0, a+b)</text>
 <rect x="184" y="216" width="104" height="30" rx="5" fill="#eff6ff" stroke="#3b6ea5"/>
 <text x="236" y="236" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1e3a5f">(1, b+c)</text>
-<text x="40" y="278" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#64748b">两个候选都真实相邻，版本号都是 0。</text>
+<text x="40" y="272" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#64748b">只有这两个真实相邻对有 rank；rank 3/4 不出现。</text>
 
 <line x1="410" y1="76" x2="410" y2="370" stroke="#e2e8f0" stroke-width="1.5"/>
 
 <text x="450" y="88" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="12" font-weight="600" fill="#14532d">合并 a+b 后</text>
 <text x="450" y="106" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#64748b">a 变成 ab，b 被标记为不存活</text>
-<rect x="450" y="122" width="76" height="44" rx="6" fill="#dbeafe" stroke="#3b6ea5"/>
-<text x="488" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="#1e3a5f">ab</text>
-<rect x="608" y="122" width="76" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
-<text x="646" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="#1f2937">c</text>
-<rect x="529" y="180" width="62" height="34" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 3"/>
-<text x="560" y="202" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#94a3b8">b</text>
-<text x="560" y="230" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#64748b">不存活</text>
-<line x1="526" y1="136" x2="606" y2="136" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
-<line x1="606" y1="154" x2="528" y2="154" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow-dash)"/>
+<rect x="446" y="122" width="74" height="44" rx="6" fill="#dbeafe" stroke="#3b6ea5"/>
+<text x="483" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="#1e3a5f">ab</text>
+<rect x="570" y="122" width="58" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="599" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="#1f2937">c</text>
+<rect x="670" y="122" width="58" height="44" rx="6" fill="#f8fafc" stroke="#94a3b8"/>
+<text x="699" y="150" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="#1f2937">d</text>
+<rect x="519" y="180" width="62" height="34" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 3"/>
+<text x="550" y="202" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#94a3b8">b</text>
+<text x="550" y="230" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#64748b">不存活</text>
+<line x1="520" y1="136" x2="568" y2="136" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="628" y1="136" x2="668" y2="136" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="568" y1="154" x2="522" y2="154" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow-dash)"/>
+<line x1="668" y1="154" x2="630" y2="154" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow-dash)"/>
 <text x="450" y="266" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">堆</text>
 <rect x="450" y="278" width="126" height="30" rx="5" fill="#fff7ed" stroke="#c2410c" stroke-width="1.7"/>
 <text x="513" y="298" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#9a3412">(1, b+c) 过期</text>
 <rect x="586" y="278" width="126" height="30" rx="5" fill="#eff6ff" stroke="#3b6ea5"/>
 <text x="649" y="298" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1e3a5f">(2, ab+c)</text>
 <text x="450" y="338" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#64748b">弹出 (1,b+c) 时 b 已不存活或不再相邻，直接丢弃；</text>
-<text x="450" y="354" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#64748b">新候选 (2,ab+c) 入堆，等待下一次弹出。</text>
+<text x="450" y="354" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="10" fill="#64748b">新候选 (2,ab+c) 入堆；c+d 仍无 rank，d 保持单独。</text>
 
 <text x="28" y="392" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#64748b">灰色实线是 next，灰色虚线是 prev；蓝色是合并后的节点或有效候选，橙色是过期候选。节点编号和版本号未画在框里，用于打破平局和识别过期。</text>
 </svg>
