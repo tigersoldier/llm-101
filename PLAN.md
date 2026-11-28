@@ -115,10 +115,16 @@ final/                    # 与 ch11/end 逐字节一致
 
 ### 第 7 章 真实语料与最终 tokenizer
 
-- 增量：`corpus.py`、`scripts/download_datasets.py`、`scripts/prepare_training_data.py`；固定修订号与 SHA-256；中文归档的哈希切分；去重/过滤；中英配比；BPE 8192；并行编码；int32 `TokenStream`；manifest；许可讨论。
-- 内容：故事边界与 `BOS`/`EOS`；随机窗口跨故事；无语言控制 token；token 预算与语言覆盖计数；tokenizer 压缩率与 OOV。
-- 验收：manifest 可复现；token 数与词表尺寸记录；抽样解码正确；`TokenStream` 批次形状正确；许可说明齐全。
-- 不做什么：不训练（第 10 章）；不缩放（第 8 章）。
+- 增量：`corpus.py`、`scripts/download_datasets.py`、`scripts/prepare_training_data.py`；固定修订号与 SHA-256；中文归档的哈希切分；去重/过滤；中英配比；BPE 8192；轻量预切分 A/B；并行编码；int32 `TokenStream`；manifest；许可讨论。
+- 内容：故事边界与 `BOS`/`EOS`；随机窗口跨故事；无语言控制 token；token 预算与语言覆盖计数；tokenizer 压缩率、覆盖率/fertility 与 OOV。
+- tokenizer 方案（7.4 做 A/B，不直接照搬大模型配置）：
+  - **A（第 2 章基线）**：码点级 BPE，无预切分；空格是普通码点，可能跨空格合并。
+  - **B（推荐默认）**：码点级 BPE + 轻量预切分：按字母/数字块、标点和空白切块，空格附着到后一块，只在块内合并；训练和编码必须使用同一规则。中文连续汉字作为一个块，再在块内 BPE；不做英文词级分词。
+  - **C（行业参考/备选）**：byte-level BPE + 预切分；只作为对照，不默认采用。8192 词表对中文字节级可能偏小，若采用必须同时评估更大词表或 byte fallback。
+  - 不做英文词级分词、词干化/lemmatization，也不引入 jieba/spaCy 式分词；这些都不是现代 decoder-only LLM tokenizer 的主流做法。
+  - 选择依据：固定 token 预算下的压缩率、fertility、覆盖率/OOV、序列长度、下游 loss/PPL，以及实现复杂度；A/B 结果和选择理由写入 manifest 与正文。默认采用 B，若 A 在指标上更好则保留 A；不要静默切换方案。
+- 验收：manifest 可复现；token 数与词表尺寸记录；抽样解码正确；`TokenStream` 批次形状正确；预切分 A/B 的对比表与最终选择有记录；许可说明齐全。
+- 不做什么：不训练（第 10 章）；不缩放（第 8 章）；不在第 2 章引入预切分。
 
 ### 第 8 章 缩放与预算
 
@@ -468,3 +474,5 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 - 2026-11-27：原 2.6（现 2.7）已写完：当时的 stage 6、参数量 12,928、固定 id 回归与 2 张图；`ch02/end` 当时 67 passed，第 2 章小节完成。
 
 - 2026-11-28：插入新 2.5“加速 encode：双向链表与最小堆”；原 2.5 评估顺移为 2.6，原 2.6 模型接入顺移为 2.7。新增 `encode_naive` 对照、`test_linked_encode.py`、`12-linked-list.svg`，并把原堆/自动机示意图改为 13/14、原 12–16 顺移为 15–19；stage 5/6/7 顺移。
+
+- 2026-11-28：确定 tokenizer 预切分方案：不做英文词级分词/词干化；第 7 章 7.4 做“无预切分”“轻量预切分”“字节级 BPE”A/B，默认采用码点级 BPE + 轻量预切分，按压缩率、覆盖率、序列长度和下游 PPL 决定，并记录选择理由。
