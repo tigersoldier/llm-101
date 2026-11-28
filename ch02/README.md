@@ -134,7 +134,7 @@ uv run python scripts/show_tokenizer.py --stage 7
 
 ## 术语与引入时机
 
-每节写完把新术语补进 `docs/glossary.md`（BPE、子词、码点、相邻对、合并、合并顺序、字节级 BPE、WordPiece、Unigram、联合词表、压缩率、OOV），把短变量补进 `docs/variables.md`（$V$、$A$、$M$、$K$、$N$、$R$）。第 2 章的值单独成列或成节，不覆盖第 1 章的取值。
+每节写完把新术语补进 `docs/glossary.md`（BPE、子词、码点、相邻对、合并、合并顺序、字节级 BPE、WordPiece、Unigram、联合词表、压缩率、OOV），把短变量补进 `docs/variables.md`（$V$、$A$、$M$、$K_m$、$N$、$R$）。第 2 章的值单独成列或成节，不覆盖第 1 章的取值。
 
 |术语/概念|首次出现|处理|
 |---|---|---|
