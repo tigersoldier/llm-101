@@ -1,7 +1,5 @@
 # 第 2 章 真正的 tokenizer
 
-> 状态：2.1–2.7 已完成。小节计划在 `ch02/sections/`。
-
 第 1 章用字符级 tokenizer 把文字变成编号：一个字符一个编号，`the cat sat` 加上 `<bos>`/`<eos>` 是 13 个编号。第 2 章把英文样例延长一句：`the cat sat on the mat` 是 22 个字符，加 `<bos>`/`<eos>` 后 24 个编号，模型根本读不完。第 1 章的字符表还是固定的 68 个英文符号，中文 `小猫坐在垫子上` 的 7 个字全部变成 `<unk>`。
 
 第 2 章把切分方式换成 BPE（Byte Pair Encoding，字节对编码）：从 Unicode 码点出发，反复合并语料中最常见的相邻符号对，用一份约 512 个 token 的联合词表同时覆盖英文和中文。`encode`、`decode`、`vocab_size`、`bos_id`、`eos_id` 五个接口保持不变，模型结构完全不动，只把 `GPTConfig.vocab_size` 换成新词表大小。模型仍然只做前向，权重是固定 seed 的随机初始化，输出没有语义。
