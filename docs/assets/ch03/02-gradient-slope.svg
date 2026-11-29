@@ -34,6 +34,6 @@
 <circle cx="470.0" cy="395.0" r="4.5" fill="#1f2937" stroke="#ffffff" stroke-width="2"/>
 <circle cx="618.0" cy="316.5" r="4.5" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
 <text x="673.5" y="299.5" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#1f2937" text-anchor="start" font-weight="normal">切线</text>
-<text x="329.4" y="424.2" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#ea580c" text-anchor="start" font-weight="normal">割线</text>
-<text x="470.0" y="381.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">x=1</text>
+<text x="338.0" y="396.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#ea580c" text-anchor="start" font-weight="normal">割线</text>
+<text x="470.0" y="424.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">x=1</text>
 </svg>

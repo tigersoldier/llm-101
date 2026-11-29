@@ -383,7 +383,7 @@ def render_architecture_stage2(metrics: list[Stage2Metrics], path: Path) -> None
     baselines = _baselines(top, [19], [])
     content.extend(
         [
-            _rect(CENTER_X - 160, top, 320, height),
+            _rect(CENTER_X - 180, top, 360, height),
             _text(CENTER_X, baselines[0], "最后一个 token id（7 对）", size=18),
         ]
     )
@@ -395,7 +395,7 @@ def render_architecture_stage2(metrics: list[Stage2Metrics], path: Path) -> None
     baselines = _baselines(top, sizes, gaps)
     content.extend(
         [
-            _rect(CENTER_X - 200, top, 400, height),
+            _rect(CENTER_X - 280, top, 560, height),
             _text(CENTER_X, baselines[0], "Embedding", size=18, weight="bold"),
             _text(CENTER_X, baselines[1], "形状 [512, 16]", size=16),
             _text(CENTER_X, baselines[2], "冻结 · 8,192 参数", size=15, fill=MUTED),
@@ -409,7 +409,7 @@ def render_architecture_stage2(metrics: list[Stage2Metrics], path: Path) -> None
     baselines = _baselines(top, sizes, gaps)
     content.extend(
         [
-            _rect(CENTER_X - 200, top, 400, height),
+            _rect(CENTER_X - 280, top, 560, height),
             _text(CENTER_X, baselines[0], "Linear(16, 32)", size=18, weight="bold"),
             _text(CENTER_X, baselines[1], "输入 16 → 输出 32", size=16),
             _text(CENTER_X, baselines[2], "冻结 · 544 参数", size=15, fill=MUTED),
@@ -423,7 +423,7 @@ def render_architecture_stage2(metrics: list[Stage2Metrics], path: Path) -> None
     baselines = _baselines(top, sizes, gaps)
     content.extend(
         [
-            _rect(CENTER_X - 220, top, 440, height, fill="#eff6ff", stroke=BLUE),
+            _rect(CENTER_X - 280, top, 560, height, fill="#eff6ff", stroke=BLUE),
             _text(
                 CENTER_X,
                 baselines[0],
@@ -450,7 +450,7 @@ def render_architecture_stage2(metrics: list[Stage2Metrics], path: Path) -> None
     baselines = _baselines(top, [18], [])
     content.extend(
         [
-            _rect(CENTER_X - 150, top, 300, height),
+            _rect(CENTER_X - 180, top, 360, height),
             _text(CENTER_X, baselines[0], "logits：形状 [7, 512]", size=17),
         ]
     )
@@ -501,7 +501,7 @@ def render_loss_stage2(metrics: list[Stage2Metrics], path: Path) -> None:
             size=24,
             weight="bold",
         ),
-        _text(110, 66, "蓝线：平均交叉熵", size=15, fill=MUTED, anchor="start"),
+        _text(820, 68, "蓝线：平均交叉熵", size=15, fill=MUTED, anchor="end"),
     ]
     for loss in (0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0):
         y = y_of(loss)
@@ -535,7 +535,7 @@ def render_loss_stage2(metrics: list[Stage2Metrics], path: Path) -> None:
             _circle(x_of(initial.step), y_of(initial.mean_loss), 5, fill=BLUE),
             _text(
                 x_of(0) + 14,
-                y_of(initial.mean_loss) - 12,
+                y_of(initial.mean_loss) - 18,
                 f"起点 {initial.mean_loss:.3f}",
                 size=15,
                 fill=BLUE,
@@ -544,7 +544,7 @@ def render_loss_stage2(metrics: list[Stage2Metrics], path: Path) -> None:
             _circle(x_of(final.step), y_of(final.mean_loss), 5, fill=BLUE),
             _text(
                 x_of(final.step) - 12,
-                y_of(final.mean_loss) - 18,
+                y_of(final.mean_loss) + 38,
                 f"200 步 {final.mean_loss:.3f}",
                 size=15,
                 fill=BLUE,
@@ -636,8 +636,8 @@ def render_gradient_slope(path: Path) -> None:
             _text(
                 x_of(1.55), y_of(2.9) - 10, "切线", size=15, fill=INK, anchor="start"
             ),
-            _text(x_of(0.62), y_of(0.35), "割线", size=15, fill=ORANGE, anchor="start"),
-            _text(x_of(1.0), y_of(1.0) - 14, "x=1", size=15, fill=INK, anchor="middle"),
+            _text(338, 396, "割线", size=15, fill=ORANGE, anchor="start"),
+            _text(x_of(1.0), y_of(1.0) + 29, "x=1", size=15, fill=INK, anchor="middle"),
         ]
     )
     path.write_text(_svg(900, 540, content), encoding="utf-8")
@@ -649,44 +649,37 @@ def render_chain_rule(path: Path) -> None:
         _text(450, 38, "链式法则：把每一段局部导数相乘", size=24, weight="bold"),
         _text(450, 64, "前向：x=1 → u=2x+1=3 → L=u²=9", size=16, fill=MUTED),
     ]
-    boxes = [
-        (90.0, 100.0, 150.0, 72.0, "x = 1", BLUE),
-        (330.0, 100.0, 220.0, 72.0, "u = 2x+1 = 3", BLUE),
-        (650.0, 100.0, 160.0, 72.0, "L = u² = 9", BLUE),
-    ]
-    for x, y, width, height, label, color in boxes:
-        content.append(_rect(x, y, width, height, fill="#eff6ff", stroke=color))
+    columns = [(40.0, 160.0), (370.0, 160.0), (700.0, 160.0)]
+    forward = ["x = 1", "u = 2x+1 = 3", "L = u² = 9"]
+    for (x, width), label in zip(columns, forward):
+        content.append(_rect(x, 100.0, width, 72.0, fill="#eff6ff", stroke=BLUE))
         content.append(
-            _text(x + width / 2, y + 44, label, size=18, fill=color, weight="bold")
+            _text(x + width / 2, 144.0, label, size=18, fill=BLUE, weight="bold")
         )
     content.extend(
         [
-            _line(240, 136, 330, 136, color=BLUE, width=2.0, marker=True),
-            _text(285, 124, "du/dx = 2", size=15, fill=ORANGE),
-            _line(550, 136, 650, 136, color=BLUE, width=2.0, marker=True),
-            _text(600, 124, "dL/du = 2u = 6", size=15, fill=ORANGE),
+            _line(200, 136, 370, 136, color=BLUE, width=2.0, marker=True),
+            _text(285, 120, "du/dx = 2", size=15, fill=ORANGE),
+            _line(530, 136, 700, 136, color=BLUE, width=2.0, marker=True),
+            _text(615, 120, "dL/du = 2u = 6", size=15, fill=ORANGE),
         ]
     )
 
     # Backward chain lives in its own band and runs right to left.
-    back_boxes = [
-        (90.0, 280.0, 160.0, 72.0, "dL/dx = 12", ORANGE),
-        (350.0, 280.0, 190.0, 72.0, "dL/du = 6", ORANGE),
-        (650.0, 280.0, 160.0, 72.0, "dL/dL = 1", ORANGE),
-    ]
-    for x, y, width, height, label, color in back_boxes:
-        content.append(_rect(x, y, width, height, fill="#fff7ed", stroke=color))
+    backward = ["dL/dx = 12", "dL/du = 6", "dL/dL = 1"]
+    for (x, width), label in zip(columns, backward):
+        content.append(_rect(x, 280.0, width, 72.0, fill="#fff7ed", stroke=ORANGE))
         content.append(
-            _text(x + width / 2, y + 44, label, size=18, fill=color, weight="bold")
+            _text(x + width / 2, 324.0, label, size=18, fill=ORANGE, weight="bold")
         )
     content.extend(
         [
-            _line(650, 316, 540, 316, color=ORANGE, width=2.0, marker=True),
-            _text(595, 304, "× dL/du", size=15, fill=ORANGE),
-            _line(350, 316, 250, 316, color=ORANGE, width=2.0, marker=True),
-            _text(300, 304, "× du/dx", size=15, fill=ORANGE),
-            _line(730, 172, 730, 280, color=ORANGE, width=1.5, dash="7 6", marker=True),
-            _text(744, 230, "反向", size=15, fill=ORANGE, anchor="start"),
+            _line(700, 316, 530, 316, color=ORANGE, width=2.0, marker=True),
+            _text(615, 300, "× dL/du", size=15, fill=ORANGE),
+            _line(370, 316, 200, 316, color=ORANGE, width=2.0, marker=True),
+            _text(285, 300, "× du/dx", size=15, fill=ORANGE),
+            _line(780, 172, 780, 280, color=ORANGE, width=1.5, dash="7 6", marker=True),
+            _text(794, 230, "反向", size=15, fill=ORANGE, anchor="start"),
         ]
     )
     content.append(_text(450, 410, "dL/dx = 1 × 6 × 2 = 12", size=20, weight="bold"))
@@ -705,25 +698,25 @@ def render_autograd_graph(path: Path) -> None:
         ),
     ]
     nodes = [
-        (210.0, 100.0, 140.0, 72.0, "a = 2", "dL/da = 3 = b"),
-        (550.0, 100.0, 140.0, 72.0, "b = 3", "dL/db = 2 = a"),
-        (360.0, 240.0, 180.0, 72.0, "c = a·b = 6", "dL/dc = 1"),
-        (360.0, 380.0, 180.0, 72.0, "d = c+1 = 7", "dL/dd = 1"),
+        (210.0, 100.0, 140.0, 72.0, "a = 2", "dL/da = 3 = b", "end"),
+        (550.0, 100.0, 140.0, 72.0, "b = 3", "dL/db = 2 = a", "start"),
+        (360.0, 240.0, 180.0, 72.0, "c = a·b = 6", "dL/dc = 1", "start"),
+        (360.0, 380.0, 180.0, 72.0, "d = c+1 = 7", "dL/dd = 1", "start"),
     ]
-    for x, y, width, height, label, adjoint in nodes:
+    for x, y, width, height, label, adjoint, anchor in nodes:
         content.append(_rect(x, y, width, height, fill="#eff6ff", stroke=BLUE))
         content.append(
             _text(x + width / 2, y + 44, label, size=18, fill=BLUE, weight="bold")
         )
+        adjoint_x = x - 12 if anchor == "end" else x + width + 12
         content.append(
-            _text(x + width + 12, y + 44, adjoint, size=14, fill=ORANGE, anchor="start")
+            _text(adjoint_x, y + 44, adjoint, size=14, fill=ORANGE, anchor=anchor)
         )
     content.extend(
         [
             _line(280, 172, 450, 240, color=BLUE, width=2.0, marker=True),
             _line(620, 172, 450, 240, color=BLUE, width=2.0, marker=True),
             _line(450, 312, 450, 380, color=BLUE, width=2.0, marker=True),
-            _text(380, 212, "×", size=18, fill=MUTED),
             _text(475, 350, "+1", size=16, fill=MUTED, anchor="start"),
         ]
     )
