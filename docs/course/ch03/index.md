@@ -28,7 +28,7 @@
 
 ## 本章流程
 
-3.1 的主线是：**问题 → 手调 A 成功 → 同一套参数 B 失败 → 损失/训练目标 → 两参数模型训练 50 步/损失曲线 → 训练是什么/产出物/全流程 → toy stack/逐节训练链 → 交付物**。手调例子的数字：`w=0,b=5` 时 A 的 `p1=0.9933`、loss `0.0067`；B 的 `p0=0.0067`、loss `5.0067`；平均 `2.5067`。训练 50 步后平均 loss 明显低于 `2.5067`；理想解 `0.0067`，实际值由 stage 1 记录。
+3.1 的主线是：**问题 → 手调 A 成功 → 同一套参数 B 失败 → 损失/训练目标 → 两参数模型训练 50 步/损失曲线 → 训练是什么/产出物/全流程 → toy stack/逐节训练链 → 交付物**。手调例子的数字：`w=0,b=5` 时 A 的 `p1=0.9933`、loss `0.0067`；B 的 `p0=0.0067`、loss `5.0067`；平均 `2.5067`。训练 50 步后 B 的 loss 从 `5.0067` 降到 `0.2384`，A 从 `0.0067` 略升到 `0.2478`，平均从 `2.5067` 降到 `0.2431`；理想解 `0.0067` 存在但 50 步未走到。
 
 3.2 起换成 toy stack：
 
@@ -59,7 +59,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 
 |小节|标题|这一节做什么|
 |---|---|---|
-|3.1|起点：手调参数、失败样例与训练目标|手调两参数模型精准预测 A；同一套参数 B 失败；引入交叉熵/平均损失，训练 50 步并给出曲线；再讲训练是什么、产出物和全流程|
+|3.1|[起点：手调参数、失败样例与训练目标](3.1.md)|手调两参数模型精准预测 A；同一套参数 B 失败；引入交叉熵/平均损失，训练 50 步并给出曲线；再讲训练是什么、产出物和全流程|
 |3.2|梯度、链式法则与有限差分|导数/偏导数/梯度、链式法则、中心差分、步长与 float64；从初始权重训练输出 Linear 200 步，保存 `stage2`|
 |3.3|Parameter：值、梯度与清零|`value`/`grad`/`zero_grad`/`numel`；梯度累加与清零；从 `stage2` 包装同一组参数再训练，证明曲线不变|
 |3.4|Linear 与 Embedding：梯度怎样累加到参数|`dX`/`dW`/`db`；批次展平；重复 token 的 `index_add_`；从 `stage2` 开始训练 Embedding + 两个 Linear|
@@ -76,21 +76,22 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 ch03/
 ├── README.md          # 章节总览、训练链、小节清单、写作流程
 ├── sections/          # 8 个小节的计划
-├── start/             # 待建：ch02/end 的副本 + Parameter/backward/losses 空壳 + 3 个红测试
-└── end/               # 待建：本章完成态
+├── start/             # 已建：ch02/end 的副本 + Parameter/backward/losses 空壳 + 3 个红测试
+└── end/               # 3.1 完成；3.2–3.8 待写
     ├── src/llm101/
-    │   ├── parameters.py   # Parameter
-    │   ├── layers.py       # Linear/Embedding/LayerNorm/GELU 的 backward
-    │   ├── losses.py       # 稳定 softmax 交叉熵
+    │   ├── stage1.py       # 3.1 的两参数示意模型与训练
+    │   ├── parameters.py   # Parameter 空壳；3.3 实现
+    │   ├── layers.py       # 3.1 只有 forward；backward 待 3.4–3.6
+    │   ├── losses.py       # 空壳；3.7 实现稳定 softmax 交叉熵
     │   ├── gradcheck.py    # 有限差分与相对误差（测试工具）
-    │   ├── model.py        # .value 适配与 parameters() 类型迁移，不新增 backward
+    │   ├── model.py        # 暂不改；3.3 做 .value 适配与 parameters() 迁移
     │   └── attention.py    # 不改；不新增 backward
     ├── scripts/
-    │   ├── train_stage.py           # stage 1–8 训练/checkpoint/metrics
+    │   ├── train_stage.py           # 3.1 stage 1；后续 stage 2–8
     │   ├── render_stage_figures.py  # architecture-3.N / loss-3.N
-    │   └── show_gradients.py        # 机制输出（解析/数值/形状）
+    │   └── show_gradients.py        # 后续机制输出
     ├── tests/
-    └── artifacts/stages/            # 本地 stage-N.pt、metrics-stage-N.jsonl（忽略提交）
+    └── artifacts/stages/            # 本地 metrics-stage-N.jsonl（忽略提交）
 ```
 
 - 修改：`parameters.py`、`layers.py`；新增 `losses.py`、`gradcheck.py`、`scripts/train_stage.py`、`scripts/render_stage_figures.py`、`scripts/show_gradients.py`；`model.py` 只做 `.value` 适配与 `parameters()` 迁移；`attention.py` 不改。
@@ -99,7 +100,7 @@ ch03/
 
 ## 本章验收
 
-- 能复述 3.1 的手调例子：`w=0,b=5` 时 A 的 loss `0.0067`、B 的 loss `5.0067`；训练 50 步后平均 loss 明显低于 `2.5067`；理想解 `0.0067`，实际值由 stage 1 记录。
+- 能复述 3.1 的手调例子：`w=0,b=5` 时 A 的 loss `0.0067`、B 的 loss `5.0067`；训练 50 步后 B 的 loss 从 `5.0067` 降到 `0.2384`，A 从 `0.0067` 略升到 `0.2478`，平均从 `2.5067` 降到 `0.2431`；理想解 `0.0067` 存在但 50 步未走到。
 - `cd ch03/end && uv run pytest -q` 全部通过（完成时记录实际通过数）。
 - 各层的解析梯度与 float64 中心差分一致；`Linear`/`Embedding`/`LayerNorm`/`GELU` 的输入梯度和参数梯度都检查。
 - GELU 精确式与第 1 章 tanh 近似的输出最大差小于 2e-3（记录实际值）；非 GELU 层的前向与第 2 章一致（`atol=1e-6`）。

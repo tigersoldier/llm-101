@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540" role="img">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="450.0" y="38.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="24" fill="#1f2937" text-anchor="middle" font-weight="bold">两参数模型 50 步训练的平均交叉熵</text>
+<text x="110.0" y="66.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#64748b" text-anchor="start" font-weight="normal">蓝线：平均交叉熵　橙虚线：理想解</text>
+<line x1="110.0" y1="440.0" x2="820.0" y2="440.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="96.0" y="445.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">0.0</text>
+<line x1="110.0" y1="374.1" x2="820.0" y2="374.1" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="96.0" y="379.1" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">0.5</text>
+<line x1="110.0" y1="308.1" x2="820.0" y2="308.1" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="96.0" y="313.1" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">1.0</text>
+<line x1="110.0" y1="242.2" x2="820.0" y2="242.2" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="96.0" y="247.2" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">1.5</text>
+<line x1="110.0" y1="176.3" x2="820.0" y2="176.3" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="96.0" y="181.3" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">2.0</text>
+<line x1="110.0" y1="110.4" x2="820.0" y2="110.4" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="96.0" y="115.4" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">2.5</text>
+<line x1="110.0" y1="84.0" x2="110.0" y2="440.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="110.0" y="466.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">0</text>
+<line x1="252.0" y1="84.0" x2="252.0" y2="440.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="252.0" y="466.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">10</text>
+<line x1="394.0" y1="84.0" x2="394.0" y2="440.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="394.0" y="466.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">20</text>
+<line x1="536.0" y1="84.0" x2="536.0" y2="440.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="536.0" y="466.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">30</text>
+<line x1="678.0" y1="84.0" x2="678.0" y2="440.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="678.0" y="466.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">40</text>
+<line x1="820.0" y1="84.0" x2="820.0" y2="440.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="820.0" y="466.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">50</text>
+<line x1="110.0" y1="84.0" x2="110.0" y2="440.0" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="110.0" y1="440.0" x2="820.0" y2="440.0" stroke="#1f2937" stroke-width="1.5"/>
+<text x="26" y="262" transform="rotate(-90 26 262)" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="16" fill="#1f2937" text-anchor="middle">平均交叉熵</text>
+<text x="465.0" y="500.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="normal">训练步数</text>
+<polyline points="110.0,109.5 124.2,125.6 138.4,141.6 152.6,157.5 166.8,173.3 181.0,188.9 195.2,204.4 209.4,219.6 223.6,234.4 237.8,249.0 252.0,263.1 266.2,276.7 280.4,289.7 294.6,302.1 308.8,313.7 323.0,324.5 337.2,334.4 351.4,343.5 365.6,351.7 379.8,359.0 394.0,365.4 408.2,371.1 422.4,376.1 436.6,380.3 450.8,384.1 465.0,387.3 479.2,390.0 493.4,392.4 507.6,394.5 521.8,396.2 536.0,397.8 550.2,399.1 564.4,400.3 578.6,401.3 592.8,402.2 607.0,402.9 621.2,403.6 635.4,404.2 649.6,404.7 663.8,405.2 678.0,405.6 692.2,405.9 706.4,406.3 720.6,406.6 734.8,406.8 749.0,407.1 763.2,407.3 777.4,407.5 791.6,407.6 805.8,407.8 820.0,408.0" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="110.0" y1="439.1" x2="820.0" y2="439.1" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="812.0" y="429.1" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="end" font-weight="normal">理想解 0.0067</text>
+<circle cx="110.0" cy="109.5" r="5.0" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+<text x="124.0" y="97.5" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#2563eb" text-anchor="start" font-weight="normal">起点 2.507</text>
+<circle cx="820.0" cy="408.0" r="5.0" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+<text x="808.0" y="396.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#2563eb" text-anchor="end" font-weight="normal">50 步 0.243</text>
+</svg>
