@@ -72,21 +72,15 @@ $M$ 是“新增的 token 数”，不是“调用合并的次数”：如果两
 
 ## 第 3 章 3.1 的短变量
 
-表中数值来自 3.1 的两参数示意模型；它不是后面 toy stack 的权重。
+3.1 只做评估，不训练；表中数值来自第 2 章 `TinyGPT`（12,928 参数）和均匀预测，不是 toy stack 的权重。
 
 |符号|含义|3.1 取值|代码名|首次出现|
-|---|---|---:|---|---|
-|$x$|标量上下文|样例 A 为 1，样例 B 为 2|`TwoClassSample.x`|[3.1](course/ch03/3.1.md)|
-|$w$|token 1 的分数对 $x$ 的权重|起点 0；50 步后 -2.581152|`weight`|[3.1](course/ch03/3.1.md)|
-|$b$|token 1 的分数偏置|起点 5；50 步后 3.849936|`bias`|[3.1](course/ch03/3.1.md)|
-|$s$|token 1 的分数，$s=w x+b$|随样例和参数变化|`weight * x + bias`|[3.1](course/ch03/3.1.md)|
-|$p_0,p_1$|token 0/1 的概率|$p_0=1-p_1$；起点 $p_1=0.993307$|`two_class_probabilities`|[3.1](course/ch03/3.1.md)|
-|$L_A,L_B$|样例 A/B 的单样例交叉熵|起点 0.006715、5.006715|`loss_a`、`loss_b`|[3.1](course/ch03/3.1.md)|
-|$L$|平均交叉熵|起点 2.506715；50 步后 0.243074|`mean_loss`|[3.1](course/ch03/3.1.md)|
-|$N_s$|训练样例数|2|`len(TWO_CLASS_SAMPLES)`|[3.1](course/ch03/3.1.md)|
-|$\alpha$|固定步长|0.1|`step_size`|[3.1](course/ch03/3.1.md)|
+|---|---|---|---|---|
+|$p_i$|第 $i$ 对样例中模型给正确目标的概率|随输入和权重变化；随机权重下约 $1/512$|`log_probabilities`（$\log p$）、`selected`（目标 $\log p$）|[3.1](course/ch03/3.1.md)|
+|$N_t$|参与平均的目标 token 数|7|`len(NEXT_TOKEN_PAIRS)`|[3.1](course/ch03/3.1.md)|
+|$L$|7 对上的平均损失 $-(1/N_t)\sum\log p_i$|seed 7 `6.247080`；seed 1 `6.226605`；均匀 `6.238325`|`average_loss(seed)`|[3.1](course/ch03/3.1.md)|
 
-第 2 章的 $N$ 是 tokenizer 的符号总数；本章用 $N_s$ 表示样例数，避免混用。第 5 章会把步长正式化为学习率（learning rate）；第 8 章才改最终模型维度。
+第 2 章的 $N$ 是 tokenizer 的符号总数；本章用 $N_t$ 表示参与平均的目标 token 数，避免混用。3.1 没有步长、梯度或更新；这些变量从 3.2 开始出现。
 
 ## 第 3 章 3.2 的短变量
 
@@ -94,6 +88,8 @@ $M$ 是“新增的 token 数”，不是“调用合并的次数”：如果两
 |---|---|---|---|---|
 |$h$|中心差分步长；在导数定义里是极限变量|$10^{-6}$（误差表也取 $10^{-2}$、$10^{-9}$）|`finite_difference(..., h=...)`|[3.2](course/ch03/3.2.md)|
 |$dY$|上游梯度|与 $Y$ 同形状|`grad_output`、`dY`|[3.2](course/ch03/3.2.md)|
+|$\alpha$|固定步长（学习率）|0.1|`step_size`|[3.2](course/ch03/3.2.md)|
+
 |$dW$|`Linear` 权重的梯度|与 $W$ 同形状|`dW`、`analytic_weight`、`grad_weight`|[3.2](course/ch03/3.2.md)|
 |$db$|`Linear` 偏置的梯度|与 $b$ 同形状|`db`、`analytic_bias`、`grad_bias`|[3.2](course/ch03/3.2.md)|
 |$dX$|`Linear` 输入的梯度|与 $X$ 同形状|`dX`、`analytic_input`|[3.2](course/ch03/3.2.md)|
@@ -102,4 +98,4 @@ $M$ 是“新增的 token 数”，不是“调用合并的次数”：如果两
 |$O$|stage 2 的 logits|形状 `[7, 512]`|`model.forward`|[3.2](course/ch03/3.2.md)|
 |$W_{\text{out}}$|stage 2 的输出层权重|形状 `[32, 512]`|`model.output.weight`|[3.2](course/ch03/3.2.md)|
 
-$h$ 在导数定义里趋于 0，在有限差分里取固定的 $10^{-6}$；它不是第 1 章 LayerNorm 分母里的 `eps`，也不是 1.4 节的位置向量 $h_t$ 或 1.6 节的头数 $H$。第 3.1 节的梯度步长是 $\alpha$；$N_s$ 仍是 3.1 节的样例数。$G$、$O$ 只用于 stage 2，避免与第 1 章的 $Z$ 和 1.3 节的 $o$ 混用。第 2 章的 $N$ 仍是 tokenizer 符号总数。
+$h$ 在导数定义里趋于 0，在有限差分里取固定的 $10^{-6}$；它不是第 1 章 LayerNorm 分母里的 `eps`，也不是 1.4 节的位置向量 $h_t$ 或 1.6 节的头数 $H$。3.2 的梯度步长是 $\alpha$；$N_t$ 仍是 3.1 节的 7 个目标 token。$G$、$O$ 只用于 stage 2，避免与第 1 章的 $Z$ 和 1.3 节的 $o$ 混用。第 2 章的 $N$ 仍是 tokenizer 符号总数。

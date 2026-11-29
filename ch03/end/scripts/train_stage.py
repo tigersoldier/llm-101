@@ -1,8 +1,8 @@
 """Train one chapter 3 stage and write its metrics.
 
-Stage 1 is the two-parameter teaching model from section 3.1. Stage 2 trains
-only the output Linear layer of the toy stack and produces the shared
-``stage2`` checkpoint.
+Section 3.1 only evaluates fixed weights and does not train; stage 2 trains the
+output Linear layer of the toy stack and produces the shared ``stage2``
+checkpoint.
 """
 
 from __future__ import annotations
@@ -11,21 +11,9 @@ import argparse
 from pathlib import Path
 
 import torch
-from llm101.stage1 import (
-    DEFAULT_STEP_SIZE,
-    DEFAULT_STEPS,
-    IDEAL_BIAS,
-    IDEAL_WEIGHT,
-    StepMetrics,
-    mean_cross_entropy,
-    sample_losses,
-    train_two_parameter,
-)
-from llm101.stage1 import (
-    write_metrics as write_stage1_metrics,
-)
+from llm101.next_token import NEXT_TOKEN_PAIRS
 from llm101.stage2 import (
-    NEXT_TOKEN_PAIRS,
+    DEFAULT_STEP_SIZE,
     Stage2Metrics,
     ToyStack,
     load_checkpoint,
@@ -37,10 +25,8 @@ from llm101.stage2 import (
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_STAGE1_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-1.jsonl"
 DEFAULT_STAGE2_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-2.jsonl"
 DEFAULT_STAGE2_CHECKPOINT = PROJECT_ROOT / "artifacts" / "stages" / "stage2.pt"
-REPORT_STEPS_STAGE1 = (0, 1, 2, 5, 10, 20, 50)
 REPORT_STEPS_STAGE2 = (0, 1, 2, 5, 10, 20, 50, 100, 200)
 
 
@@ -54,50 +40,6 @@ def _display_path(path: Path) -> Path:
         return path.resolve().relative_to(PROJECT_ROOT)
     except ValueError:
         return path
-
-
-def run_stage_one(
-    *,
-    steps: int,
-    step_size: float,
-    output: Path,
-) -> list[StepMetrics]:
-    """Train the two-parameter model and write its metrics."""
-    history = train_two_parameter(steps=steps, step_size=step_size)
-    write_stage1_metrics(history, output)
-
-    initial = history[0]
-    final = history[-1]
-    loss_a, loss_b = sample_losses(initial.weight, initial.bias)
-    ideal_loss = mean_cross_entropy(IDEAL_WEIGHT, IDEAL_BIAS)
-
-    print(f"stage 1 | two-parameter next-token model | {steps} steps")
-    _line("step size", step_size)
-    _line("initial w,b", f"{initial.weight:.6f}, {initial.bias:.6f}")
-    _line(
-        "initial losses",
-        f"A={loss_a:.6f}  B={loss_b:.6f}  mean={initial.mean_loss:.6f}",
-    )
-    _line("ideal w,b", f"{IDEAL_WEIGHT:.1f}, {IDEAL_BIAS:.1f}")
-    _line("ideal mean loss", f"{ideal_loss:.6f}")
-    print()
-    print(f"{'step':>4}  {'w':>10}  {'b':>10}  {'L_A':>10}  {'L_B':>10}  {'mean':>10}")
-    for step in REPORT_STEPS_STAGE1:
-        if step >= len(history):
-            continue
-        record = history[step]
-        print(
-            f"{record.step:>4}  {record.weight:>10.6f}  {record.bias:>10.6f}  "
-            f"{record.loss_a:>10.6f}  {record.loss_b:>10.6f}  {record.mean_loss:>10.6f}"
-        )
-    print()
-    _line("final w,b", f"{final.weight:.6f}, {final.bias:.6f}")
-    _line(
-        "final losses",
-        f"A={final.loss_a:.6f}  B={final.loss_b:.6f}  mean={final.mean_loss:.6f}",
-    )
-    _line("metrics", _display_path(output))
-    return history
 
 
 def run_stage_two(
@@ -155,40 +97,32 @@ def _inputs() -> torch.Tensor:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", type=int, default=1)
-    parser.add_argument("--steps", type=int, default=None)
+    parser.add_argument("--stage", type=int, default=2)
+    parser.add_argument("--steps", type=int, default=200)
     parser.add_argument("--step-size", type=float, default=DEFAULT_STEP_SIZE)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--checkpoint", type=Path, default=DEFAULT_STAGE2_CHECKPOINT)
     args = parser.parse_args()
 
-    if args.stage not in (1, 2):
-        raise NotImplementedError(
-            f"TODO 3.{args.stage}: only stages 1 and 2 are implemented"
+    if args.stage == 1:
+        parser.error(
+            "section 3.1 only evaluates fixed weights; run scripts/loss_report.py"
         )
-    steps = args.steps
-    if steps is None:
-        steps = DEFAULT_STEPS if args.stage == 1 else 200
-    if steps <= 0:
+    if args.stage != 2:
+        raise NotImplementedError(f"TODO 3.{args.stage}: only stage 2 is implemented")
+    if args.steps <= 0:
         parser.error("--steps must be positive")
     if args.step_size <= 0:
         parser.error("--step-size must be positive")
 
-    if args.stage == 1:
-        run_stage_one(
-            steps=steps,
-            step_size=args.step_size,
-            output=args.output or DEFAULT_STAGE1_METRICS,
-        )
-    else:
-        run_stage_two(
-            steps=steps,
-            step_size=args.step_size,
-            seed=args.seed,
-            metrics=args.output or DEFAULT_STAGE2_METRICS,
-            checkpoint=args.checkpoint,
-        )
+    run_stage_two(
+        steps=args.steps,
+        step_size=args.step_size,
+        seed=args.seed,
+        metrics=args.output or DEFAULT_STAGE2_METRICS,
+        checkpoint=args.checkpoint,
+    )
 
 
 if __name__ == "__main__":

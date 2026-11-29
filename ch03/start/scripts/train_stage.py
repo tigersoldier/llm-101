@@ -7,7 +7,7 @@ import argparse
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", type=int, default=1)
+    parser.add_argument("--stage", type=int, default=2)
     args = parser.parse_args()
     raise NotImplementedError(
         f"TODO 3.{args.stage}: stage training is not implemented yet"

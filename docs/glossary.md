@@ -120,20 +120,24 @@
 |checkpoint|检查点|训练过程中保存的权重快照；换词表时形状必须匹配|[2.7](course/ch02/2.7.md)|
 |absolute tolerance|绝对容差|比较浮点结果时允许的绝对误差；本章回归用 `atol=1e-6`|[2.7](course/ch02/2.7.md)|
 |relative tolerance|相对容差|比较浮点结果时允许的相对误差；本章回归用 `rtol=0`，不做相对缩放|[2.7](course/ch02/2.7.md)|
-|next-token|下一个 token|根据前面的 token 预测下一个 token；本章的两参数模型和 toy stack 都用它|[3.1](course/ch03/3.1.md)|
-|training|训练|用数据自动选择参数值，使平均损失变小；不是写规则，也不是让模型“理解”|[3.1](course/ch03/3.1.md)|
-|logistic|逻辑回归、logistic|用 sigmoid 把线性分数变成两类概率的最小预测器；本章用它演示手调与训练|[3.1](course/ch03/3.1.md)|
-|cross-entropy|交叉熵|正确类的负对数概率；本章先用两分类例子，3.7 推广到 512 词表|[3.1](course/ch03/3.1.md)|
-|loss|损失|衡量预测与目标差距的标量；本章先用两分类交叉熵，3.7 正式实现稳定 softmax 交叉熵|[3.1](course/ch03/3.1.md)|
-|gradient|梯度|损失对参数的局部斜率/方向；正式定义和链式法则在 3.2|[3.1](course/ch03/3.1.md)|
-|step size|步长|每次更新参数时走的距离；第 5 章正式讲学习率|[3.1](course/ch03/3.1.md)|
-|update|更新|沿负梯度方向改参数；本章 3.1 只用固定步长示意，优化器在第 5 章|[3.1](course/ch03/3.1.md)|
+|next-token|下一个 token|根据前面的 token 预测下一个 token；3.1 用它构造 7 对评估数据，3.2 起的 toy stack 也用它|[3.1](course/ch03/3.1.md)|
+|training|训练|用数据调整参数，使训练数据上的平均损失变小；3.1 只给工作定义，不规定更新方法|[3.1](course/ch03/3.1.md)|
+|cross-entropy|交叉熵|正确目标的负对数概率；3.1 先用 $-\log p$ 的 7 对例子，3.7 推广到稳定的 512 类 softmax 交叉熵|[3.1](course/ch03/3.1.md)|
+|loss|损失|衡量预测与目标差距的标量；3.1 用正确目标概率的 $-\log p$ 再平均，3.7 正式实现稳定 softmax 交叉熵|[3.1](course/ch03/3.1.md)|
+|average loss|平均损失|每个目标 token 的损失取平均；3.1 用它把 7 对样例汇总成一个标量|[3.1](course/ch03/3.1.md)|
+|negative log-likelihood|负对数似然|正确目标概率的负对数；和交叉熵在单标签分类里是同一个量|[3.1](course/ch03/3.1.md)|
+|objective|目标函数、目标|训练要最小化（或最大化）的标量；3.1 用平均 loss 作为目标|[3.1](course/ch03/3.1.md)|
+|baseline|基线、参照|用来比较的固定结果；3.1 用均匀预测和另一组随机权重作参照|[3.1](course/ch03/3.1.md)|
+|uniform prediction|均匀预测|给词表里每个 token 相同概率的参照预测；512 词表时 loss 为 $\ln 512$|[3.1](course/ch03/3.1.md)|
+|gradient|梯度|损失对参数的局部斜率/方向；3.1 不使用，正式定义和链式法则在 3.2|[3.2](course/ch03/3.2.md)|
+|step size|步长|每次更新参数时走的距离；3.2 的 stage 训练先用固定步长，第 5 章正式讲学习率|[3.2](course/ch03/3.2.md)|
+|update|更新|沿负梯度方向改参数；3.2 起才出现，优化器在第 5 章|[3.2](course/ch03/3.2.md)|
 |generalization|泛化|模型在训练集之外数据上的表现；训练 loss 下降不等于泛化|[3.1](course/ch03/3.1.md)|
 |validation set|验证集|留出、不参与训练的数据，用来观察泛化；评估细节在第 11 章|[3.1](course/ch03/3.1.md)|
-|perplexity|困惑度|平均每个 token 交叉熵的指数，越小表示模型对目标 token 越不意外；3.7 正式定义|[3.1](course/ch03/3.1.md)|
-|inference|推理|用固定参数产生输出，不更新参数；生成细节在第 9 章|[3.1](course/ch03/3.1.md)|
-|toy stack|教学模型栈|本章用于梯度/损失检查的小模型：Embedding、Linear、LayerNorm、GELU 逐步接入；不是 TinyGPT|[3.1](course/ch03/3.1.md)|
-|stage|训练阶段|本章每节对应的训练快照；3.1 两参数示意，3.2 产生 stage2，3.3–3.8 从 stage2 开始|[3.1](course/ch03/3.1.md)|
+|perplexity|困惑度|平均每个 token 交叉熵的指数，越小表示模型对目标 token 越不意外；3.7 正式定义|[3.7（计划）](course/ch03/index.md)|
+|inference|推理|用固定参数产生输出，不更新参数；生成细节在第 9 章|[第 9 章（计划）](course/roadmap.md)|
+|toy stack|教学模型栈|本章用于梯度/损失检查的小模型：Embedding、Linear、LayerNorm、GELU 逐步接入；不是 TinyGPT|[3.2](course/ch03/3.2.md)|
+|stage|训练阶段|本章每节对应的训练快照；3.2 产生 stage2，3.3–3.8 从 stage2 开始；3.1 不训练|[3.2](course/ch03/3.2.md)|
 |derivative|导数|一个标量函数对一个变量的局部斜率；本章用 $f'(1)=8$ 和 $(2x+1)^2$ 演示|[3.2](course/ch03/3.2.md)|
 |difference quotient|差商|函数值之差除以自变量之差；导数是差商的极限|[3.2](course/ch03/3.2.md)|
 |partial derivative|偏导数|固定其他变量时，标量函数对一个变量的斜率|[3.2](course/ch03/3.2.md)|

@@ -14,6 +14,7 @@ from pathlib import Path
 import torch
 
 from llm101.layers import Embedding, Linear
+from llm101.next_token import pair_tensors
 
 VOCAB_SIZE = 512
 MODEL_WIDTH = 16
@@ -21,16 +22,6 @@ HIDDEN_WIDTH = 32
 SEED = 7
 DEFAULT_STEPS = 200
 DEFAULT_STEP_SIZE = 0.1
-
-NEXT_TOKEN_PAIRS: tuple[tuple[int, int], ...] = (
-    (366, 185),
-    (185, 186),
-    (186, 21),
-    (21, 2),
-    (365, 184),
-    (184, 207),
-    (207, 2),
-)
 
 
 @dataclass(frozen=True)
@@ -79,13 +70,6 @@ class ToyStack:
         )
         trainable = self.output.weight.numel() + self.output.bias.numel()
         return total, trainable
-
-
-def pair_tensors() -> tuple[torch.Tensor, torch.Tensor]:
-    """Return the fixed input and target ids as long tensors."""
-    inputs = torch.tensor([pair[0] for pair in NEXT_TOKEN_PAIRS], dtype=torch.long)
-    targets = torch.tensor([pair[1] for pair in NEXT_TOKEN_PAIRS], dtype=torch.long)
-    return inputs, targets
 
 
 def mean_cross_entropy(
