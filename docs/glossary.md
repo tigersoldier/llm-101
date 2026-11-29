@@ -120,15 +120,17 @@
 |checkpoint|检查点|训练过程中保存的权重快照；换词表时形状必须匹配|[2.7](course/ch02/2.7.md)|
 |absolute tolerance|绝对容差|比较浮点结果时允许的绝对误差；本章回归用 `atol=1e-6`|[2.7](course/ch02/2.7.md)|
 |relative tolerance|相对容差|比较浮点结果时允许的相对误差；本章回归用 `rtol=0`，不做相对缩放|[2.7](course/ch02/2.7.md)|
+|next-token|下一个 token|根据前面的 token 预测下一个 token；本章的两参数模型和 toy stack 都用它|[3.1](course/ch03/3.1.md)|
 |training|训练|用数据自动选择参数值，使平均损失变小；不是写规则，也不是让模型“理解”|[3.1](course/ch03/3.1.md)|
-|loss|损失|衡量预测与目标差距的标量；本章先用两分类交叉熵，3.7 正式实现稳定 softmax 交叉熵|[3.1](course/ch03/3.1.md)|
+|logistic|逻辑回归、logistic|用 sigmoid 把线性分数变成两类概率的最小预测器；本章用它演示手调与训练|[3.1](course/ch03/3.1.md)|
 |cross-entropy|交叉熵|正确类的负对数概率；本章先用两分类例子，3.7 推广到 512 词表|[3.1](course/ch03/3.1.md)|
+|loss|损失|衡量预测与目标差距的标量；本章先用两分类交叉熵，3.7 正式实现稳定 softmax 交叉熵|[3.1](course/ch03/3.1.md)|
 |gradient|梯度|损失对参数的局部斜率/方向；正式定义和链式法则在 3.2|[3.1](course/ch03/3.1.md)|
-|update|更新|沿负梯度方向改参数；本章 3.1 只用固定步长示意，优化器在第 5 章|[3.1](course/ch03/3.1.md)|
 |step size|步长|每次更新参数时走的距离；第 5 章正式讲学习率|[3.1](course/ch03/3.1.md)|
+|update|更新|沿负梯度方向改参数；本章 3.1 只用固定步长示意，优化器在第 5 章|[3.1](course/ch03/3.1.md)|
 |generalization|泛化|模型在训练集之外数据上的表现；训练 loss 下降不等于泛化|[3.1](course/ch03/3.1.md)|
 |validation set|验证集|留出、不参与训练的数据，用来观察泛化；评估细节在第 11 章|[3.1](course/ch03/3.1.md)|
+|perplexity|困惑度|平均每个 token 交叉熵的指数，越小表示模型对目标 token 越不意外；3.7 正式定义|[3.1](course/ch03/3.1.md)|
 |inference|推理|用固定参数产生输出，不更新参数；生成细节在第 9 章|[3.1](course/ch03/3.1.md)|
 |toy stack|教学模型栈|本章用于梯度/损失检查的小模型：Embedding、Linear、LayerNorm、GELU 逐步接入；不是 TinyGPT|[3.1](course/ch03/3.1.md)|
 |stage|训练阶段|本章每节对应的训练快照；3.1 两参数示意，3.2 产生 stage2，3.3–3.8 从 stage2 开始|[3.1](course/ch03/3.1.md)|
-|logistic|逻辑回归、logistic|用 sigmoid 把线性分数变成两类概率的最小预测器；本章用它演示手调与训练|[3.1](course/ch03/3.1.md)|

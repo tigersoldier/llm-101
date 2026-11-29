@@ -14,8 +14,8 @@
 ch03/
 ├── README.md          # 本文件：章节总览、训练链、小节清单、写作流程
 ├── sections/          # 8 个小节的计划：目标、内容安排、涉及代码、验收
-├── start/             # 待建：ch02/end 的副本 + Parameter/backward/losses 空壳 + 3 个红测试
-└── end/               # 待建：本章完成态；含 Parameter、各层 backward、losses、stage 训练与图
+├── start/             # 已建：ch02/end 的副本 + Parameter/backward/losses 空壳 + 3 个红测试
+└── end/               # 3.1 完成；3.2–3.8 待写；当前含 stage 1 训练与两张图
 ```
 
 ## 小节清单
@@ -138,7 +138,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 - 新增：`losses.py` 的 `softmax_cross_entropy` 空壳；`gradcheck.py` 的完整 `finite_difference`/`relative_error`；`layers.py` 的 `backward` 空壳；`scripts/train_stage.py` 的 stage 1–8 空壳；`scripts/render_stage_figures.py` 的空壳；`tests/test_manual_gradients.py` 的 3 个红测试；`README.md`。
 - `parameters.py` 已有 `Parameter` 空壳（第 1 章保留），把占位错误信息改成 `TODO 3.3`；本章补上 `value`/`grad`/`zero_grad`/`numel`。
 
-`ch03/end/` 是本章完成态：
+`ch03/end/` 最终是本章完成态；3.1 已完成，3.2–3.8 按下面的清单继续补：
 
 - 实现 `parameters.py`、`layers.py` 的四个 `backward`、`losses.py` 的稳定 softmax 交叉熵；
 - 把 `Linear`、`Embedding`、`LayerNorm` 的权重/增益/偏置包成 `Parameter`，`forward` 改用 `.value`；

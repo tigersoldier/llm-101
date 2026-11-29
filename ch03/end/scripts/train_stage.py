@@ -30,6 +30,14 @@ def _line(label: str, value: object) -> None:
     print(f"{label:<18}{value}")
 
 
+def _display_path(path: Path) -> Path:
+    """Return a repository-relative path when the output lives in the repo."""
+    try:
+        return path.resolve().relative_to(PROJECT_ROOT)
+    except ValueError:
+        return path
+
+
 def run_stage_one(
     *,
     steps: int,
@@ -70,7 +78,7 @@ def run_stage_one(
         "final losses",
         f"A={final.loss_a:.6f}  B={final.loss_b:.6f}  mean={final.mean_loss:.6f}",
     )
-    _line("metrics", output)
+    _line("metrics", _display_path(output))
     return history
 
 

@@ -81,8 +81,8 @@ $M$ 是“新增的 token 数”，不是“调用合并的次数”：如果两
 |$b$|token 1 的分数偏置|起点 5；50 步后 3.849936|`bias`|[3.1](course/ch03/3.1.md)|
 |$s$|token 1 的分数，$s=w x+b$|随样例和参数变化|`weight * x + bias`|[3.1](course/ch03/3.1.md)|
 |$p_0,p_1$|token 0/1 的概率|$p_0=1-p_1$；起点 $p_1=0.993307$|`two_class_probabilities`|[3.1](course/ch03/3.1.md)|
-|$L$|平均交叉熵|起点 2.506715；50 步后 0.243074|`mean_loss`|[3.1](course/ch03/3.1.md)|
 |$L_A,L_B$|样例 A/B 的单样例交叉熵|起点 0.006715、5.006715|`loss_a`、`loss_b`|[3.1](course/ch03/3.1.md)|
+|$L$|平均交叉熵|起点 2.506715；50 步后 0.243074|`mean_loss`|[3.1](course/ch03/3.1.md)|
 |$N_s$|训练样例数|2|`len(TWO_CLASS_SAMPLES)`|[3.1](course/ch03/3.1.md)|
 |$\alpha$|固定步长|0.1|`step_size`|[3.1](course/ch03/3.1.md)|
 
