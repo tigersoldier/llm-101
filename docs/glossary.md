@@ -106,6 +106,11 @@
 |candidate|候选|链表里真实相邻、且该 pair 在 merge rank 表中的两个节点|[2.5](course/ch02/2.5.md)|
 |min-heap|最小堆|每次取出最小元素的堆；候选按 `(rank, left.node_id, left.version, right.node_id, right.version)` 排序|[2.5](course/ch02/2.5.md)|
 |lazy deletion|惰性删除|不主动删除旧候选，弹出时检查版本和邻接关系再丢弃|[2.5](course/ch02/2.5.md)|
+|automaton|自动机|读入符号、按转移改变状态的模型|[2.5](course/ch02/2.5.md)|
+|DFA|确定性有限自动机|deterministic finite automaton；每个状态对同一个输入符号至多有一条转移|[2.5](course/ch02/2.5.md)|
+|FST|有限状态换能器|finite-state transducer；在转移或接受状态上附带输出|[2.5](course/ch02/2.5.md)|
+|Aho–Corasick|多模式匹配自动机|Aho 和 Corasick 1975 年提出；一次扫描同时匹配多个模式|[2.5](course/ch02/2.5.md)|
+|trie|字典树、前缀树|按字符分层保存字符串集合的树|[2.5](course/ch02/2.5.md)|
 |compression ratio|压缩率|字符数除以 token 数；一个 token 平均覆盖多少码点|[2.6](course/ch02/2.6.md)|
 |coverage|覆盖率|输入中能被词表表示的码点比例；本章按 1 减去 OOV 率计算|[2.6](course/ch02/2.6.md)|
 |fertility|切分率|平均每个词或字符被切成多少 token；按字符计时是压缩率的倒数，按词计时统计单位不同|[2.6](course/ch02/2.6.md)|
