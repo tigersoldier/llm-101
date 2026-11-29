@@ -99,7 +99,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 
 **训练协议**：全批量 7 对；平均交叉熵；固定步长 0.1；最小 SGD（`p.value -= lr * p.grad`，`zero_grad`）；3.2–3.7 各 200 步，3.8 400 步；固定 seed 7；若 0.1 的曲线发散，整体调小步长并在所有节保持一致。3.2–3.6 的 stage 训练用一个临时的、未做数值稳定优化的平均交叉熵（只用于小 logits）；3.7 换成 `losses.softmax_cross_entropy`，并用测试证明两者数值一致。优化器/训练循环的正式实现仍在第 5、6 章；这里的 SGD 是 stage 检查用的教学脚手架。
 
-**为什么从 `stage2` 开始**：这样 3.3–3.8 的损失曲线都以同一组权重为起点，便于比较“本节新增的参数/结构带来了什么”，而不是把前面所有节的训练累积在一起。真正的续训在第 10 章。`train_stage.py` 保留 `--from` 参数：若要改成逐节续训（3.4 从 stage3、3.5 从 stage4……），把默认的 `stage2` 换成 `stageN-1` 即可；但曲线不再与共享基线可比。
+**为什么从 `stage2` 开始**：这样 3.3–3.8 的损失曲线都以同一组权重为起点，便于比较“本节新增的参数/结构带来了什么”，而不是把前面所有节的训练累积在一起。真正的续训在第 10 章。`train_stage.py` 当前用 `--checkpoint` 指定 `stage2.pt` 的路径；当前只实现 stage 1/2，3.3–3.8 会沿用这个 checkpoint 约定。
 
 ### 管线随小节增长
 
@@ -167,11 +167,11 @@ uv run python scripts/render_stage_figures.py --stage 2
 uv run pytest -q
 ```
 
-- `train_stage.py --stage N` 只使用第 N 节已有的组件；3.1 是两参数示意；3.2 从初始 toy stack 权重训练；3.3–3.8 加载 `stage2`。
-- `--stage N` 保存 `artifacts/stages/stage-N.pt` 和 `artifacts/stages/metrics-stage-N.jsonl`；`render_stage_figures.py` 读取 metrics 生成 `architecture-3.N.svg`/`loss-3.N.svg`。
+- `train_stage.py --stage N` 只使用第 N 节已有的组件；3.1 是两参数示意；3.2 从初始 toy stack 权重训练；3.3–3.8 将加载 `stage2`。
+- stage 1 写 `metrics-stage-1.jsonl`；stage 2 写 `metrics-stage-2.jsonl` 和 `stage2.pt`；`render_stage_figures.py --stage 1/2` 读取 metrics 生成对应的 architecture/loss 图。
 - 3.8 不新增 stage 7 之外的机制，复用 stage 7 的模型并延长到 400 步。
 - 每节正文末尾贴 stage N 的实际输出（loss 曲线起点/终点、最终权重或参数计数）；数字一律来自实际运行。
-- 机制演示仍用 `scripts/show_gradients.py --stage 1` 到 `--stage 7`；它不负责训练，只打印解析/数值对照和形状。
+- `scripts/show_gradients.py --stage 2` 已实现；它不负责训练，只打印解析/数值对照、步长表和形状。后续机制节按需扩展。
 
 ## 图与架构
 
