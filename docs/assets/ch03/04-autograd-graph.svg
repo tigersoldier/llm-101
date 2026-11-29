@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540" role="img">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="450.0" y="38.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="24" fill="#1f2937" text-anchor="middle" font-weight="bold">自动微分：前向值 + 反向 adjoint</text>
+<text x="450.0" y="64.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#64748b" text-anchor="middle" font-weight="normal">蓝色：前向值　橙色：从输出往回累积的 adjoint</text>
+<rect x="210.0" y="100.0" width="140.0" height="72.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="280.0" y="144.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">a = 2</text>
+<text x="362.0" y="144.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="start" font-weight="normal">dL/da = 3 = b</text>
+<rect x="550.0" y="100.0" width="140.0" height="72.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="620.0" y="144.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">b = 3</text>
+<text x="702.0" y="144.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="start" font-weight="normal">dL/db = 2 = a</text>
+<rect x="360.0" y="240.0" width="180.0" height="72.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="450.0" y="284.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">c = a·b = 6</text>
+<text x="552.0" y="284.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="start" font-weight="normal">dL/dc = 1</text>
+<rect x="360.0" y="380.0" width="180.0" height="72.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="450.0" y="424.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">d = c+1 = 7</text>
+<text x="552.0" y="424.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="start" font-weight="normal">dL/dd = 1</text>
+<line x1="280.0" y1="172.0" x2="450.0" y2="240.0" stroke="#2563eb" stroke-width="2.0" marker-end="url(#arrow)"/>
+<line x1="620.0" y1="172.0" x2="450.0" y2="240.0" stroke="#2563eb" stroke-width="2.0" marker-end="url(#arrow)"/>
+<line x1="450.0" y1="312.0" x2="450.0" y2="380.0" stroke="#2563eb" stroke-width="2.0" marker-end="url(#arrow)"/>
+<text x="380.0" y="212.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="18" fill="#64748b" text-anchor="middle" font-weight="normal">×</text>
+<text x="475.0" y="350.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="16" fill="#64748b" text-anchor="start" font-weight="normal">+1</text>
+<text x="450.0" y="492.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="16" fill="#ea580c" text-anchor="middle" font-weight="normal">反向：dL/da = b = 3，dL/db = a = 2</text>
+</svg>

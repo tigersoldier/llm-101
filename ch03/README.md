@@ -15,7 +15,7 @@ ch03/
 ├── README.md          # 本文件：章节总览、训练链、小节清单、写作流程
 ├── sections/          # 8 个小节的计划：目标、内容安排、涉及代码、验收
 ├── start/             # 已建：ch02/end 的副本 + Parameter/backward/losses 空壳 + 3 个红测试
-└── end/               # 3.1 完成；3.2–3.8 待写；当前含 stage 1 训练与两张图
+└── end/               # 3.1–3.2 完成；3.3–3.8 待写；含 stage 1、stage 2 训练与图
 ```
 
 ## 小节清单
@@ -106,7 +106,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 |节|本节新增/换上的步骤|节末示例输出|
 |---|---|---|
 |3.1|手调两参数模型；A 成功/B 失败；平均 CE；50 步训练|A loss `0.0067`、B loss `5.0067`、平均 `2.5067`；训练后 B `5.0067→0.2384`、A `0.0067→0.2478`、平均 `2.5067→0.2431`；`architecture-3.1`/`loss-3.1`|
-|3.2|导数/链式法则/有限差分；toy stack 输出层训练|解析/数值对照；`stage2` 的 200 步 loss 曲线|
+|3.2|导数/链式法则/有限差分；toy stack 输出层训练|解析/数值对照；`stage2` 的 200 步 loss `6.238472→3.250809`；`architecture-3.2`/`loss-3.2`|
 |3.3|`Parameter`；同架构再训练|`stage3` 曲线与不包 `Parameter` 的对照一致；`architecture-3.3`/`loss-3.3`|
 |3.4|通用 Linear/Embedding 反向；全部参数可训练|`stage4` 曲线；`architecture-3.4`/`loss-3.4`|
 |3.5|插入 LayerNorm|`stage5` 曲线（插入后第 0 步可能跳变）；`architecture-3.5`/`loss-3.5`|
@@ -262,7 +262,7 @@ uv run pytest -q
 ## 进度
 
 - [x] 3.1 起点：手调参数、失败样例与训练目标
-- [ ] 3.2 梯度、链式法则与有限差分
+- [x] 3.2 梯度、链式法则与有限差分
 - [ ] 3.3 Parameter：值、梯度与清零
 - [ ] 3.4 Linear 与 Embedding：梯度怎样累加到参数
 - [ ] 3.5 LayerNorm 的反向

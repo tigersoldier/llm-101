@@ -43,7 +43,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 |节|起始权重|本节架构变化|可训练参数|步数|保存|图|
 |---|---|---|---|---|---|---|
 |3.1|初始（示意）|两参数 `s=w*x+b`|`w`、`b`|50|—|`architecture-3.1`、`loss-3.1`|
-|3.2|初始 toy stack|`Embedding → Linear(16,32) → Linear(32,512)`|只训练输出 Linear；E/W1 冻结|200|`stage2`|`architecture-3.2`、`loss-3.2`|
+|3.2|初始 toy stack|`Embedding → Linear(16,32) → Linear(32,512)`|只训练输出 Linear；E/W1 冻结|200|`stage2`|`architecture-3.2`、`loss-3.2`；loss `6.238→3.251`|
 |3.3|`stage2`|同上|只训练输出 Linear；`Parameter` 包装|200|`stage3`|`architecture-3.3`、`loss-3.3`|
 |3.4|`stage2`|同上|Embedding + 两个 Linear 全部可训练|200|`stage4`|`architecture-3.4`、`loss-3.4`|
 |3.5|`stage2`|插入 `LayerNorm(16)`|Embedding + LN + 两个 Linear|200|`stage5`|`architecture-3.5`、`loss-3.5`|
@@ -60,7 +60,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 |小节|标题|这一节做什么|
 |---|---|---|
 |3.1|[起点：手调参数、失败样例与训练目标](3.1.md)|手调两参数模型精准预测 A；同一套参数 B 失败；引入交叉熵/平均损失，训练 50 步并给出曲线；再讲训练是什么、产出物和全流程|
-|3.2|梯度、链式法则与有限差分|导数/偏导数/梯度、链式法则、中心差分、步长与 float64；从初始权重训练输出 Linear 200 步，保存 `stage2`|
+|3.2|[梯度、链式法则与有限差分](3.2.md)|导数/偏导数/梯度、链式法则、中心差分、步长与 float64；从初始权重训练输出 Linear 200 步，保存 `stage2`|
 |3.3|Parameter：值、梯度与清零|`value`/`grad`/`zero_grad`/`numel`；梯度累加与清零；从 `stage2` 包装同一组参数再训练，证明曲线不变|
 |3.4|Linear 与 Embedding：梯度怎样累加到参数|`dX`/`dW`/`db`；批次展平；重复 token 的 `index_add_`；从 `stage2` 开始训练 Embedding + 两个 Linear|
 |3.5|LayerNorm 的反向|均值/方差耦合、两个修正项、`dgain`/`dbias`；从 `stage2` 插入 LayerNorm 并训练|
@@ -77,7 +77,7 @@ ch03/
 ├── README.md          # 章节总览、训练链、小节清单、写作流程
 ├── sections/          # 8 个小节的计划
 ├── start/             # 已建：ch02/end 的副本 + Parameter/backward/losses 空壳 + 3 个红测试
-└── end/               # 3.1 完成；3.2–3.8 待写
+└── end/               # 3.1–3.2 完成；3.3–3.8 待写
     ├── src/llm101/
     │   ├── stage1.py       # 3.1 的两参数示意模型与训练
     │   ├── parameters.py   # Parameter 空壳；3.3 实现

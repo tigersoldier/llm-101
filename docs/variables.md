@@ -87,3 +87,18 @@ $M$ 是“新增的 token 数”，不是“调用合并的次数”：如果两
 |$\alpha$|固定步长|0.1|`step_size`|[3.1](course/ch03/3.1.md)|
 
 第 2 章的 $N$ 是 tokenizer 的符号总数；本章用 $N_s$ 表示样例数，避免混用。第 5 章会把步长正式化为学习率（learning rate）；第 8 章才改最终模型维度。
+
+## 第 3 章 3.2 的短变量
+
+|符号|含义|3.2 取值/形状|代码名|首次出现|
+|---|---|---|---|---|
+|$h$|中心差分步长|$10^{-6}$（误差表也取 $10^{-2}$、$10^{-9}$）|`finite_difference(..., h=...)`|[3.2](course/ch03/3.2.md)|
+|$dY$|上游梯度|与 $Y$ 同形状|`grad_output`、`dY`|[3.2](course/ch03/3.2.md)|
+|$dW$|`Linear` 权重的梯度|与 $W$ 同形状|`dW`、`grad_weight`|[3.2](course/ch03/3.2.md)|
+|$db$|`Linear` 偏置的梯度|与 $b$ 同形状|`db`、`grad_bias`|[3.2](course/ch03/3.2.md)|
+|$dX$|`Linear` 输入的梯度|与 $X$ 同形状|`dX`、`grad_input`|[3.2](course/ch03/3.2.md)|
+|$G$|stage 2 的隐藏激活|形状 `[7, 32]`|`hidden_activations`|[3.2](course/ch03/3.2.md)|
+|$O$|stage 2 的 logits|形状 `[7, 512]`|`model.forward`|[3.2](course/ch03/3.2.md)|
+|$W_{\text{out}}$|stage 2 的输出层权重|形状 `[32, 512]`|`model.output.weight`|[3.2](course/ch03/3.2.md)|
+
+$h$ 是有限差分步长，不是第 1 章 LayerNorm 分母里的 `eps`；$G$、$O$ 只用于 stage 2，避免与第 1 章的 $Z$ 混用。第 2 章的 $N$ 仍是 tokenizer 符号总数。
