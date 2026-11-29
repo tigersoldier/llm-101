@@ -22,6 +22,12 @@ BLUE = "#2563eb"
 ORANGE = "#ea580c"
 FONT = "system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif"
 
+CENTER_X = 430.0
+STAGE_ARROW = 34.0
+BLOCK_PADDING = 10.0
+TEXT_ASCENT = 0.97
+TEXT_DESCENT = 0.30
+
 
 def _text(
     x: float,
@@ -95,6 +101,29 @@ def _svg(width: int, height: int, content: list[str]) -> str:
     )
 
 
+def _frame_height(sizes: list[int], gaps: list[float]) -> float:
+    """Return a framed block's height with equal ink padding top and bottom."""
+    return (
+        2 * BLOCK_PADDING
+        + TEXT_ASCENT * sizes[0]
+        + sum(gaps)
+        + TEXT_DESCENT * sizes[-1]
+    )
+
+
+def _baselines(top: float, sizes: list[int], gaps: list[float]) -> list[float]:
+    """Return the text baselines of a framed block whose frame starts at ``top``."""
+    baselines = [top + BLOCK_PADDING + TEXT_ASCENT * sizes[0]]
+    for gap in gaps:
+        baselines.append(baselines[-1] + gap)
+    return baselines
+
+
+def _down_arrow(y: float) -> str:
+    """Return the vertical stage arrow that starts at ``y``."""
+    return _line(CENTER_X, y, CENTER_X, y + STAGE_ARROW, marker=True)
+
+
 def load_metrics(path: Path) -> list[StepMetrics]:
     """Load the JSONL records written by ``train_stage.py``."""
     records: list[StepMetrics] = []
@@ -122,52 +151,129 @@ def render_architecture(metrics: list[StepMetrics], path: Path) -> None:
     if not metrics:
         raise ValueError("metrics must not be empty")
     content: list[str] = [
-        _text(430, 42, "3.1 的两参数下一个 token 模型", size=24, weight="bold"),
-        _rect(300, 78, 260, 48),
-        _text(430, 108, "输入 x（标量）", size=19),
-        _line(430, 126, 430, 160, marker=True),
-        _rect(150, 160, 560, 132),
-        _text(430, 188, "分数", size=19, weight="bold"),
-        (
-            f'<text x="430" y="230" font-family="{FONT}" font-size="24" '
-            f'fill="{INK}" text-anchor="middle">'
-            f's = <tspan fill="{ORANGE}" font-weight="bold">w</tspan> · x + '
-            f'<tspan fill="{ORANGE}" font-weight="bold">b</tspan></text>'
-        ),
-        _text(430, 262, "橙色 w、b：可训练参数（共 2 个）", size=16, fill=MUTED),
-        _line(430, 292, 430, 326, marker=True),
-        _rect(250, 326, 360, 100),
-        _text(430, 354, "sigmoid", size=19, weight="bold"),
-        _text(430, 386, "p(token 1) = σ(s)", size=19),
-        _text(430, 410, "p(token 0) = 1 − p(token 1)", size=16, fill=MUTED),
-        _line(430, 426, 430, 460, marker=True),
-        _rect(220, 460, 420, 96),
-        _text(430, 488, "交叉熵", size=19, weight="bold"),
-        _text(430, 520, "L = −log p(target)", size=20),
-        _line(430, 556, 430, 590, marker=True),
-        _rect(300, 590, 260, 48, fill="#eff6ff", stroke=BLUE),
-        _text(430, 620, "平均损失 L", size=19, fill=BLUE, weight="bold"),
-        _text(430, 672, "训练时只更新 w、b（共 2 个参数）", size=16, fill=MUTED),
+        _text(CENTER_X, 42, "3.1 的两参数下一个 token 模型", size=24, weight="bold")
     ]
-    path.write_text(_svg(860, 700, content), encoding="utf-8")
+
+    top = 78.0
+    height = _frame_height([19], [])
+    baselines = _baselines(top, [19], [])
+    content.extend(
+        [
+            _rect(CENTER_X - 130, top, 260, height),
+            _text(CENTER_X, baselines[0], "输入 x（标量）", size=19),
+        ]
+    )
+
+    content.append(_down_arrow(top + height))
+    top += height + STAGE_ARROW
+    sizes, gaps = [19, 24, 16], [37.0, 32.0]
+    height = _frame_height(sizes, gaps)
+    baselines = _baselines(top, sizes, gaps)
+    content.extend(
+        [
+            _rect(CENTER_X - 280, top, 560, height),
+            _text(CENTER_X, baselines[0], "分数", size=19, weight="bold"),
+            (
+                f'<text x="{CENTER_X:.1f}" y="{baselines[1]:.1f}" '
+                f'font-family="{FONT}" font-size="24" fill="{INK}" '
+                'text-anchor="middle">'
+                f's = <tspan fill="{ORANGE}" font-weight="bold">w</tspan> · x + '
+                f'<tspan fill="{ORANGE}" font-weight="bold">b</tspan></text>'
+            ),
+            _text(
+                CENTER_X,
+                baselines[2],
+                "橙色 w、b：可训练参数（共 2 个）",
+                size=16,
+                fill=MUTED,
+            ),
+        ]
+    )
+
+    content.append(_down_arrow(top + height))
+    top += height + STAGE_ARROW
+    sizes, gaps = [19, 19, 16], [32.0, 28.0]
+    height = _frame_height(sizes, gaps)
+    baselines = _baselines(top, sizes, gaps)
+    content.extend(
+        [
+            _rect(CENTER_X - 180, top, 360, height),
+            _text(CENTER_X, baselines[0], "sigmoid", size=19, weight="bold"),
+            _text(CENTER_X, baselines[1], "p(token 1) = σ(s)", size=19),
+            _text(
+                CENTER_X,
+                baselines[2],
+                "p(token 0) = 1 − p(token 1)",
+                size=16,
+                fill=MUTED,
+            ),
+        ]
+    )
+
+    content.append(_down_arrow(top + height))
+    top += height + STAGE_ARROW
+    sizes, gaps = [19, 20], [33.0]
+    height = _frame_height(sizes, gaps)
+    baselines = _baselines(top, sizes, gaps)
+    content.extend(
+        [
+            _rect(CENTER_X - 210, top, 420, height),
+            _text(CENTER_X, baselines[0], "交叉熵", size=19, weight="bold"),
+            _text(CENTER_X, baselines[1], "L = −log p(target)", size=20),
+        ]
+    )
+
+    content.append(_down_arrow(top + height))
+    top += height + STAGE_ARROW
+    height = _frame_height([19], [])
+    baselines = _baselines(top, [19], [])
+    content.extend(
+        [
+            _rect(CENTER_X - 130, top, 260, height, fill="#eff6ff", stroke=BLUE),
+            _text(
+                CENTER_X,
+                baselines[0],
+                "平均损失 L",
+                size=19,
+                fill=BLUE,
+                weight="bold",
+            ),
+        ]
+    )
+
+    footer_baseline = top + height + STAGE_ARROW
+    content.append(
+        _text(
+            CENTER_X,
+            footer_baseline,
+            "训练时只更新 w、b（共 2 个参数）",
+            size=16,
+            fill=MUTED,
+        )
+    )
+    canvas_height = round(footer_baseline + TEXT_DESCENT * 16 + 23.0)
+    path.write_text(_svg(860, canvas_height, content), encoding="utf-8")
 
 
 def render_loss(metrics: list[StepMetrics], path: Path) -> None:
     """Draw the mean cross-entropy curve for the 50 stage-1 steps."""
     left, right, top, bottom = 110.0, 820.0, 84.0, 440.0
     max_step = max(record.step for record in metrics)
+    min_loss = -0.12
     max_loss = 2.7
+    ideal_loss = 0.006715
     plot_width = right - left
     plot_height = bottom - top
+    center_x = (left + right) / 2
 
     def x_of(step: int) -> float:
         return left + plot_width * step / max_step
 
     def y_of(loss: float) -> float:
-        return bottom - plot_height * loss / max_loss
+        return bottom - plot_height * (loss - min_loss) / (max_loss - min_loss)
 
     content: list[str] = [
-        _text(450, 38, "两参数模型 50 步训练的平均交叉熵", size=24, weight="bold"),
+        _text(center_x, 38, "两参数模型 50 步训练的平均交叉熵", size=24, weight="bold"),
         _text(
             110,
             66,
@@ -203,25 +309,18 @@ def render_loss(metrics: list[StepMetrics], path: Path) -> None:
         f'<polyline points="{points}" fill="none" stroke="{BLUE}" stroke-width="3" '
         'stroke-linejoin="round" stroke-linecap="round"/>'
     )
+    ideal_y = y_of(ideal_loss)
     content.append(
-        _line(
-            left,
-            y_of(0.006715),
-            right,
-            y_of(0.006715),
-            color=ORANGE,
-            width=1.5,
-            dash="7 6",
-        )
+        _line(left, ideal_y, right, ideal_y, color=ORANGE, width=1.5, dash="7 6")
     )
     content.append(
         _text(
-            right - 8,
-            y_of(0.006715) - 10,
+            left + 8,
+            ideal_y - 14,
             "理想解 0.0067",
             size=14,
             fill=ORANGE,
-            anchor="end",
+            anchor="start",
         )
     )
 
@@ -241,7 +340,7 @@ def render_loss(metrics: list[StepMetrics], path: Path) -> None:
             _circle(x_of(final.step), y_of(final.mean_loss), 5, fill=BLUE),
             _text(
                 x_of(final.step) - 12,
-                y_of(final.mean_loss) - 12,
+                y_of(final.mean_loss) - 18,
                 f"50 步 {final.mean_loss:.3f}",
                 size=15,
                 fill=BLUE,
