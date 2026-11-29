@@ -25,7 +25,7 @@
 <line x1="126" y1="154" x2="102" y2="154" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow-dash)"/>
 <line x1="212" y1="154" x2="188" y2="154" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow-dash)"/>
 <line x1="298" y1="154" x2="274" y2="154" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow-dash)"/>
-<text x="272" y="112" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="9" fill="#c2410c">c+d 无 rank</text>
+<text x="272" y="112" text-anchor="middle" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="9" fill="#64748b">c+d 无 rank</text>
 <text x="40" y="204" font-family="system-ui, 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#475569">堆（按 rank 排序）</text>
 <rect x="70" y="216" width="104" height="30" rx="5" fill="#eff6ff" stroke="#3b6ea5"/>
 <text x="122" y="236" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1e3a5f">(0, a+b)</text>
