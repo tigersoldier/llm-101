@@ -134,17 +134,18 @@
 |inference|推理|用固定参数产生输出，不更新参数；生成细节在第 9 章|[3.1](course/ch03/3.1.md)|
 |toy stack|教学模型栈|本章用于梯度/损失检查的小模型：Embedding、Linear、LayerNorm、GELU 逐步接入；不是 TinyGPT|[3.1](course/ch03/3.1.md)|
 |stage|训练阶段|本章每节对应的训练快照；3.1 两参数示意，3.2 产生 stage2，3.3–3.8 从 stage2 开始|[3.1](course/ch03/3.1.md)|
-|derivative|导数|一个标量函数对一个变量的局部斜率；本章用 `f'(1)=8` 和 `(2x+1)^2` 演示|[3.2](course/ch03/3.2.md)|
+|derivative|导数|一个标量函数对一个变量的局部斜率；本章用 $f'(1)=8$ 和 $(2x+1)^2$ 演示|[3.2](course/ch03/3.2.md)|
+|difference quotient|差商|函数值之差除以自变量之差；导数是差商的极限|[3.2](course/ch03/3.2.md)|
 |partial derivative|偏导数|固定其他变量时，标量函数对一个变量的斜率|[3.2](course/ch03/3.2.md)|
 |chain rule|链式法则|复合函数的总导数等于各段局部导数相乘；反向传播按相反顺序乘|[3.2](course/ch03/3.2.md)|
-|upstream gradient|上游梯度|从输出方向传到当前层的梯度，记作 `dY`；再乘当前层的局部导数|[3.2](course/ch03/3.2.md)|
+|upstream gradient|上游梯度|从输出方向传到当前层的梯度，记作 $dY$；再乘当前层的局部导数|[3.2](course/ch03/3.2.md)|
 |local derivative|局部导数|一层自己的导数；逐元素函数、矩阵乘法、查表的局部导数形式不同|[3.2](course/ch03/3.2.md)|
 |finite difference|有限差分|用两次函数值估计导数；中心差分误差通常为 $O(h^2)$|[3.2](course/ch03/3.2.md)|
-|central difference|中心差分|`(f(x+h)-f(x-h))/(2h)`，两侧都取，误差比前向差商小|[3.2](course/ch03/3.2.md)|
-|relative error|相对误差|`|a-n|/(|a|+|n|+1e-12)`，用于比较不同尺度的梯度|[3.2](course/ch03/3.2.md)|
+|central difference|中心差分|$(f(x+h)-f(x-h))/(2h)$，两侧都取，误差比前向差分小|[3.2](course/ch03/3.2.md)|
+|relative error|相对误差|$\lvert a-n\rvert/(\lvert a\rvert+\lvert n\rvert+10^{-12})$，用于比较不同尺度的梯度|[3.2](course/ch03/3.2.md)|
 |gradient check|梯度检查|用有限差分独立验证解析梯度；不是训练算法|[3.2](course/ch03/3.2.md)|
 |numerical differentiation|数值微分|只扰动输入、用函数值估计导数，例如有限差分|[3.2](course/ch03/3.2.md)|
 |symbolic differentiation|符号微分|对公式本身用求导规则生成新公式|[3.2](course/ch03/3.2.md)|
 |automatic differentiation|自动微分|沿计算图记录局部导数，再用链式法则反向累积|[3.2](course/ch03/3.2.md)|
 |reverse-mode AD|反向模式自动微分|从输出往输入累积 adjoint，是 PyTorch `backward()` 的核心|[3.2](course/ch03/3.2.md)|
-|adjoint|反向累积量、伴随|反向传播中某个中间量的梯度，例如 `dL/dc`|[3.2](course/ch03/3.2.md)|
+|adjoint|反向累积量、伴随|反向传播中某个中间量的梯度，例如 $dL/dc$|[3.2](course/ch03/3.2.md)|

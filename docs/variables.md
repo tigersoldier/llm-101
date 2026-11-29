@@ -92,13 +92,14 @@ $M$ 是“新增的 token 数”，不是“调用合并的次数”：如果两
 
 |符号|含义|3.2 取值/形状|代码名|首次出现|
 |---|---|---|---|---|
-|$h$|中心差分步长|$10^{-6}$（误差表也取 $10^{-2}$、$10^{-9}$）|`finite_difference(..., h=...)`|[3.2](course/ch03/3.2.md)|
+|$h$|中心差分步长；在导数定义里是极限变量|$10^{-6}$（误差表也取 $10^{-2}$、$10^{-9}$）|`finite_difference(..., h=...)`|[3.2](course/ch03/3.2.md)|
 |$dY$|上游梯度|与 $Y$ 同形状|`grad_output`、`dY`|[3.2](course/ch03/3.2.md)|
-|$dW$|`Linear` 权重的梯度|与 $W$ 同形状|`dW`、`grad_weight`|[3.2](course/ch03/3.2.md)|
-|$db$|`Linear` 偏置的梯度|与 $b$ 同形状|`db`、`grad_bias`|[3.2](course/ch03/3.2.md)|
-|$dX$|`Linear` 输入的梯度|与 $X$ 同形状|`dX`、`grad_input`|[3.2](course/ch03/3.2.md)|
+|$dW$|`Linear` 权重的梯度|与 $W$ 同形状|`dW`、`analytic_weight`、`grad_weight`|[3.2](course/ch03/3.2.md)|
+|$db$|`Linear` 偏置的梯度|与 $b$ 同形状|`db`、`analytic_bias`、`grad_bias`|[3.2](course/ch03/3.2.md)|
+|$dX$|`Linear` 输入的梯度|与 $X$ 同形状|`dX`、`analytic_input`|[3.2](course/ch03/3.2.md)|
+|$dO$|stage 2 logits 的上游梯度|形状 `[7, 512]`|`grad_logits`|[3.2](course/ch03/3.2.md)|
 |$G$|stage 2 的隐藏激活|形状 `[7, 32]`|`hidden_activations`|[3.2](course/ch03/3.2.md)|
 |$O$|stage 2 的 logits|形状 `[7, 512]`|`model.forward`|[3.2](course/ch03/3.2.md)|
 |$W_{\text{out}}$|stage 2 的输出层权重|形状 `[32, 512]`|`model.output.weight`|[3.2](course/ch03/3.2.md)|
 
-$h$ 是有限差分步长，不是第 1 章 LayerNorm 分母里的 `eps`；$G$、$O$ 只用于 stage 2，避免与第 1 章的 $Z$ 混用。第 2 章的 $N$ 仍是 tokenizer 符号总数。
+$h$ 在导数定义里趋于 0，在有限差分里取固定的 $10^{-6}$；它不是第 1 章 LayerNorm 分母里的 `eps`，也不是 1.4 节的位置向量 $h_t$ 或 1.6 节的头数 $H$。第 3.1 节的梯度步长是 $\alpha$；$N_s$ 仍是 3.1 节的样例数。$G$、$O$ 只用于 stage 2，避免与第 1 章的 $Z$ 和 1.3 节的 $o$ 混用。第 2 章的 $N$ 仍是 tokenizer 符号总数。
