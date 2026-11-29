@@ -119,3 +119,4 @@
 |regression test|回归测试|用固定输入和固定期望输出检查已有行为没有改变|[2.7](course/ch02/2.7.md)|
 |checkpoint|检查点|训练过程中保存的权重快照；换词表时形状必须匹配|[2.7](course/ch02/2.7.md)|
 |absolute tolerance|绝对容差|比较浮点结果时允许的绝对误差；本章回归用 `atol=1e-6`|[2.7](course/ch02/2.7.md)|
+|relative tolerance|相对容差|比较浮点结果时允许的相对误差；本章回归用 `rtol=0`，不做相对缩放|[2.7](course/ch02/2.7.md)|
