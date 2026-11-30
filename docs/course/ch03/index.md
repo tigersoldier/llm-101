@@ -53,7 +53,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 
 参数量：3.2–3.4 为 25,632（Embedding 8,192 + 隐藏 Linear 544 + 输出 Linear 16,896）；3.5 起加 LayerNorm 32，总计 25,664；GELU 没有参数。3.1 评估的是第 2 章 `TinyGPT`（12,928 参数），不计入 toy stack。训练协议：全批量 7 对、平均交叉熵、固定步长 0.1、最小 SGD、seed 7；3.2–3.6 用临时平均交叉熵，3.7 换成稳定 `softmax_cross_entropy` 并用测试证明数值一致。优化器/训练循环的正式实现仍在第 5、6 章。
 
-3.1 有三张图：`-\log p` 函数曲线、三组 loss 对比和评估流程，不是训练曲线；3.2–3.8 每节两张 stage 图：`architecture-3.N`（冻结/可训练参数、参数量）和 `loss-3.N`（第 0 步、训练终点、起始 checkpoint）。3.5/3.6 插入新结构后第 0 步可能跳变，图注要标出。机制图另计：3.2 的导数/偏导数/张量规则/斜率/链式/自动微分，3.4 的 Linear/Embedding，3.5 的 LayerNorm，3.6 的 GELU，3.7 的 softmax/next-token/损失梯度，3.8 的梯度检查。
+3.1 有三张图：`-\log p` 函数曲线、三组 loss 对比和评估流程，不是训练曲线；3.2–3.8 每节两张 stage 图：`architecture-3.N`（冻结/可训练参数、参数量）和 `loss-3.N`（第 0 步、训练终点、起始 checkpoint）。3.5/3.6 插入新结构后第 0 步可能跳变，图注要标出。机制图另计：3.2 的标量模型/导数/偏导数/张量规则/斜率/链式/自动微分，3.4 的 Linear/Embedding，3.5 的 LayerNorm，3.6 的 GELU，3.7 的 softmax/next-token/损失梯度，3.8 的梯度检查。
 
 ## 小节清单
 

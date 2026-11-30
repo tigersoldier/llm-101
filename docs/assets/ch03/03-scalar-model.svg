@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340" role="img">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="450.0" y="36.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="bold">单位置标量模型：两线性层 + 非线性 + 平方损失</text>
+<text x="450.0" y="64.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#64748b" text-anchor="middle" font-weight="normal">一个位置、一个标量特征；不是 TinyGPT</text>
+<rect x="20.0" y="120.0" width="120.0" height="84.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="80.0" y="143.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">输入</text>
+<text x="80.0" y="169.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">x = 2</text>
+<rect x="180.0" y="120.0" width="150.0" height="84.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="255.0" y="143.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">第一层 Linear</text>
+<text x="255.0" y="169.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">z = w₁x+b₁</text>
+<text x="255.0" y="192.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">= 2</text>
+<rect x="370.0" y="120.0" width="150.0" height="84.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="445.0" y="143.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">非线性</text>
+<text x="445.0" y="169.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">a = φ(z) = z²</text>
+<text x="445.0" y="192.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">= 4</text>
+<rect x="540.0" y="120.0" width="150.0" height="84.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="615.0" y="143.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">第二层 Linear</text>
+<text x="615.0" y="169.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">y = w₂a+b₂</text>
+<text x="615.0" y="192.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">= 11</text>
+<rect x="730.0" y="120.0" width="150.0" height="84.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="805.0" y="143.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">平方损失</text>
+<text x="805.0" y="169.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">L = (y−t)²</text>
+<text x="805.0" y="192.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="17" fill="#2563eb" text-anchor="middle" font-weight="bold">= 4</text>
+<text x="255.0" y="96.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="normal">w₁=0.5，b₁=1（可训练）</text>
+<text x="615.0" y="96.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="normal">w₂=3，b₂=−1（可训练）</text>
+<text x="805.0" y="96.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">目标 t=9</text>
+<line x1="140.0" y1="162.0" x2="180.0" y2="162.0" stroke="#2563eb" stroke-width="2.0" marker-end="url(#arrow)"/>
+<line x1="330.0" y1="162.0" x2="370.0" y2="162.0" stroke="#2563eb" stroke-width="2.0" marker-end="url(#arrow)"/>
+<line x1="520.0" y1="162.0" x2="540.0" y2="162.0" stroke="#2563eb" stroke-width="2.0" marker-end="url(#arrow)"/>
+<line x1="690.0" y1="162.0" x2="730.0" y2="162.0" stroke="#2563eb" stroke-width="2.0" marker-end="url(#arrow)"/>
+<text x="300.0" y="250.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="16" fill="#ea580c" text-anchor="middle" font-weight="bold">4 个可训练参数：w₁、b₁、w₂、b₂</text>
+<text x="450.0" y="282.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#64748b" text-anchor="middle" font-weight="normal">前向：x → z → a → y → L；反向时按相反顺序传梯度</text>
+<text x="450.0" y="312.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#64748b" text-anchor="middle" font-weight="normal">这里没有批次和矩阵；它只是把链式法则和“层”对应起来的最小模型</text>
+</svg>

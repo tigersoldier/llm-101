@@ -819,6 +819,111 @@ def render_gradient_slope(path: Path) -> None:
     path.write_text(_svg(900, 540, content), encoding="utf-8")
 
 
+def render_scalar_model(path: Path) -> None:
+    """Draw the one-position scalar model used to introduce the chain rule."""
+    columns = [20.0, 180.0, 370.0, 540.0, 730.0]
+    widths = [120.0, 150.0, 150.0, 150.0, 150.0]
+    top = 120.0
+    height = 84.0
+    content: list[str] = [
+        _text(
+            450,
+            36,
+            "单位置标量模型：两线性层 + 非线性 + 平方损失",
+            size=23,
+            weight="bold",
+        ),
+        _text(450, 64, "一个位置、一个标量特征；不是 TinyGPT", size=15, fill=MUTED),
+    ]
+    boxes = [
+        ("输入", "x = 2", ""),
+        ("第一层 Linear", "z = w₁x+b₁", "= 2"),
+        ("非线性", "a = φ(z) = z²", "= 4"),
+        ("第二层 Linear", "y = w₂a+b₂", "= 11"),
+        ("平方损失", "L = (y−t)²", "= 4"),
+    ]
+    for index, (title, formula, value) in enumerate(boxes):
+        x = columns[index]
+        content.append(
+            _rect(x, top, widths[index], height, fill="#eff6ff", stroke=BLUE)
+        )
+        content.append(
+            _text(x + widths[index] / 2, top + 23, title, size=14, fill=MUTED)
+        )
+        content.append(
+            _text(
+                x + widths[index] / 2,
+                top + 49,
+                formula,
+                size=17,
+                fill=BLUE,
+                weight="bold",
+            )
+        )
+        if value:
+            content.append(
+                _text(
+                    x + widths[index] / 2,
+                    top + 72,
+                    value,
+                    size=17,
+                    fill=BLUE,
+                    weight="bold",
+                )
+            )
+    # Trainable parameters are called out above the two Linear layers.
+    content.extend(
+        [
+            _text(255, 96, "w₁=0.5，b₁=1（可训练）", size=14, fill=ORANGE),
+            _text(615, 96, "w₂=3，b₂=−1（可训练）", size=14, fill=ORANGE),
+            _text(805, 96, "目标 t=9", size=14, fill=MUTED),
+        ]
+    )
+    for index in range(len(columns) - 1):
+        left = columns[index] + widths[index]
+        right = columns[index + 1]
+        content.append(
+            _line(
+                left,
+                top + height / 2,
+                right,
+                top + height / 2,
+                color=BLUE,
+                width=2.0,
+                marker=True,
+            )
+        )
+    content.append(
+        _text(
+            300,
+            250,
+            "4 个可训练参数：w₁、b₁、w₂、b₂",
+            size=16,
+            fill=ORANGE,
+            weight="bold",
+        )
+    )
+    content.append(
+        _text(
+            450,
+            282,
+            "前向：x → z → a → y → L；反向时按相反顺序传梯度",
+            size=15,
+            fill=MUTED,
+        )
+    )
+    content.append(
+        _text(
+            450,
+            312,
+            "这里没有批次和矩阵；它只是把链式法则和“层”对应起来的最小模型",
+            size=15,
+            fill=MUTED,
+        )
+    )
+    path.write_text(_svg(900, 340, content), encoding="utf-8")
+
+
 def render_chain_rule(path: Path) -> None:
     """Draw the four-stage scalar model and its reverse pass."""
     columns = [20.0, 200.0, 380.0, 560.0, 740.0]
@@ -1245,6 +1350,7 @@ def main() -> None:
         render_derivative_slope(args.output_dir / "02-derivative.svg")
         render_partial_x(args.output_dir / "02-partial-x.svg")
         render_partial_y(args.output_dir / "02-partial-y.svg")
+        render_scalar_model(args.output_dir / "03-scalar-model.svg")
         render_tensor_matmul(args.output_dir / "03-tensor-matmul.svg")
         render_tensor_embedding(args.output_dir / "03-tensor-embedding.svg")
         render_gradient_slope(args.output_dir / "02-gradient-slope.svg")
