@@ -25,7 +25,7 @@
 |feature vector|特征向量|一个位置的 `C` 个数字组成的一行；`[T, C]` 的每一行|[1.3](course/ch01/1.3.md)|
 |one-hot|独热编码|词表大小维的向量，只有一个位置是 1，其余是 0|[1.3](course/ch01/1.3.md)|
 |embedding|嵌入表、嵌入|embed 是“嵌入”；把离散 token 放进连续向量空间；表是 embedding table，行是 embedding vector|[1.3](course/ch01/1.3.md)|
-|forward|前向、前向计算|从输入算到输出；PyTorch 模块的计算方法名；反向的 backward 第 3 章|[1.3](course/ch01/1.3.md)|
+|forward|前向计算（forward pass）|从输入算到输出的一次计算；代码里的 `forward()` 是这个计算的方法名，反向是 `backward`。正文用“前向计算”，不把“前向”当动词。|[1.3](course/ch01/1.3.md)|
 |backward|反向、反向传播|从输出或损失算回参数；第 3 章展开|[1.3](course/ch01/1.3.md)|
 |weight|权重|模型里可调整的矩阵；Embedding 的表就是一张权重|[1.3](course/ch01/1.3.md)|
 |output matrix|输出矩阵|把输出向量变成词表分数的矩阵，形状 `[16, 68]`；本节固定，1.8 改为共享嵌入并可训练|[1.3](course/ch01/1.3.md)|

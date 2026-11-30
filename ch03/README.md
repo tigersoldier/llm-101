@@ -1,6 +1,6 @@
 # 第 3 章 参数、层与手写梯度
 
-第 2 章结束时，tokenizer 已经冻结：一份约 512 个 token 的联合词表、`encode`/`decode`/`vocab_size`/`bos_id`/`eos_id` 五个接口，以及英中两句固定样例。模型仍然只有前向，权重是 seed 7 的随机初始化，`the cat sat on the mat` 输出的 512 个分数没有语义。
+第 2 章结束时，tokenizer 已经冻结：一份约 512 个 token 的联合词表、`encode`/`decode`/`vocab_size`/`bos_id`/`eos_id` 五个接口，以及英中两句固定样例。模型仍然只有前向计算，权重是 seed 7 的随机初始化，`the cat sat on the mat` 输出的 512 个分数没有语义。
 
 第 3 章从“学习到底指什么”开始。3.1 先用第 2 章的随机权重在一个 7 对 next-token 小数据集上算出平均 loss，再和另一组随机权重、均匀预测对照：三组都停在随机猜测附近。由此把学习定义成“用数据调整参数，使训练集上的平均 loss 变小”；这一节只定义目标、不训练，也不引入导数；最后只把“怎样找方向”交给 3.2。3.2 才从“怎样找方向”引入导数、梯度和链式法则，并产生共享的 `stage2` 基线。
 
@@ -41,7 +41,7 @@ ch03/
 
 ### 3.1：学习 = 降低 loss
 
-第 2 章的模型能前向，但权重是 seed 7 的随机初始化；它没有从数据里学到任何东西。要把“学习”说清楚，先要有一个能比较的数字。3.1 缩小任务：只看 7 对非冲突 next-token（`366→185`、`185→186`、`186→21`、`21→2`、`365→184`、`184→207`、`207→2`），模型在每个位置输出 512 个概率，只读正确目标的概率 $p$。
+第 2 章的模型能完成前向计算，但权重是 seed 7 的随机初始化；它没有从数据里学到任何东西。要把“学习”说清楚，先要有一个能比较的数字。3.1 缩小任务：只看 7 对非冲突 next-token（`366→185`、`185→186`、`186→21`、`21→2`、`365→184`、`184→207`、`207→2`），模型在每个位置输出 512 个概率，只读正确目标的概率 $p$。
 
 单对用 $-\log p$ 衡量“坏程度”：$p=0.99$ 时 `0.010`，$p=0.5$ 时 `0.693`，$p=0.01$ 时 `4.605`，$p=10^{-6}$ 时 `13.816`。取负号让概率高时 loss 小；取对数把多个样例的概率乘积变成求和，避免下溢；除以 $N_t=7$ 得到平均 loss，让不同大小的数据集可以比较。一个标量才能给参数设置全序；多个分开的 loss 会互相冲突，无法决定往哪边走。loss 定义成“坏的程度”，所以越小越好；如果定义成正确概率，则越大越好，只差一个负号。
 
@@ -107,7 +107,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 |3.7|稳定 CE/next-token|`stage7` 曲线；与临时 CE 数值一致；`architecture-3.7`/`loss-3.7`|
 |3.8|最终训练与验收|`stage8` 的 400 步曲线；全量测试；`architecture-3.8`/`loss-3.8`|
 
-3.1 先建立 loss 目标并测量随机权重；3.2 正式给导数/检查工具并训练 `stage2`；3.3 把梯度放进 `Parameter`；3.4–3.6 按层推反向并逐节插入结构；3.7 接上稳定损失；3.8 做检查、最终训练和交接。模型前向（真实 `TinyGPT`）没有结构性变化，本章不重画 `architecture-N.svg`；本章的 `architecture-3.N` 是 stage 工作台图。
+3.1 先建立 loss 目标并测量随机权重；3.2 正式给导数/检查工具并训练 `stage2`；3.3 把梯度放进 `Parameter`；3.4–3.6 按层推反向并逐节插入结构；3.7 接上稳定损失；3.8 做检查、最终训练和交接。模型的前向计算（真实 `TinyGPT`）没有结构性变化，本章不重画 `architecture-N.svg`；本章的 `architecture-3.N` 是 stage 工作台图。
 
 ### 旧小节编号 → 新小节编号
 
@@ -138,7 +138,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 - 把 `model.py` 的 `parameters()` 改为返回 `Parameter`；`attention.py` 不需要改；`model.py` 的 `forward` 只做 `.value` 适配；
 - 新增 `scripts/loss_report.py`（3.1 评估）、`scripts/train_stage.py`（3.2–3.8 stage 训练）、`scripts/render_stage_figures.py`（architecture/loss 图）、`scripts/show_gradients.py`（机制输出）；
 - 新增 `tests/test_parameters.py`、`tests/test_manual_gradients.py`、`tests/test_losses.py`、`tests/test_stage_training.py`；更新 `tests/test_layers.py` 与 `tests/test_regression.py`；
-- 保持 `tokenizer.py`、`samples/`、`GPTConfig` 和模型前向结构不变（GELU 的精确化是唯一允许的数值变化）。
+- 保持 `tokenizer.py`、`samples/`、`GPTConfig` 和模型前向计算结构不变（GELU 的精确化是唯一允许的数值变化）。
 
 `ch02/end/` 保持冻结，本章不修改第 2 章的快照。
 
@@ -192,7 +192,7 @@ uv run pytest -q
 
 **不用 autograd**：本章所有梯度都是手写解析式；`Parameter.value` 不能带 `requires_grad`。扩展阅读会解释自动微分和生产实践，但正文实现不使用它。
 
-**数值毕业**：GELU 从第 1 章的 tanh 近似换成精确 `erf` 形式，是 `PLAN.md` 允许的两处数值“毕业”之一。其余前向数值不变；要附 GELU 输出差异测试、非 GELU 层的前向等价测试，以及旧 logits 回归的容差说明。
+**数值毕业**：GELU 从第 1 章的 tanh 近似换成精确 `erf` 形式，是 `PLAN.md` 允许的两处数值“毕业”之一。其余前向计算数值不变；要附 GELU 输出差异测试、非 GELU 层的前向计算等价测试，以及旧 logits 回归的容差说明。
 
 **类型注解**：正文和示例里的 Python 代码必须带完整参数与返回注解（含 `-> None`），示例与真实代码一致；`tests/test_docs_examples.py` 检查 `docs/**/*.md` 的 Python 代码块。
 
