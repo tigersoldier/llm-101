@@ -6,10 +6,41 @@ import argparse
 
 import torch
 from llm101.gradcheck import finite_difference, relative_error
+from llm101.next_token import pair_tensors
+from llm101.stage2 import ToyStack, mean_cross_entropy
 
 
 def _line(label: str, value: object) -> None:
     print(f"{label:<28}{value}")
+
+
+def _probe_loss(
+    model: ToyStack,
+    inputs: torch.Tensor,
+    targets: torch.Tensor,
+    delta: float,
+) -> float:
+    """Return the stage-2 loss after adding ``delta`` to output bias 0."""
+    original = float(model.output.bias[0].item())
+    model.output.bias[0] = original + delta
+    loss, _ = mean_cross_entropy(model.forward(inputs), targets)
+    model.output.bias[0] = original
+    return float(loss.item())
+
+
+def _stage2_parameter_probe() -> None:
+    print("\nstage 2 parameter probe: output bias 0")
+    model = ToyStack(seed=7)
+    inputs, targets = pair_tensors()
+    minus = _probe_loss(model, inputs, targets, -0.1)
+    base = _probe_loss(model, inputs, targets, 0.0)
+    plus = _probe_loss(model, inputs, targets, 0.1)
+    numerical = (plus - minus) / 0.2
+    _, grad_logits = mean_cross_entropy(model.forward(inputs), targets)
+    analytic = float(grad_logits.sum(dim=0)[0].item())
+    _line("b0 -0.1 / 0 / +0.1", f"{minus:.9f} / {base:.9f} / {plus:.9f}")
+    _line("central slope", f"{numerical:.9f}")
+    _line("analytic db0", f"{analytic:.9f}")
 
 
 def _scalar_derivative() -> None:
@@ -89,6 +120,7 @@ def main() -> None:
             f"TODO 3.{args.stage}: only the stage-2 gradient checks are implemented"
         )
     print("stage 2 | derivative, chain rule and finite differences")
+    _stage2_parameter_probe()
     _scalar_derivative()
     _chain_rule()
     _step_sizes()

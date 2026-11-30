@@ -87,7 +87,7 @@ final/                    # 与 ch11/end 逐字节一致
 
 ### 第 3 章 参数、层与手写梯度
 
-- 小节：3.1–3.8。3.1 已完成（学习与 loss：第 2 章随机权重 vs 另一组随机权重/均匀预测；$-\log p$、平均 loss、标量目标；只评估不训练）；3.2 已完成（从找方向引入导数/链式法则/有限差分，训练输出层 200 步并产生 `stage2`）；3.3 是 `Parameter` 与 stage3；3.4 是 `Linear`/`Embedding` 反向与 stage4；3.5 是 `LayerNorm`/stage5；3.6 是精确 GELU/stage6；3.7 是稳定 CE/next-token/stage7；3.8 是梯度检查、最终 400 步训练、验收与交接。3.1 给出评估流程与 loss 对比；3.2–3.8 每节给出 `architecture-3.N`/`loss-3.N`。计划与验收在 `ch03/sections/`，详细设计与概念审计见 §16–17。
+- 小节：3.1–3.8。3.1 已完成（学习与 loss：第 2 章随机权重 vs 另一组随机权重/均匀预测；$-\log p$、平均 loss、标量目标；只评估不训练）；3.2 已完成（从输出层单个偏置的试探进入导数/链式法则/有限差分，训练输出层 200 步并产生 `stage2`）；3.3 是 `Parameter` 与 stage3；3.4 是 `Linear`/`Embedding` 反向与 stage4；3.5 是 `LayerNorm`/stage5；3.6 是精确 GELU/stage6；3.7 是稳定 CE/next-token/stage7；3.8 是梯度检查、最终 400 步训练、验收与交接。3.1 给出评估流程与 loss 对比；3.2–3.8 每节给出 `architecture-3.N`/`loss-3.N`。计划与验收在 `ch03/sections/`，详细设计与概念审计见 §16–17。
 - `start/`：`ch02/end/` 的副本，删除第 2 章专用的 `show_tokenizer.py`、`tokenizer_report.py` 及其演示测试；保留 `baseline.py`（`test_regression.py`/`test_linked_encode.py` 复用固定样例常量）、tokenizer、`samples/`、模型与层；新增 `losses.py` 空壳、`layers.py` 的 `backward` 空壳、完整的 `gradcheck.py`、`scripts/train_stage.py`/`scripts/render_stage_figures.py` 空壳和 3 个红测试（`TODO 3.3`/`3.4`/`3.7`）。
 - `end/`：`parameters.py`、`layers.py` 的四个 `backward`、`losses.py` 的稳定 softmax 交叉熵、`gradcheck.py`、`scripts/train_stage.py`、`scripts/render_stage_figures.py`、`scripts/show_gradients.py`；`model.py` 的 `parameters()` 做 `Parameter` 类型迁移、`forward` 做 `.value` 适配；`attention.py` 不需要改；两者都不新增 `backward`；新增 `tests/test_parameters.py`、`test_manual_gradients.py`、`test_losses.py`、`test_stage_training.py`，更新 `test_layers.py` 与 `test_regression.py`。
 - 契约：`Parameter(value, grad, zero_grad, numel)`；`Linear.backward(dout) -> dx`、`Embedding.backward(dout) -> None`、`LayerNorm.backward(dout) -> dx`、`GELU.backward(dout) -> dx`；`softmax_cross_entropy(logits, targets) -> (loss, dlogits)`；`gradcheck.finite_difference(tensor, function, h=1e-6)` 是测试工具。`LayerNorm` 保留 `gain` 命名；初始化保持 0.02。
@@ -194,7 +194,7 @@ final/                    # 与 ch11/end 逐字节一致
 
 - 第 1 章已完成：`ch01/start/` 是脚手架（3 个红测试），`ch01/end/` 是完成态（39 passed），正文在 `docs/course/ch01/1.1.md`–`1.9.md`。
 - 第 2 章已完成：`ch02/README.md` 与 `ch02/sections/2.1.md`–`2.7.md` 已写；`ch02/start/`、`ch02/end/`（73 passed）、图 2.1-1/2.1-2、2.2-1–2.2-4、2.3-1、2.4-1–2.4-4、2.5-1–2.5-3、2.6-1–2.6-3 与 2.7-1/2.7-2、正文均已落地。
-- 第 3 章 3.1–3.2 已完成：`ch03/start/` 是脚手架（3 个红测试，59 passed / 3 failed），`ch03/end/` 的 3.1 loss 评估与 stage 2 已实现（72 passed）；正文 `docs/course/ch03/3.1.md`、`3.2.md` 与图 `loss-curve-3.1`、`architecture-3.1/3.2`、`loss-3.1/3.2`、`02-gradient-slope`、`03-chain-rule`、`04-autograd-graph` 已落地。3.3–3.8 仍待写；3.1 三张图（函数曲线 + 两张评估图）+ 3.2–3.8 的 14 张 stage 图 + 14 张机制图；详细设计见 §16–17。
+- 第 3 章 3.1–3.2 已完成：`ch03/start/` 是脚手架（3 个红测试，59 passed / 3 failed），`ch03/end/` 的 3.1 loss 评估与 stage 2 已实现（73 passed）；正文 `docs/course/ch03/3.1.md`、`3.2.md` 与图 `loss-curve-3.1`、`architecture-3.1/3.2`、`loss-3.1/3.2`、`02-gradient-slope`、`03-chain-rule`、`04-autograd-graph` 已落地。3.3–3.8 仍待写；3.1 三张图（函数曲线 + 两张评估图）+ 3.2–3.8 的 14 张 stage 图 + 14 张机制图；详细设计见 §16–17。
 - `scripts/check_snapshots.py` 尚未实现；CI 仍只跑根目录和 `ch01/end`，还没有章节矩阵。
 - 第 1、2 章的正文指针以 §5 为准；第 3 章写作时继续按 `STYLE.md` §10 做指针自检。
 

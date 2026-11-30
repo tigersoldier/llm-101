@@ -51,6 +51,35 @@ def test_stage2_training_freezes_embedding_and_hidden_layer() -> None:
     assert not torch.equal(model.output.weight, output_before)
 
 
+def test_stage2_bias_probe_and_final_loss() -> None:
+    """The output-bias probe matches the analytic gradient, and 200 steps finish."""
+    model = ToyStack(seed=7)
+    inputs, targets = pair_tensors()
+
+    def loss_at(delta: float) -> float:
+        original = float(model.output.bias[0].item())
+        model.output.bias[0] = original + delta
+        loss, _ = stage2_mean_cross_entropy(model.forward(inputs), targets)
+        model.output.bias[0] = original
+        return float(loss.item())
+
+    minus = loss_at(-0.1)
+    base = loss_at(0.0)
+    plus = loss_at(0.1)
+    central = (plus - minus) / 0.2
+    _, grad_logits = stage2_mean_cross_entropy(model.forward(inputs), targets)
+    analytic = float(grad_logits.sum(dim=0)[0].item())
+
+    assert minus == pytest.approx(6.238286495, abs=1e-6)
+    assert base == pytest.approx(6.238471985, abs=1e-6)
+    assert plus == pytest.approx(6.238677502, abs=1e-6)
+    assert central == pytest.approx(0.001955032, abs=2e-5)
+    assert analytic == pytest.approx(0.001953232, abs=1e-6)
+
+    _, history = train_stage_two(steps=200, step_size=0.1)
+    assert history[-1].mean_loss == pytest.approx(3.250809, abs=1e-5)
+
+
 def test_stage2_checkpoint_round_trip(tmp_path: Path) -> None:
     """The saved stage2 tensors restore the same logits."""
     model, history = train_stage_two(steps=3, step_size=0.1)

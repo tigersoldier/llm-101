@@ -67,6 +67,7 @@ def run_stage_two(
         f"stage 2 | toy stack output layer | {steps} steps | {len(NEXT_TOKEN_PAIRS)} pairs"
     )
     _line("step size", step_size)
+    _line("seed", seed)
     _line("total parameters", f"{total:,}")
     _line("trainable parameters", f"{trainable:,}")
     _line("frozen parameters", f"{total - trainable:,}")
