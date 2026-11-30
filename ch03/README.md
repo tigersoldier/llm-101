@@ -170,7 +170,7 @@ uv run pytest -q
 
 - 图放在 `docs/assets/ch03/`，文件名用“语义名”。
 - **每节两张图**：3.2–3.8 是 `architecture-3.N.svg`（训练了哪些参数、冻结/可训练、参数量）和 `loss-3.N.svg`（训练一定步数后的损失曲线）；3.1 例外，有三张：`loss-curve-3.1`（函数曲线）、`loss-3.1`（三组对比）和 `architecture-3.1`（评估流程）。
-- **机制图按需**：3.2 `02-derivative`/`02-partial-x`/`02-partial-y`/`02-gradient-slope`/`03-chain-rule`/`04-autograd-graph`；3.3 `05-parameter`；3.4 `06-linear-backward`/`07-embedding-scatter`；3.5 `08-layernorm-backward`；3.6 `09-gelu-tanh`/`10-gelu-exact`/`11-gelu-derivative`；3.7 `12-softmax-stable`/`13-next-token`/`14-loss-gradient`；3.8 `16-gradient-check`。共 17 张。总计约 34 张，写作时按需删减，但每节的两张 stage 图不能省。
+- **机制图按需**：3.2 `02-derivative`/`02-partial-x`/`02-partial-y`/`03-tensor-matmul`/`03-tensor-embedding`/`02-gradient-slope`/`03-chain-rule`/`04-autograd-graph`；3.3 `05-parameter`；3.4 `06-linear-backward`/`07-embedding-scatter`；3.5 `08-layernorm-backward`；3.6 `09-gelu-tanh`/`10-gelu-exact`/`11-gelu-derivative`；3.7 `12-softmax-stable`/`13-next-token`/`14-loss-gradient`；3.8 `16-gradient-check`。共 19 张。总计约 36 张，写作时按需删减，但每节的两张 stage 图不能省。
 - `loss-curve-3.1` 是 $-\log p$ 的函数曲线，不是训练曲线；`architecture-3.1` 是评估流程图；3.2 起 `architecture-3.N` 是 toy stack 的 stage 图，不是 `TinyGPT` 总架构。图注写清“只看最后一个 token”“不是 `TinyGPT`”。真实模型结构仍见第 1 章。
 - `loss-3.1` 不是训练曲线，而是三组固定参数的平均 loss 对比；3.2 起 `loss-3.N` 的 x 轴是训练步数，y 轴是平均交叉熵，标出第 0 步、训练终点、起始 checkpoint（3.3–3.8 为 `stage2`）、步数和可训练参数。3.5/3.6 插入新结构后第 0 步可能跳变，要标出。
 - 新增或修改 SVG 后，按 `docs/figures.md` 和 `llm101-figure-review` 在 1400/700/390 审核；没通过不算完成。

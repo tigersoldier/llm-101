@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="370" viewBox="0 0 600 370" role="img">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="300.0" y="34.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="21" fill="#1f2937" text-anchor="middle" font-weight="bold">Embedding 的反向：按 id 把 dY 加回对应行</text>
+<text x="300.0" y="60.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#64748b" text-anchor="middle" font-weight="normal">同一个 id 出现两次时，两行梯度相加</text>
+<text x="44.0" y="92.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="start" font-weight="normal">id</text>
+<text x="104.0" y="92.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">dY [3,2]</text>
+<text x="405.0" y="92.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="start" font-weight="normal">dE [3,2]</text>
+<text x="300.0" y="82.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#64748b" text-anchor="middle" font-weight="normal">特征（C=2 列）→</text>
+<rect x="30.0" y="110.0" width="34.0" height="30.0" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="47.0" y="130.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="normal">1</text>
+<rect x="30.0" y="148.0" width="34.0" height="30.0" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="47.0" y="168.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="normal">2</text>
+<rect x="30.0" y="186.0" width="34.0" height="30.0" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="47.0" y="206.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="normal">1</text>
+<rect x="104.0" y="110.0" width="34.0" height="38.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1"/>
+<text x="121.0" y="133.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="normal">0.1</text>
+<rect x="138.0" y="110.0" width="34.0" height="38.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1"/>
+<text x="155.0" y="133.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="normal">0.2</text>
+<rect x="104.0" y="148.0" width="34.0" height="38.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1"/>
+<text x="121.0" y="171.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">-0.3</text>
+<rect x="138.0" y="148.0" width="34.0" height="38.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1"/>
+<text x="155.0" y="171.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">0.4</text>
+<rect x="104.0" y="186.0" width="34.0" height="38.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1"/>
+<text x="121.0" y="209.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="normal">0.5</text>
+<rect x="138.0" y="186.0" width="34.0" height="38.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1"/>
+<text x="155.0" y="209.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="normal">-0.6</text>
+<rect x="104.0" y="110.0" width="68.0" height="114.0" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<text x="376.0" y="130.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">0</text>
+<rect x="390.0" y="110.0" width="40.0" height="38.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="410.0" y="133.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#cbd5e1" text-anchor="middle" font-weight="normal">0</text>
+<rect x="430.0" y="110.0" width="40.0" height="38.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<text x="450.0" y="133.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#cbd5e1" text-anchor="middle" font-weight="normal">0</text>
+<rect x="390.0" y="110.0" width="80.0" height="38.0" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+<text x="376.0" y="168.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">1</text>
+<rect x="390.0" y="148.0" width="40.0" height="38.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1"/>
+<text x="410.0" y="171.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="normal">0.6</text>
+<rect x="430.0" y="148.0" width="40.0" height="38.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1"/>
+<text x="450.0" y="171.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="normal">-0.4</text>
+<rect x="390.0" y="148.0" width="80.0" height="38.0" fill="none" stroke="#ea580c" stroke-width="1"/>
+<text x="376.0" y="206.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">2</text>
+<rect x="390.0" y="186.0" width="40.0" height="38.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1"/>
+<text x="410.0" y="209.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">-0.3</text>
+<rect x="430.0" y="186.0" width="40.0" height="38.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1"/>
+<text x="450.0" y="209.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="normal">0.4</text>
+<rect x="390.0" y="186.0" width="80.0" height="38.0" fill="none" stroke="#2563eb" stroke-width="1"/>
+<polyline points="172,129 220,129 220,150 340,150 340,167" fill="none" stroke="#ea580c" stroke-width="2"/>
+<polyline points="172,205 260,205 260,184 340,184 340,167" fill="none" stroke="#ea580c" stroke-width="2"/>
+<line x1="340" y1="167" x2="390" y2="167" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow)"/>
+<circle cx="340" cy="167" r="4" fill="#ea580c"/>
+<polyline points="172,167 300,167 300,205 390,205" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="104.0" y="275.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="start" font-weight="normal">dY[0] + dY[2] → dE[1]</text>
+<text x="104.0" y="305.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#2563eb" text-anchor="start" font-weight="normal">dY[1] → dE[2]</text>
+<text x="300.0" y="345.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">id 0 没被查到：dE[0] 保持 0</text>
+</svg>

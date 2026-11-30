@@ -553,6 +553,184 @@ def render_partial_y(path: Path) -> None:
     )
 
 
+def _matrix_cells(
+    x: float,
+    y: float,
+    rows: list[list[str]],
+    *,
+    cell_width: float = 34.0,
+    cell_height: float = 30.0,
+    fill: str = PANEL,
+    stroke: str = BORDER,
+    text_fill: str = INK,
+    size: int = 13,
+    row_fills: list[str] | None = None,
+    row_strokes: list[str] | None = None,
+    row_text_fills: list[str] | None = None,
+) -> str:
+    """Return a borderless grid of matrix cells with a shared outline."""
+    parts: list[str] = []
+    height = cell_height * len(rows)
+    width = cell_width * len(rows[0])
+    for row_index, row in enumerate(rows):
+        row_fill = row_fills[row_index] if row_fills else fill
+        row_stroke = row_strokes[row_index] if row_strokes else stroke
+        row_text = row_text_fills[row_index] if row_text_fills else text_fill
+        for column_index, value in enumerate(row):
+            cell_x = x + column_index * cell_width
+            cell_y = y + row_index * cell_height
+            parts.append(
+                f'<rect x="{cell_x:.1f}" y="{cell_y:.1f}" width="{cell_width:.1f}" '
+                f'height="{cell_height:.1f}" fill="{row_fill}" stroke="{row_stroke}" stroke-width="1"/>'
+            )
+            parts.append(
+                _text(
+                    cell_x + cell_width / 2,
+                    cell_y + cell_height / 2 + 4,
+                    value,
+                    size=size,
+                    fill=row_text,
+                )
+            )
+    parts.append(
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{height:.1f}" '
+        f'fill="none" stroke="{stroke}" stroke-width="1"/>'
+    )
+    return "\n".join(parts)
+
+
+def render_tensor_matmul(path: Path) -> None:
+    """Draw the two matrix products used by the Linear backward."""
+    content: list[str] = [
+        _text(300, 34, "矩阵乘法的反向：形状与公式", size=22, weight="bold"),
+        _text(
+            300, 60, "dY 与 Wᵀ 相乘得到 dX；Xᵀ 与 dY 相乘得到 dW", size=15, fill=MUTED
+        ),
+        _text(178, 92, "dY  [1,2]", size=14, fill=BLUE, anchor="start"),
+        _text(268, 92, "Wᵀ  [2,2]", size=14, fill=MUTED, anchor="start"),
+        _text(358, 92, "dX  [1,2]", size=14, fill=ORANGE, anchor="start"),
+        _text(195, 222, "Xᵀ  [2,1]", size=14, fill=BLUE, anchor="start"),
+        _text(252, 242, "dY  [1,2]", size=14, fill=BLUE, anchor="start"),
+        _text(342, 222, "dW  [2,2]", size=14, fill=ORANGE, anchor="start"),
+    ]
+    content.extend(
+        [
+            _matrix_cells(
+                178, 100, [["1", "-1"]], fill="#eff6ff", stroke=BLUE, text_fill=BLUE
+            ),
+            _text(256, 140, "×", size=22),
+            _matrix_cells(268, 100, [["3", "5"], ["4", "6"]], fill=PANEL),
+            _text(346, 140, "=", size=22),
+            _matrix_cells(
+                358,
+                100,
+                [["-1", "-1"]],
+                fill="#fff7ed",
+                stroke=ORANGE,
+                text_fill=ORANGE,
+            ),
+            _matrix_cells(
+                195, 246, [["1"], ["2"]], fill="#eff6ff", stroke=BLUE, text_fill=BLUE
+            ),
+            _text(242, 286, "×", size=22),
+            _matrix_cells(
+                252, 262, [["1", "-1"]], fill="#eff6ff", stroke=BLUE, text_fill=BLUE
+            ),
+            _text(330, 286, "=", size=22),
+            _matrix_cells(
+                342,
+                246,
+                [["1", "-1"], ["2", "-2"]],
+                fill="#fff7ed",
+                stroke=ORANGE,
+                text_fill=ORANGE,
+            ),
+            _text(
+                300,
+                365,
+                "dX = dY Wᵀ，dW = Xᵀ dY；矩阵乘法不能交换顺序",
+                size=15,
+                fill=MUTED,
+            ),
+        ]
+    )
+    path.write_text(_svg(600, 390, content), encoding="utf-8")
+
+
+def render_tensor_embedding(path: Path) -> None:
+    """Draw the embedding scatter-add with a repeated token id."""
+    content: list[str] = [
+        _text(
+            300, 34, "Embedding 的反向：按 id 把 dY 加回对应行", size=21, weight="bold"
+        ),
+        _text(300, 60, "同一个 id 出现两次时，两行梯度相加", size=15, fill=MUTED),
+        _text(44, 92, "id", size=14, fill=MUTED, anchor="start"),
+        _text(104, 92, "dY [3,2]", size=14, fill=BLUE, anchor="start"),
+        _text(405, 92, "dE [3,2]", size=14, fill=ORANGE, anchor="start"),
+        _text(300, 82, "特征（C=2 列）→", size=13, fill=MUTED),
+    ]
+    d_y_rows = [["0.1", "0.2"], ["-0.3", "0.4"], ["0.5", "-0.6"]]
+    ids = ("1", "2", "1")
+    row_colors = ["#fff7ed", "#eff6ff", "#fff7ed"]
+    row_strokes = [ORANGE, BLUE, ORANGE]
+    for index, value in enumerate(ids):
+        y = 110.0 + index * 38.0
+        content.append(
+            _rect(
+                30, y, 34, 30, fill=row_colors[index], stroke=row_strokes[index], rx=4
+            )
+        )
+        content.append(_text(47, y + 20, value, size=14, fill=row_strokes[index]))
+    content.append(
+        _matrix_cells(
+            104,
+            110,
+            d_y_rows,
+            cell_width=34,
+            cell_height=38,
+            row_fills=row_colors,
+            row_strokes=row_strokes,
+            row_text_fills=row_strokes,
+        )
+    )
+    d_e_rows = [["0", "0"], ["0.6", "-0.4"], ["-0.3", "0.4"]]
+    d_e_colors = ["#f8fafc", "#fff7ed", "#eff6ff"]
+    d_e_strokes = [BORDER, ORANGE, BLUE]
+    for index, row in enumerate(d_e_rows):
+        y = 110.0 + index * 38.0
+        content.append(
+            _text(376, y + 20, str(index), size=14, fill=MUTED, anchor="end")
+        )
+        content.append(
+            _matrix_cells(
+                390,
+                y,
+                [row],
+                cell_width=40,
+                cell_height=38,
+                fill=d_e_colors[index],
+                stroke=d_e_strokes[index],
+                text_fill=d_e_strokes[index],
+            )
+        )
+    # dY[0] and dY[2] are both id=1: route them to one junction, then into dE[1].
+    content.extend(
+        [
+            '<polyline points="172,129 220,129 220,150 340,150 340,167" fill="none" stroke="#ea580c" stroke-width="2"/>',
+            '<polyline points="172,205 260,205 260,184 340,184 340,167" fill="none" stroke="#ea580c" stroke-width="2"/>',
+            '<line x1="340" y1="167" x2="390" y2="167" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow)"/>',
+            '<circle cx="340" cy="167" r="4" fill="#ea580c"/>',
+            '<polyline points="172,167 300,167 300,205 390,205" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>',
+            _text(
+                104, 275, "dY[0] + dY[2] → dE[1]", size=14, fill=ORANGE, anchor="start"
+            ),
+            _text(104, 305, "dY[1] → dE[2]", size=14, fill=BLUE, anchor="start"),
+            _text(300, 345, "id 0 没被查到：dE[0] 保持 0", size=14, fill=MUTED),
+        ]
+    )
+    path.write_text(_svg(600, 370, content), encoding="utf-8")
+
+
 def render_gradient_slope(path: Path) -> None:
     """Draw f(x)=x^3, its tangent at x=1, and a central secant."""
     left, right, top, bottom = 100.0, 840.0, 80.0, 440.0
@@ -993,6 +1171,8 @@ def main() -> None:
         render_derivative_slope(args.output_dir / "02-derivative.svg")
         render_partial_x(args.output_dir / "02-partial-x.svg")
         render_partial_y(args.output_dir / "02-partial-y.svg")
+        render_tensor_matmul(args.output_dir / "03-tensor-matmul.svg")
+        render_tensor_embedding(args.output_dir / "03-tensor-embedding.svg")
         render_gradient_slope(args.output_dir / "02-gradient-slope.svg")
         render_chain_rule(args.output_dir / "03-chain-rule.svg")
         render_autograd_graph(args.output_dir / "04-autograd-graph.svg")
