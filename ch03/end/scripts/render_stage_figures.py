@@ -820,49 +820,123 @@ def render_gradient_slope(path: Path) -> None:
 
 
 def render_chain_rule(path: Path) -> None:
-    """Draw the forward and backward chains for (2x+1)^2 at x=1."""
+    """Draw the four-stage scalar model and its reverse pass."""
+    columns = [20.0, 200.0, 380.0, 560.0, 740.0]
+    width = 140.0
+    forward_top = 100.0
+    backward_top = 300.0
+    box_height = 76.0
     content: list[str] = [
-        _text(450, 38, "链式法则：把每一段局部导数相乘", size=24, weight="bold"),
-        _text(450, 64, "前向计算：x=1 → u=2x+1=3 → L=u²=9", size=16, fill=MUTED),
+        _text(450, 36, "链式法则：单位置标量模型的逐层反传", size=23, weight="bold"),
+        _text(450, 62, "L = ℓ(h(φ(g(x))))；上排前向，下排反向", size=16, fill=MUTED),
     ]
-    columns = [(40.0, 160.0), (370.0, 160.0), (700.0, 160.0)]
-    forward = ["x = 1", "u = 2x+1 = 3", "L = u² = 9"]
-    for (x, width), label in zip(columns, forward):
-        content.append(_rect(x, 100.0, width, 72.0, fill="#eff6ff", stroke=BLUE))
+    forward = [
+        ("x = 2", ""),
+        ("z = 0.5x+1", "= 2"),
+        ("a = z²", "= 4"),
+        ("y = 3a−1", "= 11"),
+        ("L = (y−9)²", "= 4"),
+    ]
+    for index, (first, second) in enumerate(forward):
+        x = columns[index]
         content.append(
-            _text(x + width / 2, 144.0, label, size=18, fill=BLUE, weight="bold")
+            _rect(x, forward_top, width, box_height, fill="#eff6ff", stroke=BLUE)
         )
-    content.extend(
-        [
-            _line(200, 136, 370, 136, color=BLUE, width=2.0, marker=True),
-            _text(285, 120, "du/dx = 2", size=15, fill=ORANGE),
-            _line(530, 136, 700, 136, color=BLUE, width=2.0, marker=True),
-            _text(615, 120, "dL/du = 2u = 6", size=15, fill=ORANGE),
-        ]
-    )
-
-    # Backward chain lives in its own band and runs right to left.
-    backward = ["dL/dx = 12", "dL/du = 6", "dL/dL = 1"]
-    for (x, width), label in zip(columns, backward):
-        content.append(_rect(x, 280.0, width, 72.0, fill="#fff7ed", stroke=ORANGE))
+        baseline = forward_top + (30 if second else 44)
         content.append(
-            _text(x + width / 2, 324.0, label, size=18, fill=ORANGE, weight="bold")
+            _text(x + width / 2, baseline, first, size=17, fill=BLUE, weight="bold")
         )
-    content.extend(
-        [
-            _line(700, 316, 530, 316, color=ORANGE, width=2.0, marker=True),
-            _text(615, 300, "× dL/du", size=15, fill=ORANGE),
-            _line(370, 316, 200, 316, color=ORANGE, width=2.0, marker=True),
-            _text(285, 300, "× du/dx", size=15, fill=ORANGE),
-            _line(780, 172, 780, 280, color=ORANGE, width=1.5, dash="7 6", marker=True),
-            _text(794, 230, "反向传播", size=15, fill=ORANGE, anchor="start"),
-        ]
-    )
-    content.append(_text(450, 410, "dL/dx = 1 × 6 × 2 = 12", size=20, weight="bold"))
+        if second:
+            content.append(
+                _text(
+                    x + width / 2,
+                    baseline + 25,
+                    second,
+                    size=17,
+                    fill=BLUE,
+                    weight="bold",
+                )
+            )
+    labels = ["g", "φ", "h", "ℓ"]
+    for index, label in enumerate(labels):
+        left = columns[index] + width
+        right = columns[index + 1]
+        content.append(
+            _line(
+                left,
+                forward_top + box_height / 2,
+                right,
+                forward_top + box_height / 2,
+                color=BLUE,
+                width=2.0,
+                marker=True,
+            )
+        )
+        content.append(
+            _text((left + right) / 2, forward_top - 12, label, size=15, fill=ORANGE)
+        )
+    backward = ["dL/dx = 24", "dL/dz = 48", "dL/da = 12", "dL/dy = 4", "dL/dL = 1"]
+    for index, value in enumerate(backward):
+        x = columns[index]
+        content.append(
+            _rect(x, backward_top, width, box_height, fill="#fff7ed", stroke=ORANGE)
+        )
+        content.append(
+            _text(
+                x + width / 2,
+                backward_top + 44,
+                value,
+                size=16,
+                fill=ORANGE,
+                weight="bold",
+            )
+        )
+    local_labels = ["×0.5", "×4", "×3", "×4"]
+    for index, label in enumerate(local_labels):
+        left = columns[index] + width
+        right = columns[index + 1]
+        content.append(
+            _line(
+                right,
+                backward_top + box_height / 2,
+                left,
+                backward_top + box_height / 2,
+                color=ORANGE,
+                width=2.0,
+                marker=True,
+            )
+        )
+        content.append(
+            _text(
+                (left + right) / 2,
+                backward_top + box_height + 24,
+                label,
+                size=14,
+                fill=ORANGE,
+            )
+        )
     content.append(
-        _text(450, 440, "从输出往输入，乘每一段局部导数", size=15, fill=MUTED)
+        _line(
+            810,
+            forward_top + box_height,
+            810,
+            backward_top,
+            color=ORANGE,
+            width=1.5,
+            dash="7 6",
+            marker=True,
+        )
     )
-    path.write_text(_svg(900, 480, content), encoding="utf-8")
+    content.append(_text(825, 242, "反向传播", size=14, fill=ORANGE, anchor="start"))
+    content.append(
+        _text(
+            450, 450, "dL/dx = 4 × 3 × 4 × 0.5 = 24", size=20, fill=INK, weight="bold"
+        )
+    )
+    content.append(
+        _text(450, 478, "从输出往输入，乘每一段的局部导数", size=15, fill=MUTED)
+    )
+    path.write_text(_svg(900, 520, content), encoding="utf-8")
 
 
 def render_autograd_graph(path: Path) -> None:
