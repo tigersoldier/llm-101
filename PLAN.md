@@ -87,12 +87,12 @@ final/                    # 与 ch11/end 逐字节一致
 
 ### 第 3 章 参数、层与手写梯度
 
-- 小节：3.1–3.8。3.1 已完成（学习与 loss：第 2 章随机权重 vs 另一组随机权重/均匀预测；`-log p`、平均 loss、标量目标；只评估不训练）；3.2 已完成（从找方向引入导数/链式法则/有限差分，训练输出层 200 步并产生 `stage2`）；3.3 是 `Parameter` 与 stage3；3.4 是 `Linear`/`Embedding` 反向与 stage4；3.5 是 `LayerNorm`/stage5；3.6 是精确 GELU/stage6；3.7 是稳定 CE/next-token/stage7；3.8 是梯度检查、最终 400 步训练、验收与交接。3.1 给出评估流程与 loss 对比；3.2–3.8 每节给出 `architecture-3.N`/`loss-3.N`。计划与验收在 `ch03/sections/`，详细设计与概念审计见 §16–17。
+- 小节：3.1–3.8。3.1 已完成（学习与 loss：第 2 章随机权重 vs 另一组随机权重/均匀预测；$-\log p$、平均 loss、标量目标；只评估不训练）；3.2 已完成（从找方向引入导数/链式法则/有限差分，训练输出层 200 步并产生 `stage2`）；3.3 是 `Parameter` 与 stage3；3.4 是 `Linear`/`Embedding` 反向与 stage4；3.5 是 `LayerNorm`/stage5；3.6 是精确 GELU/stage6；3.7 是稳定 CE/next-token/stage7；3.8 是梯度检查、最终 400 步训练、验收与交接。3.1 给出评估流程与 loss 对比；3.2–3.8 每节给出 `architecture-3.N`/`loss-3.N`。计划与验收在 `ch03/sections/`，详细设计与概念审计见 §16–17。
 - `start/`：`ch02/end/` 的副本，删除第 2 章专用的 `show_tokenizer.py`、`tokenizer_report.py` 及其演示测试；保留 `baseline.py`（`test_regression.py`/`test_linked_encode.py` 复用固定样例常量）、tokenizer、`samples/`、模型与层；新增 `losses.py` 空壳、`layers.py` 的 `backward` 空壳、完整的 `gradcheck.py`、`scripts/train_stage.py`/`scripts/render_stage_figures.py` 空壳和 3 个红测试（`TODO 3.3`/`3.4`/`3.7`）。
 - `end/`：`parameters.py`、`layers.py` 的四个 `backward`、`losses.py` 的稳定 softmax 交叉熵、`gradcheck.py`、`scripts/train_stage.py`、`scripts/render_stage_figures.py`、`scripts/show_gradients.py`；`model.py` 的 `parameters()` 做 `Parameter` 类型迁移、`forward` 做 `.value` 适配；`attention.py` 不需要改；两者都不新增 `backward`；新增 `tests/test_parameters.py`、`test_manual_gradients.py`、`test_losses.py`、`test_stage_training.py`，更新 `test_layers.py` 与 `test_regression.py`。
 - 契约：`Parameter(value, grad, zero_grad, numel)`；`Linear.backward(dout) -> dx`、`Embedding.backward(dout) -> None`、`LayerNorm.backward(dout) -> dx`、`GELU.backward(dout) -> dx`；`softmax_cross_entropy(logits, targets) -> (loss, dlogits)`；`gradcheck.finite_difference(tensor, function, h=1e-6)` 是测试工具。`LayerNorm` 保留 `gain` 命名；初始化保持 0.02。
 - 数值：GELU 从 1.5 的 tanh 近似换成精确 `erf` 形式，附 GELU 输出差异测试、非 GELU 层前向等价测试和旧 logits 回归容差说明；其余前向数值不变。
-- 验收：能复述 3.1 的 loss 数字与 `-log p` 的设计理由；各层解析梯度与 float64 中心差分一致；GELU 新旧输出差 <2e-3；交叉熵梯度与有限差分一致；单句 next-token loss 与手算一致；参数量 5,824/12,928/25,632/25,664；3.1 跑 `loss_report.py`，`train_stage.py --stage 2`–`8` 可跑，3.3–3.8 从 `stage2` 开始，每节有对应图；`ch03/end` 全绿，`ch02/end` 的 73 项仍通过。
+- 验收：能复述 3.1 的 loss 数字与 $-\log p$ 的设计理由；各层解析梯度与 float64 中心差分一致；GELU 新旧输出差 <2e-3；交叉熵梯度与有限差分一致；单句 next-token loss 与手算一致；参数量 5,824/12,928/25,632/25,664；3.1 跑 `loss_report.py`，`train_stage.py --stage 2`–`8` 可跑，3.3–3.8 从 `stage2` 开始，每节有对应图；`ch03/end` 全绿，`ch02/end` 的 73 项仍通过。
 - 不做什么：不实现注意力/block/整模型反向（第 4 章）；不执行优化或训练循环（第 5、6 章）；不接真实语料（第 7 章）；不加 `<pad>`；不使用 autograd。
 
 ### 第 4 章 注意力、block 与整模型反向
@@ -202,7 +202,7 @@ final/                    # 与 ch11/end 逐字节一致
 
 1. 读 `ch03/README.md`、`ch03/sections/3.1.md`、本文件 §5 与 §16–17、`ch02/end/README.md`、`STYLE.md`。
 2. 从 `ch02/end/` 复制出 `ch03/start/`；删除 `scripts/show_tokenizer.py`、`scripts/tokenizer_report.py`、`tests/test_show_tokenizer.py`、`tests/test_report.py`；保留 `baseline.py`（测试复用固定样例常量）、tokenizer、`samples/`、模型和层；新增 `losses.py` 空壳、`layers.py` 的 `backward` 空壳、完整 `gradcheck.py`、`scripts/train_stage.py`/`scripts/render_stage_figures.py` 空壳和 3 个红测试；写 `ch03/start/README.md`（本章要做什么、先跑哪个失败测试、按什么顺序读代码）。
-3. 按 3.1–3.8 顺序写正文与 `ch03/end/` 代码；3.1 先写“学习与 loss”（第 2 章随机权重/`-log p`/平均/标量目标/三组评估/学习定义），不训练；3.2 写 `gradcheck.py` 并产生 `stage2`，3.3 做 `Parameter`/stage3，3.4–3.6 写各层反向与 stage4–6，3.7 写稳定 CE/stage7，3.8 最终 400 步/stage8 与全章验收。
+3. 按 3.1–3.8 顺序写正文与 `ch03/end/` 代码；3.1 先写“学习与 loss”（第 2 章随机权重/$-\log p$/平均/标量目标/三组评估/学习定义），不训练；3.2 写 `gradcheck.py` 并产生 `stage2`，3.3 做 `Parameter`/stage3，3.4–3.6 写各层反向与 stage4–6，3.7 写稳定 CE/stage7，3.8 最终 400 步/stage8 与全章验收。
 4. 同步 `docs/course/ch03/index.md`、`mkdocs.yml` 的子导航（页面存在后）、`docs/glossary.md`、`docs/variables.md`；第 3 章的变量单独成节，不覆盖第 1、2 章。
 5. 旧 `tests/data/ch01-logits.json` 保留；3.6 只调整回归容差并写明“唯一变化是 GELU”，不重新生成 golden。非 GELU 层的前向等价由 3.3 的固定小张量测试严格保证。
 6. 同时补 `scripts/check_snapshots.py` 与 CI 章节矩阵；不要等第 11 章再补。
@@ -544,7 +544,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 |概念/组件|计划位置|第一次真正用到|判断|处理|
 |---|---|---|---|---|
 |第 2 章随机权重、next-token、7 对数据|3.1|3.1 的开篇|模型能前向但没有语义；需要一个可比较的“变好”|3.1 先接第 2 章，再缩小到 7 对；不先给损失公式|
-|概率、`-log p`、交叉熵/负对数似然|3.1|3.1 的单样例坏程度|要先知道“概率越低惩罚越大”，公式才有动机|3.1 从三个要求推出 `-log p`；3.7 才给稳定 softmax CE 和梯度|
+|概率、$-\log p$、交叉熵/负对数似然|3.1|3.1 的单样例坏程度|要先知道“概率越低惩罚越大”，公式才有动机|3.1 从三个要求推出 $-\log p$；3.7 才给稳定 softmax CE 和梯度|
 |平均 loss、`N_t`|3.1|3.1 的多样例汇总|7 个分开的 loss 无法排序；平均让不同大小可比|3.1 给平均公式和“7 对 vs 70 对”的例子；3.7 再给逐位置/平均实现|
 |标量目标、objective、为什么降低|3.1|3.1 的目标讨论|多指标会冲突；符号约定要先说清|3.1 用一个具体冲突例子说明全序；负号约定讲清|
 |seed 7 / seed 1 / 均匀基线|3.1|3.1 的实测|要让读者看到随机权重停在 `ln 512` 附近|3.1 只评估、不训练；三组数字与图一致|
