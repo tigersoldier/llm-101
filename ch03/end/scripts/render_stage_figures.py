@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from collections.abc import Callable
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -328,6 +329,230 @@ def render_loss_stage2(metrics: list[Stage2Metrics], path: Path) -> None:
     path.write_text(_svg(900, 540, content), encoding="utf-8")
 
 
+def render_derivative_slope(path: Path) -> None:
+    """Draw f(w)=3w^2+2w-1 and its tangent at w=1."""
+    left, right, top, bottom = 70.0, 500.0, 80.0, 330.0
+    x_min, x_max = -0.5, 1.8
+    y_min, y_max = -2.0, 13.0
+    plot_width = right - left
+    plot_height = bottom - top
+
+    def x_of(value: float) -> float:
+        return left + plot_width * (value - x_min) / (x_max - x_min)
+
+    def y_of(value: float) -> float:
+        return bottom - plot_height * (value - y_min) / (y_max - y_min)
+
+    def f(value: float) -> float:
+        return 3.0 * value * value + 2.0 * value - 1.0
+
+    content: list[str] = [
+        _text(280, 34, "导数：w=1 处的局部斜率", size=23, weight="bold"),
+        (
+            f'<text x="280" y="60" font-family="{FONT}" font-size="15" fill="{MUTED}" '
+            'text-anchor="middle"><tspan font-style="italic">f</tspan>('
+            '<tspan font-style="italic">w</tspan>)=3'
+            '<tspan font-style="italic">w</tspan>²+2'
+            '<tspan font-style="italic">w</tspan>−1，'
+            '<tspan font-style="italic">f</tspan>′(1)=8</text>'
+        ),
+    ]
+    for value in (-2, 0, 2, 4, 6, 8, 10, 12):
+        y = y_of(float(value))
+        content.append(_line(left, y, right, y, color="#e2e8f0", width=1.0))
+        content.append(
+            _text(left - 12, y + 5, str(value), size=14, fill=MUTED, anchor="end")
+        )
+    for value in (-0.5, 0.0, 0.5, 1.0, 1.5):
+        x = x_of(value)
+        content.append(_line(x, top, x, bottom, color="#e2e8f0", width=1.0))
+        content.append(_text(x, bottom + 25, f"{value:g}", size=14, fill=MUTED))
+    content.extend(
+        [
+            _line(left, top, left, bottom, color=INK, width=1.5),
+            _line(left, bottom, right, bottom, color=INK, width=1.5),
+            f'<text x="24" y="205" transform="rotate(-90 24 205)" font-family="{FONT}" font-size="16" fill="{INK}" text-anchor="middle"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">w</tspan>)</text>',
+            f'<text x="285" y="375" font-family="{FONT}" font-size="16" fill="{INK}" text-anchor="middle"><tspan font-style="italic">w</tspan></text>',
+        ]
+    )
+    curve = " ".join(
+        f"{x_of(x):.1f},{y_of(f(x)):.1f}"
+        for index in range(201)
+        for x in (x_min + (x_max - x_min) * index / 200,)
+    )
+    content.append(
+        f'<polyline points="{curve}" fill="none" stroke="{BLUE}" stroke-width="3" '
+        'stroke-linejoin="round" stroke-linecap="round"/>'
+    )
+    content.append(
+        _line(
+            x_of(0.65),
+            y_of(f(1.0) - 8.0 * 0.35),
+            x_of(1.35),
+            y_of(f(1.0) + 8.0 * 0.35),
+            color=INK,
+            width=2.0,
+        )
+    )
+    content.append(_circle(x_of(1.0), y_of(f(1.0)), 5, fill=ORANGE))
+    content.extend(
+        [
+            _text(412, y_of(7.5), "切线：斜率 8", size=14, fill=INK, anchor="end"),
+            _text(
+                280, 405, "按切线估计：w 增加 0.2，f 约增加 1.6", size=14, fill=MUTED
+            ),
+        ]
+    )
+    path.write_text(_svg(560, 430, content), encoding="utf-8")
+
+
+def _slice_plot(
+    path: Path,
+    *,
+    title: str,
+    subtitle: str,
+    x_label: str,
+    y_label: str,
+    x_min: float,
+    x_max: float,
+    y_min: float,
+    y_max: float,
+    x_ticks: tuple[float, ...],
+    y_ticks: tuple[float, ...],
+    function: Callable[[float], float],
+    point_x: float,
+    slope: float,
+    point_label: str,
+    tangent_label: str,
+    footer: str,
+) -> None:
+    """Draw one two-variable slice and its tangent."""
+    left, right, top, bottom = 55.0, 440.0, 78.0, 280.0
+    plot_width = right - left
+    plot_height = bottom - top
+
+    def x_of(value: float) -> float:
+        return left + plot_width * (value - x_min) / (x_max - x_min)
+
+    def y_of(value: float) -> float:
+        return bottom - plot_height * (value - y_min) / (y_max - y_min)
+
+    def f(value: float) -> float:
+        return float(function(value))
+
+    content: list[str] = [
+        _text(240, 32, title, size=20, weight="bold"),
+        _text(240, 56, subtitle, size=14, fill=MUTED),
+    ]
+    for value in y_ticks:
+        y = y_of(value)
+        content.append(_line(left, y, right, y, color="#e2e8f0", width=1.0))
+        content.append(
+            _text(left - 8, y + 4, f"{value:g}", size=12, fill=MUTED, anchor="end")
+        )
+    for value in x_ticks:
+        x = x_of(value)
+        content.append(_line(x, top, x, bottom, color="#e2e8f0", width=1.0))
+        content.append(_text(x, bottom + 20, f"{value:g}", size=12, fill=MUTED))
+    content.extend(
+        [
+            _line(left, top, left, bottom, color=INK, width=1.3),
+            _line(left, bottom, right, bottom, color=INK, width=1.3),
+            f'<text x="18" y="180" transform="rotate(-90 18 180)" font-family="{FONT}" font-size="14" fill="{INK}" text-anchor="middle">{y_label}</text>',
+            _text(247, 325, x_label, size=14, fill=INK),
+        ]
+    )
+    curve = " ".join(
+        f"{x_of(x):.1f},{y_of(f(x)):.1f}"
+        for index in range(121)
+        for x in (x_min + (x_max - x_min) * index / 120,)
+    )
+    content.append(
+        f'<polyline points="{curve}" fill="none" stroke="{BLUE}" stroke-width="2.5" '
+        'stroke-linejoin="round" stroke-linecap="round"/>'
+    )
+    point_y = f(point_x)
+    content.append(
+        _line(
+            x_of(point_x - 0.3),
+            y_of(point_y - 0.3 * slope),
+            x_of(point_x + 0.3),
+            y_of(point_y + 0.3 * slope),
+            color=INK,
+            width=1.8,
+        )
+    )
+    content.append(_circle(x_of(point_x), y_of(point_y), 4.5, fill=ORANGE))
+    content.extend(
+        [
+            _text(
+                x_of(point_x) + 8,
+                y_of(point_y) + 22,
+                point_label,
+                size=13,
+                fill=ORANGE,
+                anchor="start",
+            ),
+            _text(
+                x_of(point_x) - 8,
+                y_of(point_y) - 18,
+                tangent_label,
+                size=13,
+                fill=INK,
+                anchor="end",
+            ),
+            _text(240, 350, footer, size=13, fill=MUTED),
+        ]
+    )
+    path.write_text(_svg(480, 370, content), encoding="utf-8")
+
+
+def render_partial_x(path: Path) -> None:
+    """Draw the slice f(x,3) and the partial derivative with respect to x."""
+    _slice_plot(
+        path,
+        title="固定 y=3，只看 x",
+        subtitle="f(x,3)=3x²+3",
+        x_label="x",
+        y_label="f(x,3)",
+        x_min=1.0,
+        x_max=3.0,
+        y_min=0.0,
+        y_max=30.0,
+        x_ticks=(1.0, 1.5, 2.0, 2.5, 3.0),
+        y_ticks=(0.0, 10.0, 20.0, 30.0),
+        function=lambda value: 3.0 * value * value + 3.0,
+        point_x=2.0,
+        slope=12.0,
+        point_label="x=2，f=15",
+        tangent_label="∂f/∂x=12",
+        footer="x 增加 0.1，f 约增加 1.2",
+    )
+
+
+def render_partial_y(path: Path) -> None:
+    """Draw the slice f(2,y) and the partial derivative with respect to y."""
+    _slice_plot(
+        path,
+        title="固定 x=2，只看 y",
+        subtitle="f(2,y)=5y",
+        x_label="y",
+        y_label="f(2,y)",
+        x_min=2.0,
+        x_max=4.0,
+        y_min=0.0,
+        y_max=20.0,
+        x_ticks=(2.0, 2.5, 3.0, 3.5, 4.0),
+        y_ticks=(0.0, 10.0, 20.0),
+        function=lambda value: 5.0 * value,
+        point_x=3.0,
+        slope=5.0,
+        point_label="y=3，f=15",
+        tangent_label="∂f/∂y=5",
+        footer="y 增加 0.1，f 约增加 0.5",
+    )
+
+
 def render_gradient_slope(path: Path) -> None:
     """Draw f(x)=x^3, its tangent at x=1, and a central secant."""
     left, right, top, bottom = 100.0, 840.0, 80.0, 440.0
@@ -420,7 +645,7 @@ def render_chain_rule(path: Path) -> None:
     """Draw the forward and backward chains for (2x+1)^2 at x=1."""
     content: list[str] = [
         _text(450, 38, "链式法则：把每一段局部导数相乘", size=24, weight="bold"),
-        _text(450, 64, "前向：x=1 → u=2x+1=3 → L=u²=9", size=16, fill=MUTED),
+        _text(450, 64, "前向计算：x=1 → u=2x+1=3 → L=u²=9", size=16, fill=MUTED),
     ]
     columns = [(40.0, 160.0), (370.0, 160.0), (700.0, 160.0)]
     forward = ["x = 1", "u = 2x+1 = 3", "L = u² = 9"]
@@ -452,7 +677,7 @@ def render_chain_rule(path: Path) -> None:
             _line(370, 316, 200, 316, color=ORANGE, width=2.0, marker=True),
             _text(285, 300, "× du/dx", size=15, fill=ORANGE),
             _line(780, 172, 780, 280, color=ORANGE, width=1.5, dash="7 6", marker=True),
-            _text(794, 230, "反向", size=15, fill=ORANGE, anchor="start"),
+            _text(794, 230, "反向传播", size=15, fill=ORANGE, anchor="start"),
         ]
     )
     content.append(_text(450, 410, "dL/dx = 1 × 6 × 2 = 12", size=20, weight="bold"))
@@ -465,7 +690,7 @@ def render_chain_rule(path: Path) -> None:
 def render_autograd_graph(path: Path) -> None:
     """Draw the tiny a,b -> c=a*b -> d=c+1 graph with reverse adjoints."""
     content: list[str] = [
-        _text(450, 38, "自动微分：前向值 + 反向 adjoint", size=24, weight="bold"),
+        _text(450, 38, "自动微分：前向计算值 + 反向 adjoint", size=24, weight="bold"),
         _text(
             450, 64, "蓝色：前向值　橙色：从输出往回累积的 adjoint", size=15, fill=MUTED
         ),
@@ -494,7 +719,7 @@ def render_autograd_graph(path: Path) -> None:
         ]
     )
     content.append(
-        _text(450, 492, "反向：dL/da = b = 3，dL/db = a = 2", size=16, fill=ORANGE)
+        _text(450, 492, "反向传播：dL/da = b = 3，dL/db = a = 2", size=16, fill=ORANGE)
     )
     path.write_text(_svg(900, 540, content), encoding="utf-8")
 
@@ -765,6 +990,9 @@ def main() -> None:
         loss = args.output_dir / "loss-3.2.svg"
         render_architecture_stage2(metrics2, architecture)
         render_loss_stage2(metrics2, loss)
+        render_derivative_slope(args.output_dir / "02-derivative.svg")
+        render_partial_x(args.output_dir / "02-partial-x.svg")
+        render_partial_y(args.output_dir / "02-partial-y.svg")
         render_gradient_slope(args.output_dir / "02-gradient-slope.svg")
         render_chain_rule(args.output_dir / "03-chain-rule.svg")
         render_autograd_graph(args.output_dir / "04-autograd-graph.svg")

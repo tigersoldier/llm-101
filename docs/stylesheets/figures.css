@@ -54,3 +54,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+.math-scroll {
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.math-scroll > .arithmatex {
+  margin: 0;
+}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="430" viewBox="0 0 560 430" role="img">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="280.0" y="34.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="bold">导数：w=1 处的局部斜率</text>
+<text x="280" y="60" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#64748b" text-anchor="middle"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">w</tspan>)=3<tspan font-style="italic">w</tspan>²+2<tspan font-style="italic">w</tspan>−1，<tspan font-style="italic">f</tspan>′(1)=8</text>
+<line x1="70.0" y1="330.0" x2="500.0" y2="330.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="58.0" y="335.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">-2</text>
+<line x1="70.0" y1="296.7" x2="500.0" y2="296.7" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="58.0" y="301.7" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">0</text>
+<line x1="70.0" y1="263.3" x2="500.0" y2="263.3" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="58.0" y="268.3" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">2</text>
+<line x1="70.0" y1="230.0" x2="500.0" y2="230.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="58.0" y="235.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">4</text>
+<line x1="70.0" y1="196.7" x2="500.0" y2="196.7" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="58.0" y="201.7" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">6</text>
+<line x1="70.0" y1="163.3" x2="500.0" y2="163.3" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="58.0" y="168.3" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">8</text>
+<line x1="70.0" y1="130.0" x2="500.0" y2="130.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="58.0" y="135.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">10</text>
+<line x1="70.0" y1="96.7" x2="500.0" y2="96.7" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="58.0" y="101.7" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="end" font-weight="normal">12</text>
+<line x1="70.0" y1="80.0" x2="70.0" y2="330.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="70.0" y="355.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">-0.5</text>
+<line x1="163.5" y1="80.0" x2="163.5" y2="330.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="163.5" y="355.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">0</text>
+<line x1="257.0" y1="80.0" x2="257.0" y2="330.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="257.0" y="355.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">0.5</text>
+<line x1="350.4" y1="80.0" x2="350.4" y2="330.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="350.4" y="355.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">1</text>
+<line x1="443.9" y1="80.0" x2="443.9" y2="330.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="443.9" y="355.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">1.5</text>
+<line x1="70.0" y1="80.0" x2="70.0" y2="330.0" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="70.0" y1="330.0" x2="500.0" y2="330.0" stroke="#1f2937" stroke-width="1.5"/>
+<text x="24" y="205" transform="rotate(-90 24 205)" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="16" fill="#1f2937" text-anchor="middle"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">w</tspan>)</text>
+<text x="285" y="375" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="16" fill="#1f2937" text-anchor="middle"><tspan font-style="italic">w</tspan></text>
+<polyline points="70.0,317.5 72.2,317.7 74.3,317.9 76.5,318.0 78.6,318.2 80.8,318.3 82.9,318.4 85.1,318.5 87.2,318.6 89.3,318.7 91.5,318.8 93.6,318.8 95.8,318.8 97.9,318.9 100.1,318.9 102.2,318.9 104.4,318.9 106.6,318.8 108.7,318.8 110.8,318.8 113.0,318.7 115.2,318.6 117.3,318.5 119.5,318.4 121.6,318.3 123.8,318.2 125.9,318.0 128.1,317.9 130.2,317.7 132.3,317.5 134.5,317.3 136.7,317.1 138.8,316.9 140.9,316.6 143.1,316.4 145.2,316.1 147.4,315.8 149.6,315.5 151.7,315.2 153.9,314.9 156.0,314.6 158.1,314.2 160.3,313.9 162.4,313.5 164.6,313.1 166.8,312.7 168.9,312.3 171.1,311.9 173.2,311.5 175.3,311.0 177.5,310.6 179.7,310.1 181.8,309.6 183.9,309.1 186.1,308.6 188.2,308.0 190.4,307.5 192.6,306.9 194.7,306.4 196.9,305.8 199.0,305.2 201.2,304.6 203.3,304.0 205.4,303.3 207.6,302.7 209.8,302.0 211.9,301.3 214.1,300.7 216.2,300.0 218.3,299.2 220.5,298.5 222.7,297.8 224.8,297.0 226.9,296.3 229.1,295.5 231.2,294.7 233.4,293.9 235.6,293.1 237.7,292.2 239.8,291.4 242.0,290.5 244.2,289.6 246.3,288.8 248.4,287.9 250.6,286.9 252.7,286.0 254.9,285.1 257.1,284.1 259.2,283.2 261.4,282.2 263.5,281.2 265.6,280.2 267.8,279.2 269.9,278.1 272.1,277.1 274.2,276.0 276.4,275.0 278.6,273.9 280.7,272.8 282.9,271.7 285.0,270.5 287.1,269.4 289.3,268.3 291.4,267.1 293.6,265.9 295.8,264.7 297.9,263.5 300.1,262.3 302.2,261.1 304.3,259.8 306.5,258.6 308.6,257.3 310.8,256.0 313.0,254.7 315.1,253.4 317.2,252.1 319.4,250.8 321.5,249.4 323.7,248.0 325.9,246.7 328.0,245.3 330.1,243.9 332.3,242.5 334.4,241.0 336.6,239.6 338.8,238.1 340.9,236.7 343.1,235.2 345.2,233.7 347.4,232.2 349.5,230.7 351.6,229.1 353.8,227.6 355.9,226.0 358.1,224.4 360.3,222.9 362.4,221.3 364.6,219.6 366.7,218.0 368.9,216.4 371.0,214.7 373.1,213.1 375.3,211.4 377.5,209.7 379.6,208.0 381.8,206.3 383.9,204.5 386.1,202.8 388.2,201.0 390.4,199.3 392.5,197.5 394.6,195.7 396.8,193.9 398.9,192.0 401.1,190.2 403.3,188.3 405.4,186.5 407.5,184.6 409.7,182.7 411.9,180.8 414.0,178.9 416.1,177.0 418.3,175.0 420.4,173.1 422.6,171.1 424.7,169.1 426.9,167.1 429.1,165.1 431.2,163.1 433.4,161.0 435.5,159.0 437.6,156.9 439.8,154.8 441.9,152.8 444.1,150.6 446.2,148.5 448.4,146.4 450.6,144.3 452.7,142.1 454.9,139.9 457.0,137.8 459.1,135.6 461.3,133.4 463.4,131.1 465.6,128.9 467.7,126.6 469.9,124.4 472.0,122.1 474.2,119.8 476.3,117.5 478.5,115.2 480.7,112.9 482.8,110.5 485.0,108.2 487.1,105.8 489.2,103.4 491.4,101.0 493.6,98.6 495.7,96.2 497.9,93.8 500.0,91.3" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="285.0" y1="276.7" x2="415.9" y2="183.3" stroke="#1f2937" stroke-width="2.0"/>
+<circle cx="350.4" cy="230.0" r="5.0" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<text x="412.0" y="171.7" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#1f2937" text-anchor="end" font-weight="normal">切线：斜率 8</text>
+<text x="280.0" y="405.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">按切线估计：w 增加 0.2，f 约增加 1.6</text>
+</svg>
