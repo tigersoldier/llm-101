@@ -42,7 +42,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 
 |节|起始权重|本节架构变化|可训练参数|步数|保存|图|
 |---|---|---|---|---|---|---|
-|3.1|第 2 章初始权重|`TinyGPT`（12,928 参数）|不训练|0|—|`architecture-3.1`、`loss-3.1`（评估对比）|
+|3.1|第 2 章初始权重|`TinyGPT`（12,928 参数）|不训练|0|—|`loss-curve-3.1`、`loss-3.1`、`architecture-3.1`（评估）|
 |3.2|初始 toy stack|`Embedding → Linear(16,32) → Linear(32,512)`|只训练输出 Linear；E/W1 冻结|200|`stage2`|`architecture-3.2`、`loss-3.2`；loss `6.238→3.251`|
 |3.3|`stage2`|同上|只训练输出 Linear；`Parameter` 包装|200|`stage3`|`architecture-3.3`、`loss-3.3`|
 |3.4|`stage2`|同上|Embedding + 两个 Linear 全部可训练|200|`stage4`|`architecture-3.4`、`loss-3.4`|
@@ -53,7 +53,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 
 参数量：3.2–3.4 为 25,632（Embedding 8,192 + 隐藏 Linear 544 + 输出 Linear 16,896）；3.5 起加 LayerNorm 32，总计 25,664；GELU 没有参数。3.1 评估的是第 2 章 `TinyGPT`（12,928 参数），不计入 toy stack。训练协议：全批量 7 对、平均交叉熵、固定步长 0.1、最小 SGD、seed 7；3.2–3.6 用临时平均交叉熵，3.7 换成稳定 `softmax_cross_entropy` 并用测试证明数值一致。优化器/训练循环的正式实现仍在第 5、6 章。
 
-3.1 的两张图是三组 loss 对比和评估流程，不是训练曲线；3.2–3.8 每节两张 stage 图：`architecture-3.N`（冻结/可训练参数、参数量）和 `loss-3.N`（第 0 步、训练终点、起始 checkpoint）。3.5/3.6 插入新结构后第 0 步可能跳变，图注要标出。机制图另计：3.2 的斜率/链式/自动微分，3.4 的 Linear/Embedding，3.5 的 LayerNorm，3.6 的 GELU，3.7 的 softmax/next-token/损失梯度，3.8 的梯度检查。
+3.1 有三张图：`-\log p` 函数曲线、三组 loss 对比和评估流程，不是训练曲线；3.2–3.8 每节两张 stage 图：`architecture-3.N`（冻结/可训练参数、参数量）和 `loss-3.N`（第 0 步、训练终点、起始 checkpoint）。3.5/3.6 插入新结构后第 0 步可能跳变，图注要标出。机制图另计：3.2 的斜率/链式/自动微分，3.4 的 Linear/Embedding，3.5 的 LayerNorm，3.6 的 GELU，3.7 的 softmax/next-token/损失梯度，3.8 的梯度检查。
 
 ## 小节清单
 

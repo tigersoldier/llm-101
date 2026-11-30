@@ -6,11 +6,13 @@
 
 每个 block 按以下顺序计算：
 
-```text
-x = x + CausalSelfAttention(LayerNorm(x))
-x = x + MLP(LayerNorm(x))
-MLP(x) = Linear_down(GELU(Linear_up(x)))
-```
+$$
+\begin{aligned}
+x &\leftarrow x + \operatorname{CausalSelfAttention}(\operatorname{LayerNorm}(x)),\\
+x &\leftarrow x + \operatorname{MLP}(\operatorname{LayerNorm}(x)),\\
+\operatorname{MLP}(x) &= \operatorname{Linear}_{\text{down}}(\operatorname{GELU}(\operatorname{Linear}_{\text{up}}(x))).
+\end{aligned}
+$$
 
 这是 Pre-LN 结构：LayerNorm 在注意力和 MLP 之前。每个残差分支的反向传播都把恒等路径的梯度与分支梯度相加。
 
@@ -18,9 +20,11 @@ MLP(x) = Linear_down(GELU(Linear_up(x)))
 
 输入 token ID 查找 token embedding，再加上可学习的绝对位置 embedding。最后的 LayerNorm 输出乘以 token embedding 矩阵的转置，得到词表 logits：
 
-```text
-logits = hidden_states @ token_embedding.T
-```
+$$
+\mathrm{logits} = H E^\top,
+$$
+
+其中 $H$ 是最后 LayerNorm 的输出，$E$ 是 token embedding 矩阵。
 
 输入查表与输出词表投影共享同一个参数矩阵，因此反向传播会把两条路径的梯度加到同一个参数上。不同语言版本各自训练独立模型，不共享权重。
 

@@ -6,11 +6,13 @@
 
 对 `y = xW + b`，上游给出 `dy`：
 
-```text
-dx = dy Wᵀ
-dW = xᵀ dy
-db = sum_rows(dy)
-```
+$$
+\begin{aligned}
+dX &= dY W^\top,\\
+dW &= X^\top dY,\\
+db &= \sum_{\text{rows}} dY.
+\end{aligned}
+$$
 
 代码位于 `src/llm101/layers.py` 的 `Linear`。输入有批次和其他前导维度时，先把这些维度展平，再计算 `dW` 和 `db`。
 
@@ -26,9 +28,9 @@ Embedding 是按 token ID 从矩阵中取行。反向传播把每个位置的梯
 
 有限差分用小扰动近似某个参数的导数：
 
-```text
-grad[i] ≈ (loss(x + ε·eᵢ) - loss(x - ε·eᵢ)) / (2ε)
-```
+$$
+g_i \approx \frac{L(x+\epsilon e_i)-L(x-\epsilon e_i)}{2\epsilon}.
+$$
 
 测试只对很小的张量运行，把有限差分结果与解析梯度对比。它计算昂贵，不用于训练。
 

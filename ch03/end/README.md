@@ -2,7 +2,7 @@
 
 ## 本节新增了什么
 
-- 3.1：`src/llm101/loss_report.py` 的固定权重评估（seed 7、seed 1、均匀预测）；`scripts/loss_report.py` 的三行输出；`docs/course/ch03/3.1.md`；两张评估图。
+- 3.1：`src/llm101/loss_report.py` 的固定权重评估（seed 7、seed 1、均匀预测）；`scripts/loss_report.py` 的三行输出；`docs/course/ch03/3.1.md`；一张函数曲线和两张评估图。
 - 3.2：`src/llm101/stage2.py` 的 toy stack（`Embedding(512,16) → Linear(16,32) → Linear(32,512)`）；只训练输出层，保存共享的 `stage2.pt`。
 - `scripts/show_gradients.py --stage 2`：导数/偏导数/梯度、标量链式法则、中心差分步长表和小 `Linear` 的手算/数值对照。
 - `scripts/train_stage.py --stage 2`：7 对 next-token、200 步、固定步长 0.1；保存 `artifacts/stages/stage2.pt` 和 `metrics-stage-2.jsonl`。

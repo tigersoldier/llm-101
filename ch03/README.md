@@ -53,7 +53,7 @@ ch03/
 |另一组随机权重（seed 1）|`6.226605`|
 |均匀预测（参照，$\log 512$）|`6.238325`|
 
-三组都在 `6.24` 附近，差别约 `0.02`；换随机种子只是碰运气，不是学习。3.1 由此给出工作定义：学习是使用数据调整参数，使训练数据上的平均 loss 变小；它不规定方法，也不展示更新。图 3.1-1 对比这三组 loss，图 3.1-2 画“数据 → TinyGPT → softmax → 目标概率 → 平均 loss”的评估流程，明确标注“不更新参数”。下一节才问：模型有上万个参数，怎样找到让 loss 更小的方向？
+三组都在 `6.24` 附近，差别约 `0.02`；换随机种子只是碰运气，不是学习。3.1 由此给出工作定义：学习是使用数据调整参数，使训练数据上的平均 loss 变小；它不规定方法，也不展示更新。图 3.1-1 画 $-\log p$ 的函数曲线，图 3.1-2 对比这三组 loss，图 3.1-3 画“数据 → TinyGPT → softmax → 目标概率 → 平均 loss”的评估流程，明确标注“不更新参数”。下一节才问：模型有上万个参数，怎样找到让 loss 更小的方向？
 
 ### toy stack 与逐节训练链
 
@@ -69,7 +69,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 
 |节|起始权重|本节架构变化|可训练参数|步数|保存|图|
 |---|---|---|---|---|---|---|
-|3.1|第 2 章初始权重|`TinyGPT`（12,928 参数）|不训练|0|—|`architecture-3.1`、`loss-3.1`（评估对比）|
+|3.1|第 2 章初始权重|`TinyGPT`（12,928 参数）|不训练|0|—|`loss-curve-3.1`、`loss-3.1`、`architecture-3.1`（评估）|
 |3.2|初始 toy stack|`Embedding → Linear(16,32) → Linear(32,512)`|只训练输出 Linear；E/W1 冻结|200|`stage2`|`architecture-3.2`、`loss-3.2`|
 |3.3|`stage2`|同上|只训练输出 Linear；`Parameter` 包装|200|`stage3`|`architecture-3.3`、`loss-3.3`|
 |3.4|`stage2`|同上|Embedding + 两个 Linear 全部可训练|200|`stage4`|`architecture-3.4`、`loss-3.4`|
@@ -98,7 +98,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 
 |节|本节新增/换上的步骤|节末示例输出|
 |---|---|---|
-|3.1|第 2 章随机权重评估；`-log p`；平均 loss；标量目标|seed 7 `6.247080`、seed 1 `6.226605`、均匀 `6.238325`；`architecture-3.1`/`loss-3.1`|
+|3.1|第 2 章随机权重评估；`-log p`；平均 loss；标量目标|seed 7 `6.247080`、seed 1 `6.226605`、均匀 `6.238325`；`loss-curve-3.1`/`loss-3.1`/`architecture-3.1`|
 |3.2|导数/链式法则/有限差分；toy stack 输出层训练|解析/数值对照；`stage2` 的 200 步 loss `6.238472→3.250809`；`architecture-3.2`/`loss-3.2`|
 |3.3|`Parameter`；同架构再训练|`stage3` 曲线与不包 `Parameter` 的对照一致；`architecture-3.3`/`loss-3.3`|
 |3.4|通用 Linear/Embedding 反向；全部参数可训练|`stage4` 曲线；`architecture-3.4`/`loss-3.4`|
@@ -154,14 +154,14 @@ uv run python scripts/train_stage.py --stage 5
 uv run python scripts/train_stage.py --stage 6
 uv run python scripts/train_stage.py --stage 7
 uv run python scripts/train_stage.py --stage 8
-uv run python scripts/render_stage_figures.py --stage 1   # 3.1 评估对比图
+uv run python scripts/render_stage_figures.py --stage 1   # 3.1 函数曲线 + 评估图
 uv run python scripts/render_stage_figures.py --stage 2
 # … 3–8
 uv run pytest -q
 ```
 
 - `train_stage.py --stage N` 只使用第 N 节已有的组件；3.1 用 `loss_report.py`，不训练；3.2 从初始 toy stack 权重训练；3.3–3.8 将加载 `stage2`。
-- stage 2 写 `metrics-stage-2.jsonl` 和 `stage2.pt`；`render_stage_figures.py --stage 1` 生成 3.1 的评估图，`--stage 2` 读取 metrics 生成 stage 2 的 architecture/loss 图。
+- stage 2 写 `metrics-stage-2.jsonl` 和 `stage2.pt`；`render_stage_figures.py --stage 1` 生成 3.1 的函数曲线和评估图，`--stage 2` 读取 metrics 生成 stage 2 的 architecture/loss 图。
 - 3.8 不新增 stage 7 之外的机制，复用 stage 7 的模型并延长到 400 步。
 - 每节正文末尾贴 stage N 的实际输出（loss 曲线起点/终点、最终权重或参数计数）；数字一律来自实际运行。
 - `scripts/show_gradients.py --stage 2` 已实现；它不负责训练，只打印解析/数值对照、步长表和形状。后续机制节按需扩展。
@@ -169,9 +169,9 @@ uv run pytest -q
 ## 图与架构
 
 - 图放在 `docs/assets/ch03/`，文件名用“语义名”。
-- **每节两张图**：3.1 是评估流程 + 三组 loss 对比；3.2–3.8 是 `architecture-3.N.svg`（训练了哪些参数、冻结/可训练、参数量）和 `loss-3.N.svg`（训练一定步数后的损失曲线）。8 节共 16 张。
+- **每节两张图**：3.2–3.8 是 `architecture-3.N.svg`（训练了哪些参数、冻结/可训练、参数量）和 `loss-3.N.svg`（训练一定步数后的损失曲线）；3.1 例外，有三张：`loss-curve-3.1`（函数曲线）、`loss-3.1`（三组对比）和 `architecture-3.1`（评估流程）。
 - **机制图按需**：3.2 `02-gradient-slope`/`03-chain-rule`/`04-autograd-graph`；3.3 `05-parameter`；3.4 `06-linear-backward`/`07-embedding-scatter`；3.5 `08-layernorm-backward`；3.6 `09-gelu-tanh`/`10-gelu-exact`/`11-gelu-derivative`；3.7 `12-softmax-stable`/`13-next-token`/`14-loss-gradient`；3.8 `16-gradient-check`。共 14 张。总计约 30 张，写作时按需删减，但每节的两张 stage 图不能省。
-- `architecture-3.1` 是评估流程图；3.2 起 `architecture-3.N` 是 toy stack 的 stage 图，不是 `TinyGPT` 总架构。图注写清“只看最后一个 token”“不是 `TinyGPT`”。真实模型结构仍见第 1 章。
+- `loss-curve-3.1` 是 $-\log p$ 的函数曲线，不是训练曲线；`architecture-3.1` 是评估流程图；3.2 起 `architecture-3.N` 是 toy stack 的 stage 图，不是 `TinyGPT` 总架构。图注写清“只看最后一个 token”“不是 `TinyGPT`”。真实模型结构仍见第 1 章。
 - `loss-3.1` 不是训练曲线，而是三组固定参数的平均 loss 对比；3.2 起 `loss-3.N` 的 x 轴是训练步数，y 轴是平均交叉熵，标出第 0 步、训练终点、起始 checkpoint（3.3–3.8 为 `stage2`）、步数和可训练参数。3.5/3.6 插入新结构后第 0 步可能跳变，要标出。
 - 新增或修改 SVG 后，按 `docs/figures.md` 和 `llm101-figure-review` 在 1400/700/390 审核；没通过不算完成。
 
@@ -202,13 +202,13 @@ uv run pytest -q
 
 `ch03/start/README.md`：
 
-1. 本章要做什么：3.1 用第 2 章随机权重和均匀预测对比平均 loss，定义“学习 = 降低 loss”，不训练；3.2 引入导数/梯度并训练输出层产生 `stage2`；3.3–3.8 从 `stage2` 训练。给权重加 `Parameter` 和梯度，补 `Linear`/`Embedding`/`LayerNorm`/`GELU` 的 `backward`，加稳定 CE 和 next-token；3.1 画评估图，3.2 起每节画 architecture/loss 图。
+1. 本章要做什么：3.1 用第 2 章随机权重和均匀预测对比平均 loss，定义“学习 = 降低 loss”，不训练；3.2 引入导数/梯度并训练输出层产生 `stage2`；3.3–3.8 从 `stage2` 训练。给权重加 `Parameter` 和梯度，补 `Linear`/`Embedding`/`LayerNorm`/`GELU` 的 `backward`，加稳定 CE 和 next-token；3.1 画函数曲线和评估图，3.2 起每节画 architecture/loss 图。
 2. 先跑哪个失败测试：`cd ch03/start && uv sync --extra dev && uv run pytest -q`，应看到 3 个失败，失败信息指向 `TODO 3.3`、`TODO 3.4`、`TODO 3.7`；第一个测试在 3.3 转绿，第二个在 3.4 转绿，第三个在 3.7 转绿，完整验收在 3.8。
 3. 按什么顺序读代码：`parameters.py` 的空壳 → `layers.py` 的 `forward`/`backward` 空壳 → `losses.py` 的空壳 → `gradcheck.py` 的工具 → `tests/test_manual_gradients.py` 的三个红测试；再看 `ch03/end/scripts/loss_report.py`、`scripts/train_stage.py` 的 stage 2–8 空壳和 `model.py` 里会随 `Parameter` 迁移改动的 `.value`。
 
 `ch03/end/README.md`：
 
-1. 本章新增了什么：3.1 的 `loss_report.py` 与评估图；`Parameter`、四个层的 `backward`、稳定 softmax 交叉熵、next-token、`gradcheck.py`、`scripts/train_stage.py`、`scripts/render_stage_figures.py`、GELU 精确化与回归容差、3.2 起的 architecture/loss 图。
+1. 本章新增了什么：3.1 的 `loss_report.py`、函数曲线与评估图；`Parameter`、四个层的 `backward`、稳定 softmax 交叉熵、next-token、`gradcheck.py`、`scripts/train_stage.py`、`scripts/render_stage_figures.py`、GELU 精确化与回归容差、3.2 起的 architecture/loss 图。
 2. 怎么验证：`cd ch03/end && uv sync --extra dev && uv run pytest -q`；`uv run python scripts/train_stage.py --stage 8`；`uv run python scripts/render_stage_figures.py --stage 8`；记录实际测试数、loss 曲线和输出。
 3. 下一章入口：`ch03/end/` 是第 4 章 `start/` 的来源；第 4 章在 `attention.py`、`model.py` 加注意力/block/整模型 `backward`，并处理绑定输出头的梯度累加；优化器第 5 章、训练第 6 章。
 

@@ -671,6 +671,78 @@ def render_loss_comparison(path: Path) -> None:
     )
 
 
+def render_log_loss_curve(path: Path) -> None:
+    """Draw -log p for p in (0, 1] with the section's sample points."""
+    left, right, top, bottom = 72.0, 500.0, 80.0, 350.0
+    max_loss = 5.0
+    plot_width = right - left
+    plot_height = bottom - top
+
+    def x_of(probability: float) -> float:
+        return left + plot_width * probability
+
+    def y_of(loss: float) -> float:
+        return bottom - plot_height * loss / max_loss
+
+    content: list[str] = [
+        (
+            f'<text x="280" y="36" font-family="{FONT}" font-size="23" fill="{INK}" '
+            'text-anchor="middle" font-weight="bold">−log <tspan font-style="italic">p</tspan>'
+            "：概率越低，惩罚越大</text>"
+        ),
+        (
+            f'<text x="280" y="62" font-family="{FONT}" font-size="15" fill="{MUTED}" '
+            'text-anchor="middle">纵轴：−log <tspan font-style="italic">p</tspan>；'
+            '横轴：正确目标的概率 <tspan font-style="italic">p</tspan></text>'
+        ),
+    ]
+    for value in (0, 1, 2, 3, 4, 5):
+        y = y_of(float(value))
+        content.append(_line(left, y, right, y, color="#e2e8f0", width=1.0))
+        content.append(
+            _text(left - 12, y + 5, str(value), size=14, fill=MUTED, anchor="end")
+        )
+    for value in (0.0, 0.25, 0.5, 0.75, 1.0):
+        x = x_of(value)
+        content.append(_line(x, top, x, bottom, color="#e2e8f0", width=1.0))
+        content.append(_text(x, bottom + 25, f"{value:g}", size=14, fill=MUTED))
+    content.extend(
+        [
+            _line(left, top, left, bottom, color=INK, width=1.5),
+            _line(left, bottom, right, bottom, color=INK, width=1.5),
+            f'<text x="26" y="215" transform="rotate(-90 26 215)" font-family="{FONT}" font-size="16" fill="{INK}" text-anchor="middle">−log <tspan font-style="italic">p</tspan></text>',
+            f'<text x="286" y="400" font-family="{FONT}" font-size="16" fill="{INK}" text-anchor="middle"><tspan font-style="italic">p</tspan>（正确目标的概率）</text>',
+        ]
+    )
+    points = " ".join(
+        f"{x_of(index / 240):.1f},{y_of(-math.log(index / 240)):.1f}"
+        for index in range(2, 241)
+    )
+    content.append(
+        f'<polyline points="{points}" fill="none" stroke="{BLUE}" stroke-width="3" '
+        'stroke-linejoin="round" stroke-linecap="round"/>'
+    )
+    samples = [
+        (0.01, "0.01 → 4.605", 12.0, -12.0, "start"),
+        (0.1, "0.1 → 2.303", 12.0, -18.0, "start"),
+        (0.5, "0.5 → 0.693", 12.0, -16.0, "start"),
+        (0.99, "0.99 → 0.010", -14.0, -36.0, "end"),
+    ]
+    for probability, label, dx, dy, anchor in samples:
+        x = x_of(probability)
+        y = y_of(-math.log(probability))
+        content.append(_circle(x, y, 5, fill=ORANGE))
+        content.append(
+            _text(x + dx, y + dy, label, size=14, fill=ORANGE, anchor=anchor)
+        )
+    content.append(
+        f'<text x="280" y="428" font-family="{FONT}" font-size="15" fill="{MUTED}" '
+        'text-anchor="middle"><tspan font-style="italic">p</tspan> 越小，−log '
+        '<tspan font-style="italic">p</tspan> 越大；<tspan font-style="italic">p</tspan>=1 时为 0</text>'
+    )
+    path.write_text(_svg(560, 456, content), encoding="utf-8")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, default=1)
@@ -683,8 +755,10 @@ def main() -> None:
     if args.stage == 1:
         architecture = args.output_dir / "architecture-3.1.svg"
         loss = args.output_dir / "loss-3.1.svg"
+        curve = args.output_dir / "loss-curve-3.1.svg"
         render_loss_pipeline(architecture)
         render_loss_comparison(loss)
+        render_log_loss_curve(curve)
     elif args.stage == 2:
         metrics2 = load_stage2_metrics(metrics_path)
         architecture = args.output_dir / "architecture-3.2.svg"

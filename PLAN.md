@@ -4,7 +4,7 @@
 
 > 本文件记录的是目前讨论的结论，不是最终决定。章节划分、目录命名、模型规模、页面形式都可能在实现过程中调整；不要把它当成不可变的规范。每次调整请同步修改相关段落，并在末尾“修订记录”追加一条，避免文档与实际代码不一致。
 
-本文件汇总目前的课程结构设想，供以后回顾。当前仓库里的 `src/`、`scripts/`、`tests/` 仍是旧的“先实现、再补文档”形态；`ch01/`、`ch02/` 已落地，`ch03/` 已落地 3.1（`start/` 脚手架、`end/` 的 loss 评估与两张图），`ch04/` … `ch11/` 待建，`final/` 由 `ch11/end` 产生。
+本文件汇总目前的课程结构设想，供以后回顾。当前仓库里的 `src/`、`scripts/`、`tests/` 仍是旧的“先实现、再补文档”形态；`ch01/`、`ch02/` 已落地，`ch03/` 已落地 3.1（`start/` 脚手架、`end/` 的 loss 评估与三张图），`ch04/` … `ch11/` 待建，`final/` 由 `ch11/end` 产生。
 
 ## 1. 教学目标的变化
 
@@ -194,7 +194,7 @@ final/                    # 与 ch11/end 逐字节一致
 
 - 第 1 章已完成：`ch01/start/` 是脚手架（3 个红测试），`ch01/end/` 是完成态（39 passed），正文在 `docs/course/ch01/1.1.md`–`1.9.md`。
 - 第 2 章已完成：`ch02/README.md` 与 `ch02/sections/2.1.md`–`2.7.md` 已写；`ch02/start/`、`ch02/end/`（73 passed）、图 2.1-1/2.1-2、2.2-1–2.2-4、2.3-1、2.4-1–2.4-4、2.5-1–2.5-3、2.6-1–2.6-3 与 2.7-1/2.7-2、正文均已落地。
-- 第 3 章 3.1–3.2 已完成：`ch03/start/` 是脚手架（3 个红测试，59 passed / 3 failed），`ch03/end/` 的 3.1 loss 评估与 stage 2 已实现（72 passed）；正文 `docs/course/ch03/3.1.md`、`3.2.md` 与图 `architecture-3.1/3.2`、`loss-3.1/3.2`、`02-gradient-slope`、`03-chain-rule`、`04-autograd-graph` 已落地。3.3–3.8 仍待写；3.1 两张评估图 + 3.2–3.8 的 14 张 stage 图 + 14 张机制图；详细设计见 §16–17。
+- 第 3 章 3.1–3.2 已完成：`ch03/start/` 是脚手架（3 个红测试，59 passed / 3 failed），`ch03/end/` 的 3.1 loss 评估与 stage 2 已实现（72 passed）；正文 `docs/course/ch03/3.1.md`、`3.2.md` 与图 `loss-curve-3.1`、`architecture-3.1/3.2`、`loss-3.1/3.2`、`02-gradient-slope`、`03-chain-rule`、`04-autograd-graph` 已落地。3.3–3.8 仍待写；3.1 三张图（函数曲线 + 两张评估图）+ 3.2–3.8 的 14 张 stage 图 + 14 张机制图；详细设计见 §16–17。
 - `scripts/check_snapshots.py` 尚未实现；CI 仍只跑根目录和 `ch01/end`，还没有章节矩阵。
 - 第 1、2 章的正文指针以 §5 为准；第 3 章写作时继续按 `STYLE.md` §10 做指针自检。
 
@@ -439,7 +439,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 ## 16. 第 3 章详细设计与螺旋编排
 
-目标：3.1 不用手调参数开场，而是从第 2 章的随机权重出发，先把“学习 = 降低训练集平均 loss”讲清楚；3.1 只定义目标、测量固定权重，不训练、不引入导数；只在结尾把方向交给 3.2。3.2 从“怎样找方向”引入导数、梯度和链式法则，训练 toy stack 的输出层并产生共享的 `stage2`；3.3–3.8 都从 `stage2` 结尾的权重开始，每节新增结构/参数并训练 200 步（3.8 为 400 步）。3.1 给出评估流程和 loss 对比，3.2–3.8 给出 `architecture-3.N`/`loss-3.N`。第 3 章不重画真实 `TinyGPT` 架构；stage 图是 toy stack 工作台。唯一前向数值变化是精确 GELU。
+目标：3.1 不用手调参数开场，而是从第 2 章的随机权重出发，先把“学习 = 降低训练集平均 loss”讲清楚；3.1 只定义目标、测量固定权重，不训练、不引入导数；只在结尾把方向交给 3.2。3.2 从“怎样找方向”引入导数、梯度和链式法则，训练 toy stack 的输出层并产生共享的 `stage2`；3.3–3.8 都从 `stage2` 结尾的权重开始，每节新增结构/参数并训练 200 步（3.8 为 400 步）。3.1 给出 $(-\log p)$ 函数曲线、评估流程和 loss 对比，3.2–3.8 给出 `architecture-3.N`/`loss-3.N`。第 3 章不重画真实 `TinyGPT` 架构；stage 图是 toy stack 工作台。唯一前向数值变化是精确 GELU。
 
 ### 固定示例、数据与基线
 
@@ -459,7 +459,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 |节|起始权重|架构变化|可训练参数|步数|保存|图|
 |---|---|---|---|---|---|---|
-|3.1|第 2 章初始权重|`TinyGPT`（12,928 参数）|不训练|0|—|`architecture-3.1`、`loss-3.1`（评估对比）|
+|3.1|第 2 章初始权重|`TinyGPT`（12,928 参数）|不训练|0|—|`loss-curve-3.1`、`loss-3.1`、`architecture-3.1`（评估）|
 |3.2|初始 toy stack|`Embedding → Linear(16,32) → Linear(32,512)`|只训练输出 Linear；E/W1 冻结|200|`stage2`|`architecture-3.2`、`loss-3.2`|
 |3.3|`stage2`|同上|只训练输出 Linear；`Parameter` 包装|200|`stage3`|`architecture-3.3`、`loss-3.3`|
 |3.4|`stage2`|同上|Embedding + 两个 Linear 全部可训练|200|`stage4`|`architecture-3.4`、`loss-3.4`|
@@ -487,7 +487,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 9. **扩展阅读**：MSE/MAE、hinge、focal、contrastive/triplet、policy gradient；loss 是设计选择。
 10. **收尾**：有了尺子，但不知道往哪边走；模型有上万个参数，不能穷举；3.2 从“只改一个参数，看 loss 往哪边变”开始，引入导数/梯度/链式法则。
 
-3.1 不引入、不使用导数、梯度、`backward`、`Parameter` 或参数更新；只在结尾把这些问题交给 3.2。图 3.1-1 是三组固定参数的 loss 对比（不是训练曲线），图 3.1-2 是评估流程（标注“不更新参数”）。
+3.1 不引入、不使用导数、梯度、`backward`、`Parameter` 或参数更新；只在结尾把这些问题交给 3.2。图 3.1-1 是 $-\log p$ 的函数曲线，图 3.1-2 是三组固定参数的 loss 对比（不是训练曲线），图 3.1-3 是评估流程（标注“不更新参数”）。
 
 ### API 与契约
 
@@ -514,7 +514,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 ### 图与资产
 
-- 3.1：`architecture-3.1.svg`（评估流程，标注“不训练”）、`loss-3.1.svg`（seed 7/seed 1/均匀三组柱状对比，$\ln 512$ 虚线）；不是训练曲线。
+- 3.1：`loss-curve-3.1.svg`（$-\log p$ 函数曲线）、`architecture-3.1.svg`（评估流程，标注“不训练”）、`loss-3.1.svg`（seed 7/seed 1/均匀三组柱状对比，$\ln 512$ 虚线）；都不是训练曲线。
 - 3.2–3.8：每节两张 stage 图：`architecture-3.N.svg`（冻结/可训练、参数量）和 `loss-3.N.svg`（第 0 步、终点、起始 checkpoint、步数）。
 - 机制图：3.2 `02-gradient-slope`/`03-chain-rule`/`04-autograd-graph`；3.3 `05-parameter`；3.4 `06-linear-backward`/`07-embedding-scatter`；3.5 `08-layernorm-backward`；3.6 `09-gelu-tanh`/`10-gelu-exact`/`11-gelu-derivative`；3.7 `12-softmax-stable`/`13-next-token`/`14-loss-gradient`；3.8 `16-gradient-check`。
 - `architecture-3.1` 是评估流程图；3.2 起 `architecture-3.N` 是 toy stack 的 stage 图，不是 `TinyGPT` 总架构；图注写清“只看最后一个 token”“不是 `TinyGPT`”。
@@ -531,7 +531,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 ### 落地顺序
 
 1. 建 `ch03/start/` 与 `ch03/end/`：复制 `ch02/end/`，删除第 2 章演示脚本与报告测试，保留 `baseline.py` 固定样例常量，补 `losses.py`/`layers.py` 空壳、`gradcheck.py`、`train_stage.py`/`render_stage_figures.py` 空壳和三个红测试。
-2. 3.1：`next_token.py`、`loss_report.py`、`scripts/loss_report.py`、`test_loss_report.py`；正文（loss 定义/三组评估/学习定义/扩展阅读）与 `architecture-3.1`/`loss-3.1` 评估图；不训练。
+2. 3.1：`next_token.py`、`loss_report.py`、`scripts/loss_report.py`、`test_loss_report.py`；正文（loss 定义/三组评估/学习定义/扩展阅读）与 `loss-curve-3.1`/`loss-3.1`/`architecture-3.1` 图；不训练。
 3. 3.2：`gradcheck.py`、stage 2 训练与 `architecture-3.2`/`loss-3.2`；删掉 stage 1 训练路径。
 4. 3.3 `Parameter` 与 stage3 对照；3.4 `Linear`/`Embedding` 反向与 stage4；3.5 LayerNorm/stage5；3.6 精确 GELU/stage6；3.7 稳定 CE/stage7；3.8 最终 400 步/stage8。
 5. 同步 `docs/course/ch03/index.md`、`mkdocs.yml`、`docs/glossary.md`、`docs/variables.md`；补 `scripts/check_snapshots.py` 与 CI 章节矩阵。
