@@ -980,7 +980,7 @@ def render_chain_rule(path: Path) -> None:
         content.append(
             _text((left + right) / 2, forward_top - 12, label, size=15, fill=ORANGE)
         )
-    backward = ["dL/dx = 24", "dL/dz = 48", "dL/da = 12", "dL/dy = 4", "dL/dL = 1"]
+    backward = ["∂L/∂x = 24", "∂L/∂z = 48", "∂L/∂a = 12", "∂L/∂y = 4", "∂L/∂L = 1"]
     for index, value in enumerate(backward):
         x = columns[index]
         content.append(
@@ -1035,7 +1035,7 @@ def render_chain_rule(path: Path) -> None:
     content.append(_text(825, 242, "反向传播", size=14, fill=ORANGE, anchor="start"))
     content.append(
         _text(
-            450, 450, "dL/dx = 4 × 3 × 4 × 0.5 = 24", size=20, fill=INK, weight="bold"
+            450, 450, "∂L/∂x = 4 × 3 × 4 × 0.5 = 24", size=20, fill=INK, weight="bold"
         )
     )
     content.append(
