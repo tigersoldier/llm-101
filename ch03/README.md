@@ -15,7 +15,7 @@ ch03/
 ├── README.md          # 本文件：章节总览、训练链、小节清单、写作流程
 ├── sections/          # 8 个小节的计划：目标、内容安排、涉及代码、验收
 ├── start/             # 已建：ch02/end 的副本 + Parameter/backward/losses 空壳 + 3 个红测试
-└── end/               # 3.1 loss 评估、3.2 完成；3.3–3.8 待写；含 stage 2 训练与图
+└── end/               # 3.1–3.3 完成；3.4–3.8 待写；含 stage 2/3 训练与图
 ```
 
 ## 小节清单
@@ -24,7 +24,7 @@ ch03/
 |---|---|---|
 |3.1|学习与 loss：怎样判断模型变好了|用第 2 章随机权重、另一组随机权重和均匀预测对比 7 对上的平均 loss；从“概率越低惩罚越大、取对数防下溢、取平均可比”引入 $-\log p$；只定义目标，不训练|
 |3.2|梯度、链式法则与有限差分|先从输出层单个偏置的试探找方向，再引入导数/偏导数/梯度、链式法则、中心差分与 float64；从初始权重训练输出 Linear 200 步，保存 `stage2`|
-|3.3|Parameter：值、梯度与清零|`value`/`grad`/`zero_grad`/`numel`；梯度累加与清零；从 `stage2` 包装同一组参数再训练，证明曲线不变|
+|3.3|Parameter：值、梯度与清零|`value`/`grad`/`zero_grad`/`numel`；梯度累加与清零；从 `stage2` 包装同一组参数继续训练 200 步，并证明与裸张量对照一致|
 |3.4|Linear 与 Embedding：梯度怎样累加到参数|`dX`/`dW`/`db`；批次展平；重复 token 的 `index_add_`；从 `stage2` 开始训练 Embedding + 两个 Linear|
 |3.5|LayerNorm 的反向|均值/方差耦合、两个修正项、`dgain`/`dbias`；从 `stage2` 插入 LayerNorm 并训练|
 |3.6|GELU：从 tanh 近似到精确式|精确 `erf` 形式与导数；与第 1 章 tanh 近似的输出差异；从 `stage2` 插入 GELU 并训练|
@@ -71,7 +71,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 |---|---|---|---|---|---|---|
 |3.1|第 2 章初始权重|`TinyGPT`（12,928 参数）|不训练|0|—|`loss-curve-3.1`、`loss-3.1`、`architecture-3.1`（评估）|
 |3.2|初始 toy stack|`Embedding → Linear(16,32) → Linear(32,512)`|只训练输出 Linear；E/W1 冻结|200|`stage2`|`architecture-3.2`、`loss-3.2`|
-|3.3|`stage2`|同上|只训练输出 Linear；`Parameter` 包装|200|`stage3`|`architecture-3.3`、`loss-3.3`|
+|3.3|`stage2`|同上|只训练输出 Linear；`Parameter` 包装|200|`stage3`|`architecture-3.3`、`loss-3.3`；loss `3.251→2.237`|
 |3.4|`stage2`|同上|Embedding + 两个 Linear 全部可训练|200|`stage4`|`architecture-3.4`、`loss-3.4`|
 |3.5|`stage2`|插入 `LayerNorm(16)`|Embedding + LN + 两个 Linear|200|`stage5`|`architecture-3.5`、`loss-3.5`|
 |3.6|`stage2`|插入 `GELU`|同 3.5；GELU 无参数|200|`stage6`|`architecture-3.6`、`loss-3.6`|
@@ -90,9 +90,9 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 
 排除 `1→366` 与 `1→365`：toy stack 只看最后一个 token，两对同一个输入 `1` 却要不同目标，无法同时拟合；这正说明真实模型需要上下文/注意力（第 4 章）。
 
-**训练协议**：全批量 7 对；平均交叉熵；固定步长 0.1；最小 SGD（`p.value -= lr * p.grad`，`zero_grad`）；3.2–3.7 各 200 步，3.8 400 步；固定 seed 7；若 0.1 的曲线发散，整体调小步长并在所有节保持一致。3.2–3.6 的 stage 训练用一个临时的、未做数值稳定优化的平均交叉熵（只用于小 logits）；3.7 换成 `losses.softmax_cross_entropy`，并用测试证明两者数值一致。优化器/训练循环的正式实现仍在第 5、6 章；这里的 SGD 是 stage 检查用的教学脚手架。
+**训练协议**：全批量 7 对；平均交叉熵；固定步长 0.1；3.2 的循环把梯度留在局部变量，3.3 起累加到 `Parameter.grad` 并在每步 `zero_grad`；最小 SGD（`p.value -= lr * p.grad`）；3.2–3.7 各 200 步，3.8 400 步；固定 seed 7；若 0.1 的曲线发散，整体调小步长并在所有节保持一致。3.2–3.6 的 stage 训练用一个临时的、未做数值稳定优化的平均交叉熵（只用于小 logits）；3.7 换成 `losses.softmax_cross_entropy`，并用测试证明两者数值一致。优化器/训练循环的正式实现仍在第 5、6 章；这里的 SGD 是 stage 检查用的教学脚手架。
 
-**为什么从 `stage2` 开始**：这样 3.3–3.8 的损失曲线都以同一组权重为起点，便于比较“本节新增的参数/结构带来了什么”，而不是把前面所有节的训练累积在一起。真正的续训在第 10 章。`train_stage.py` 当前用 `--checkpoint` 指定 `stage2.pt` 的路径；当前只实现 stage 2，3.3–3.8 会沿用这个 checkpoint 约定。
+**为什么从 `stage2` 开始**：这样 3.3–3.8 的损失曲线都以同一组权重为起点，便于比较“本节新增的参数/结构带来了什么”，而不是把前面所有节的训练累积在一起。真正的续训在第 10 章。`train_stage.py` 当前实现 stage 2/3：`--stage 2` 产生 `stage2.pt`，`--stage 3` 用 `--from-checkpoint` 读取 `stage2.pt`、用 `--checkpoint` 指定输出；3.4–3.8 会沿用这个约定。
 
 ### 管线随小节增长
 
@@ -100,7 +100,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 |---|---|---|
 |3.1|第 2 章随机权重评估；$-\log p$；平均 loss；标量目标|seed 7 `6.247080`、seed 1 `6.226605`、均匀 `6.238325`；`loss-curve-3.1`/`loss-3.1`/`architecture-3.1`|
 |3.2|导数/链式法则/有限差分；toy stack 输出层训练|解析/数值对照；`stage2` 的 200 步 loss `6.238472→3.250809`；`architecture-3.2`/`loss-3.2`|
-|3.3|`Parameter`；同架构再训练|`stage3` 曲线与不包 `Parameter` 的对照一致；`architecture-3.3`/`loss-3.3`|
+|3.3|`Parameter`；同架构再训练|`stage3` 从 `3.250809` 继续到 `2.236750`；20 步裸张量对照在 `1e-9` 内一致（测试用 3 步小 checkpoint，仅验证运算一致）；`architecture-3.3`/`loss-3.3`|
 |3.4|通用 Linear/Embedding 反向；全部参数可训练|`stage4` 曲线；`architecture-3.4`/`loss-3.4`|
 |3.5|插入 LayerNorm|`stage5` 曲线（插入后第 0 步可能跳变）；`architecture-3.5`/`loss-3.5`|
 |3.6|插入 GELU|`stage6` 曲线；`architecture-3.6`/`loss-3.6`|
@@ -131,7 +131,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 - 新增：`losses.py` 的 `softmax_cross_entropy` 空壳；`gradcheck.py` 的完整 `finite_difference`/`relative_error`；`layers.py` 的 `backward` 空壳；`scripts/train_stage.py` 的 stage 2–8 空壳；`scripts/loss_report.py` 的空壳；`scripts/render_stage_figures.py` 的空壳；`tests/test_manual_gradients.py` 的 3 个红测试；`README.md`。
 - `parameters.py` 已有 `Parameter` 空壳（第 1 章保留），把占位错误信息改成 `TODO 3.3`；本章补上 `value`/`grad`/`zero_grad`/`numel`。
 
-`ch03/end/` 最终是本章完成态；3.1 已完成，3.2–3.8 按下面的清单继续补：
+`ch03/end/` 最终是本章完成态；3.1–3.3 已完成，3.4–3.8 按下面的清单继续补：
 
 - 实现 `parameters.py`、`layers.py` 的四个 `backward`、`losses.py` 的稳定 softmax 交叉熵；
 - 把 `Linear`、`Embedding`、`LayerNorm` 的权重/增益/偏置包成 `Parameter`，`forward` 改用 `.value`；
@@ -161,10 +161,10 @@ uv run pytest -q
 ```
 
 - `train_stage.py --stage N` 只使用第 N 节已有的组件；3.1 用 `loss_report.py`，不训练；3.2 从初始 toy stack 权重训练；3.3–3.8 将加载 `stage2`。
-- stage 2 写 `metrics-stage-2.jsonl` 和 `stage2.pt`；`render_stage_figures.py --stage 1` 生成 3.1 的函数曲线和评估图，`--stage 2` 读取 metrics 生成 stage 2 的 architecture/loss 图。
+- stage 2 写 `metrics-stage-2.jsonl`/`stage2.pt`，stage 3 写 `metrics-stage-3.jsonl`/`stage3.pt`；`render_stage_figures.py --stage 1` 生成 3.1 的函数曲线和评估图，`--stage 2/3` 读取对应 metrics 生成 stage 图和机制图。
 - 3.8 不新增 stage 7 之外的机制，复用 stage 7 的模型并延长到 400 步。
 - 每节正文末尾贴 stage N 的实际输出（loss 曲线起点/终点、最终权重或参数计数）；数字一律来自实际运行。
-- `scripts/show_gradients.py --stage 2` 已实现；它不负责训练，只打印解析/数值对照、步长表和形状。后续机制节按需扩展。
+- `scripts/show_gradients.py --stage 2/3` 已实现；它不负责训练，只打印解析/数值对照、步长表、`Parameter` 生命周期、前向等价和参数量。后续机制节按需扩展。
 
 ## 图与架构
 
@@ -256,7 +256,7 @@ uv run pytest -q
 
 - [x] 3.1 学习与 loss：怎样判断模型变好了
 - [x] 3.2 梯度、链式法则与有限差分
-- [ ] 3.3 Parameter：值、梯度与清零
+- [x] 3.3 Parameter：值、梯度与清零
 - [ ] 3.4 Linear 与 Embedding：梯度怎样累加到参数
 - [ ] 3.5 LayerNorm 的反向
 - [ ] 3.6 GELU：从 tanh 近似到精确式

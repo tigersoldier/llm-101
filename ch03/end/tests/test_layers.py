@@ -14,13 +14,13 @@ def test_embedding_shapes_and_lookup() -> None:
     outputs = embedding.forward(ids)
 
     assert outputs.shape == (3, 4)
-    torch.testing.assert_close(outputs[2], embedding.weight[3])
+    torch.testing.assert_close(outputs[2], embedding.weight.value[3])
 
 
 def test_embedding_weight_shape() -> None:
     embedding = Embedding(68, 16)
 
-    assert embedding.weight.shape == (68, 16)
+    assert embedding.weight.value.shape == (68, 16)
 
 
 def test_embedding_rejects_float_indices() -> None:
@@ -52,8 +52,8 @@ def test_layer_norm_normalizes_last_dim() -> None:
 
 def test_layer_norm_gain_and_bias() -> None:
     layer_norm = LayerNorm(16)
-    layer_norm.gain = torch.full((16,), 2.0)
-    layer_norm.bias = torch.full((16,), 1.0)
+    layer_norm.gain.value = torch.full((16,), 2.0)
+    layer_norm.bias.value = torch.full((16,), 1.0)
     inputs = torch.randn(3, 16, generator=torch.Generator().manual_seed(2))
 
     outputs = layer_norm.forward(inputs)
@@ -106,12 +106,14 @@ def test_linear_shapes_and_values() -> None:
     outputs = linear.forward(inputs)
 
     assert outputs.shape == (4, 2)
-    torch.testing.assert_close(outputs, inputs @ linear.weight + linear.bias)
+    torch.testing.assert_close(
+        outputs, inputs @ linear.weight.value + linear.bias.value
+    )
 
 
 def test_linear_bias_and_last_dim_check() -> None:
     linear = Linear(3, 2)
-    linear.bias = torch.tensor([1.0, -1.0])
+    linear.bias.value = torch.tensor([1.0, -1.0])
 
     outputs = linear.forward(torch.zeros(1, 3))
 

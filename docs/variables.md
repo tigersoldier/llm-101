@@ -89,7 +89,6 @@ $M$ 是“新增的 token 数”，不是“调用合并的次数”：如果两
 |$h$|中心差分步长；在导数定义里是极限变量|$10^{-6}$（误差表也取 $10^{-2}$、$10^{-9}$）|`finite_difference(..., h=...)`|[3.2](course/ch03/3.2.md)|
 |$dY$|上游梯度|与 $Y$ 同形状|`grad_output`、`dY`|[3.2](course/ch03/3.2.md)|
 |$\alpha$|固定步长（学习率）|0.1|`step_size`|[3.2](course/ch03/3.2.md)|
-
 |$dW$|`Linear` 权重的梯度|与 $W$ 同形状|`dW`、`analytic_weight`、`grad_weight`|[3.2](course/ch03/3.2.md)|
 |$db$|`Linear` 偏置的梯度|与 $b$ 同形状|`db`、`analytic_bias`、`grad_bias`|[3.2](course/ch03/3.2.md)|
 |$dX$|`Linear` 输入的梯度|与 $X$ 同形状|`dX`、`analytic_input`|[3.2](course/ch03/3.2.md)|
@@ -99,3 +98,14 @@ $M$ 是“新增的 token 数”，不是“调用合并的次数”：如果两
 |$W_{\text{out}}$|stage 2 的输出层权重|形状 `[32, 512]`|`model.output.weight`|[3.2](course/ch03/3.2.md)|
 
 $h$ 在导数定义里趋于 0，在有限差分里取固定的 $10^{-6}$；它不是第 1 章 LayerNorm 分母里的 `eps`，也不是 1.4 节的位置向量 $h_t$ 或 1.6 节的头数 $H$。3.2 的梯度步长是 $\alpha$；$N_t$ 仍是 3.1 节的 7 个目标 token。$G$、$O$ 只用于 stage 2，避免与第 1 章的 $Z$ 和 1.3 节的 $o$ 混用。第 2 章的 $N$ 仍是 tokenizer 符号总数。
+
+
+## 第 3 章 3.3 的对象与字段
+
+|名称|含义|形状/取值|代码名|首次出现|
+|---|---|---|---|---|
+|`Parameter`|参数容器|保存一份 `value` 和一份同形状 `grad`|`Parameter`|[3.3](course/ch03/3.3.md)|
+|`value`|参数值|与参数本身同形状|`parameter.value`|[3.3](course/ch03/3.3.md)|
+|`grad`|梯度缓冲|与 `value` 同形状，初始全零|`parameter.grad`|[3.3](course/ch03/3.3.md)|
+|`zero_grad()`|清零方法|把 `grad` 原地清零，返回 `None`|`parameter.zero_grad()`|[3.3](course/ch03/3.3.md)|
+|`numel()`|元素个数|`value.numel()` 的整数结果|`parameter.numel()`|[3.3](course/ch03/3.3.md)|

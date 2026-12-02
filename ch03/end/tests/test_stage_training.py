@@ -1,4 +1,4 @@
-"""Tests for the section 3.2 stage-2 training example."""
+"""Tests for the section 3.2/3.3 stage training examples."""
 
 from __future__ import annotations
 
@@ -7,11 +7,13 @@ from pathlib import Path
 
 import pytest
 import torch
+
 from llm101.next_token import NEXT_TOKEN_PAIRS, pair_tensors
 from llm101.stage2 import (
     ToyStack,
     load_checkpoint,
     save_checkpoint,
+    train_stage_three,
     train_stage_two,
 )
 from llm101.stage2 import (
@@ -37,18 +39,20 @@ def test_stage2_initial_loss_and_counts() -> None:
 def test_stage2_training_freezes_embedding_and_hidden_layer() -> None:
     """Only the output Linear changes; the two frozen layers stay identical."""
     model = ToyStack(seed=7)
-    embedding_before = model.embedding.weight.clone()
-    hidden_weight_before = model.hidden.weight.clone()
-    hidden_bias_before = model.hidden.bias.clone()
-    output_before = model.output.weight.clone()
+    embedding_before = model.embedding.weight.value.clone()
+    hidden_weight_before = model.hidden.weight.value.clone()
+    hidden_bias_before = model.hidden.bias.value.clone()
+    output_before = model.output.weight.value.clone()
 
     model, history = train_stage_two(steps=20, step_size=0.1)
 
     assert history[-1].mean_loss < history[0].mean_loss
-    assert torch.equal(model.embedding.weight, embedding_before)
-    assert torch.equal(model.hidden.weight, hidden_weight_before)
-    assert torch.equal(model.hidden.bias, hidden_bias_before)
-    assert not torch.equal(model.output.weight, output_before)
+    assert torch.equal(model.embedding.weight.value, embedding_before)
+    assert torch.equal(model.hidden.weight.value, hidden_weight_before)
+    assert torch.equal(model.hidden.bias.value, hidden_bias_before)
+    assert not torch.equal(model.output.weight.value, output_before)
+    assert torch.count_nonzero(model.output.weight.grad) == 0
+    assert torch.count_nonzero(model.output.bias.grad) == 0
 
 
 def test_stage2_bias_probe_and_final_loss() -> None:
@@ -57,10 +61,10 @@ def test_stage2_bias_probe_and_final_loss() -> None:
     inputs, targets = pair_tensors()
 
     def loss_at(delta: float) -> float:
-        original = float(model.output.bias[0].item())
-        model.output.bias[0] = original + delta
+        original = float(model.output.bias.value[0].item())
+        model.output.bias.value[0] = original + delta
         loss, _ = stage2_mean_cross_entropy(model.forward(inputs), targets)
-        model.output.bias[0] = original
+        model.output.bias.value[0] = original
         return float(loss.item())
 
     minus = loss_at(-0.1)
@@ -92,6 +96,88 @@ def test_stage2_checkpoint_round_trip(tmp_path: Path) -> None:
     torch.testing.assert_close(restored.forward(inputs), model.forward(inputs))
     assert metadata == {"step": 3, "step_size": 0.1, "seed": 7}
     assert history[-1].step == 3
+
+
+def _raw_output_layer_losses(
+    checkpoint: Path, *, steps: int, step_size: float
+) -> list[float]:
+    """Train a raw-tensor copy of the output layer as a control."""
+    model, _ = load_checkpoint(checkpoint)
+    inputs, targets = pair_tensors()
+    hidden = model.hidden_activations(inputs)
+    weight = model.output.weight.value.clone()
+    bias = model.output.bias.value.clone()
+    losses: list[float] = []
+    for step in range(steps + 1):
+        logits = hidden @ weight + bias
+        loss, grad_logits = stage2_mean_cross_entropy(logits, targets)
+        losses.append(float(loss.item()))
+        if step == steps:
+            break
+        weight -= step_size * (hidden.T @ grad_logits)
+        bias -= step_size * grad_logits.sum(dim=0)
+    return losses
+
+
+def test_stage3_matches_raw_tensor_control(tmp_path: Path) -> None:
+    """Parameter wrappers do not change the output-layer training numbers."""
+    stage2_model, _ = train_stage_two(steps=3, step_size=0.1)
+    stage2_path = tmp_path / "stage2.pt"
+    save_checkpoint(
+        stage2_path,
+        stage2_model,
+        step=3,
+        step_size=0.1,
+        seed=7,
+        stage=2,
+    )
+
+    raw_losses = _raw_output_layer_losses(stage2_path, steps=20, step_size=0.1)
+    _, history = train_stage_three(checkpoint=stage2_path, steps=20, step_size=0.1)
+
+    assert [record.mean_loss for record in history] == pytest.approx(
+        raw_losses, abs=1e-9
+    )
+
+
+def test_stage3_starts_from_stage2_and_saves(tmp_path: Path) -> None:
+    """Stage 3 starts at stage2's final loss and saves a stage-3 checkpoint."""
+    stage2_model, stage2_history = train_stage_two(steps=3, step_size=0.1)
+    stage2_path = tmp_path / "stage2.pt"
+    save_checkpoint(
+        stage2_path,
+        stage2_model,
+        step=3,
+        step_size=0.1,
+        seed=7,
+        stage=2,
+    )
+
+    stage3_model, stage3_history = train_stage_three(
+        checkpoint=stage2_path,
+        steps=3,
+        step_size=0.1,
+    )
+
+    assert stage3_history[0].mean_loss == pytest.approx(
+        stage2_history[-1].mean_loss, abs=1e-6
+    )
+    assert stage3_history[-1].mean_loss < stage3_history[0].mean_loss
+    assert torch.count_nonzero(stage3_model.output.weight.grad) > 0
+    assert torch.count_nonzero(stage3_model.output.bias.grad) > 0
+    stage3_path = tmp_path / "stage3.pt"
+    save_checkpoint(
+        stage3_path,
+        stage3_model,
+        step=3,
+        step_size=0.1,
+        seed=7,
+        stage=3,
+    )
+    restored, metadata = load_checkpoint(stage3_path, expected_stage=3)
+    inputs, _ = pair_tensors()
+    torch.testing.assert_close(restored.forward(inputs), stage3_model.forward(inputs))
+    assert metadata["step"] == 3
 
 
 def test_stage2_rejects_invalid_inputs() -> None:

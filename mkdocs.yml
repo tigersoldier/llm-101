@@ -62,6 +62,7 @@ nav:
       - 第 3 章 参数、层与手写梯度: course/ch03/index.md
       - 3.1 学习与 loss：怎样判断模型变好了: course/ch03/3.1.md
       - 3.2 梯度、链式法则与有限差分: course/ch03/3.2.md
+      - 3.3 Parameter：值、梯度与清零: course/ch03/3.3.md
   - 第 4 章 注意力、block 与整模型反向:
       - 第 4 章 注意力、block 与整模型反向: course/ch04/index.md
   - 第 5 章 优化器:

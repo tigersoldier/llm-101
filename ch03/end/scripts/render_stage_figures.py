@@ -15,6 +15,7 @@ from llm101.stage2 import Stage2Metrics
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY_ROOT = PROJECT_ROOT.parents[1]
 DEFAULT_STAGE2_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-2.jsonl"
+DEFAULT_STAGE3_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-3.jsonl"
 DEFAULT_OUTPUT_DIR = REPOSITORY_ROOT / "docs" / "assets" / "ch03"
 
 INK = "#1f2937"
@@ -144,13 +145,18 @@ def load_stage2_metrics(path: Path) -> list[Stage2Metrics]:
     return records
 
 
-def render_architecture_stage2(metrics: list[Stage2Metrics], path: Path) -> None:
+def render_architecture_stage2(
+    metrics: list[Stage2Metrics], path: Path, *, stage: int = 2
+) -> None:
     """Draw the toy stack and mark the output layer as the only trained one."""
     if not metrics:
         raise ValueError("metrics must not be empty")
-    content: list[str] = [
-        _text(CENTER_X, 42, "3.2 的 toy stack：只训练输出层", size=24, weight="bold")
-    ]
+    title = (
+        "3.2 的 toy stack：只训练输出层"
+        if stage == 2
+        else "3.3 的 toy stack：用 Parameter 包装，仍只训练输出层"
+    )
+    content: list[str] = [_text(CENTER_X, 42, title, size=24, weight="bold")]
 
     top = 78.0
     height = _frame_height([19], [])
@@ -252,11 +258,16 @@ def render_architecture_stage2(metrics: list[Stage2Metrics], path: Path) -> None
     path.write_text(_svg(860, canvas_height, content), encoding="utf-8")
 
 
-def render_loss_stage2(metrics: list[Stage2Metrics], path: Path) -> None:
-    """Draw the mean cross-entropy curve for the 200 stage-2 steps."""
+def render_loss_stage2(
+    metrics: list[Stage2Metrics],
+    path: Path,
+    *,
+    stage: int = 2,
+    max_loss: float = 6.5,
+) -> None:
+    """Draw the mean cross-entropy curve for a stage run."""
     left, right, top, bottom = 110.0, 820.0, 84.0, 440.0
     max_step = max(record.step for record in metrics)
-    max_loss = 6.5
     plot_width = right - left
     plot_height = bottom - top
     center_x = (left + right) / 2
@@ -271,13 +282,13 @@ def render_loss_stage2(metrics: list[Stage2Metrics], path: Path) -> None:
         _text(
             center_x,
             38,
-            "toy stack 输出层 200 步训练的平均交叉熵",
+            f"stage {stage} 输出层 200 步训练的平均交叉熵",
             size=24,
             weight="bold",
         ),
         _text(820, 68, "蓝线：平均交叉熵", size=15, fill=MUTED, anchor="end"),
     ]
-    for loss in (0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0):
+    for loss in range(int(max_loss) + 1):
         y = y_of(loss)
         content.append(_line(left, y, right, y, color="#e2e8f0", width=1.0))
         content.append(
@@ -327,6 +338,59 @@ def render_loss_stage2(metrics: list[Stage2Metrics], path: Path) -> None:
         ]
     )
     path.write_text(_svg(900, 540, content), encoding="utf-8")
+
+
+def render_parameter(path: Path) -> None:
+    """Draw the Parameter value/grad container and its two operations."""
+    content: list[str] = [
+        _text(280, 34, "Parameter：value 和 grad 一起保存", size=22, weight="bold"),
+        _text(280, 60, "value 是参数值；grad 是同形状的梯度缓冲", size=15, fill=MUTED),
+        _text(145, 96, "value [2, 2]", size=16, fill=BLUE, weight="bold"),
+        _text(415, 96, "grad [2, 2]", size=16, fill=ORANGE, weight="bold"),
+    ]
+    content.append(
+        _matrix_cells(
+            81,
+            108,
+            [["1", "2"], ["3", "4"]],
+            cell_width=64,
+            cell_height=52,
+            fill="#eff6ff",
+            stroke=BLUE,
+            text_fill=BLUE,
+            size=18,
+        )
+    )
+    content.append(
+        _matrix_cells(
+            351,
+            108,
+            [["0", "0"], ["0", "0"]],
+            cell_width=64,
+            cell_height=52,
+            fill="#fff7ed",
+            stroke=ORANGE,
+            text_fill=ORANGE,
+            size=18,
+        )
+    )
+    content.extend(
+        [
+            _text(280, 145, "同形状", size=14, fill=MUTED),
+            _line(209, 160, 351, 160, color=MUTED, width=1.5, marker=True),
+            _text(415, 262, "zero_grad() 把 grad 清零", size=14, fill=ORANGE),
+            _text(280, 304, "反向传播：grad += 本轮的 ∂L/∂value", size=16, fill=ORANGE),
+            _text(
+                280,
+                334,
+                "每轮反传前先 zero_grad()，再累加多条路径的梯度",
+                size=14,
+                fill=MUTED,
+            ),
+            _text(280, 358, "value 本身不被 zero_grad() 修改", size=14, fill=MUTED),
+        ]
+    )
+    path.write_text(_svg(560, 382, content), encoding="utf-8")
 
 
 def render_derivative_slope(path: Path) -> None:
@@ -1356,9 +1420,16 @@ def main() -> None:
         render_gradient_slope(args.output_dir / "02-gradient-slope.svg")
         render_chain_rule(args.output_dir / "03-chain-rule.svg")
         render_autograd_graph(args.output_dir / "04-autograd-graph.svg")
+    elif args.stage == 3:
+        metrics3 = load_stage2_metrics(args.metrics or DEFAULT_STAGE3_METRICS)
+        architecture = args.output_dir / "architecture-3.3.svg"
+        loss = args.output_dir / "loss-3.3.svg"
+        render_architecture_stage2(metrics3, architecture, stage=3)
+        render_loss_stage2(metrics3, loss, stage=3, max_loss=3.5)
+        render_parameter(args.output_dir / "05-parameter.svg")
     else:
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only the section 3.1/3.2 figures are implemented"
+            f"TODO 3.{args.stage}: only the section 3.1/3.2/3.3 figures are implemented"
         )
     print(f"architecture: {architecture}")
     print(f"loss: {loss}")

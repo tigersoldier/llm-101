@@ -6,6 +6,8 @@ import math
 
 import torch
 
+from llm101.parameters import Parameter
+
 
 class Linear:
     """y = x W + b."""
@@ -22,16 +24,20 @@ class Linear:
             raise ValueError("linear dimensions must be positive")
         self.in_features = in_features
         self.out_features = out_features
-        self.weight = (
+        self.weight = Parameter(
             torch.randn(in_features, out_features, generator=generator, dtype=dtype)
             * 0.02
         )
-        self.bias = torch.zeros(out_features, dtype=dtype)
+        self.bias = Parameter(torch.zeros(out_features, dtype=dtype))
 
     def forward(self, inputs: torch.Tensor) -> torch.Tensor:
         if inputs.shape[-1] != self.in_features:
             raise ValueError("last dimension does not match in_features")
-        return inputs @ self.weight + self.bias
+        return inputs @ self.weight.value + self.bias.value
+
+    def parameters(self) -> tuple[Parameter, ...]:
+        """Return the weight and bias holders."""
+        return (self.weight, self.bias)
 
     def backward(self, grad_output: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO 3.4: Linear backward")
@@ -54,7 +60,7 @@ class Embedding:
             torch.randn(num_embeddings, embedding_dim, generator=generator, dtype=dtype)
             * 0.02
         )
-        self.weight = initial
+        self.weight = Parameter(initial)
         self.num_embeddings = num_embeddings
         self.embedding_dim = embedding_dim
 
@@ -66,7 +72,11 @@ class Embedding:
             or bool((token_ids >= self.num_embeddings).any())
         ):
             raise IndexError("embedding index is outside the vocabulary")
-        return self.weight[token_ids]
+        return self.weight.value[token_ids]
+
+    def parameters(self) -> tuple[Parameter, ...]:
+        """Return the embedding table holder."""
+        return (self.weight,)
 
     def backward(self, grad_output: torch.Tensor) -> None:
         raise NotImplementedError("TODO 3.4: Embedding backward")
@@ -86,8 +96,8 @@ class LayerNorm:
             raise ValueError("normalized_shape must be positive")
         self.normalized_shape = normalized_shape
         self.eps = eps
-        self.gain = torch.ones(normalized_shape, dtype=dtype)
-        self.bias = torch.zeros(normalized_shape, dtype=dtype)
+        self.gain = Parameter(torch.ones(normalized_shape, dtype=dtype))
+        self.bias = Parameter(torch.zeros(normalized_shape, dtype=dtype))
 
     def forward(self, inputs: torch.Tensor) -> torch.Tensor:
         if inputs.shape[-1] != self.normalized_shape:
@@ -95,7 +105,11 @@ class LayerNorm:
         mean = inputs.mean(dim=-1, keepdim=True)
         variance = inputs.var(dim=-1, unbiased=False, keepdim=True)
         normalized = (inputs - mean) / torch.sqrt(variance + self.eps)
-        return normalized * self.gain + self.bias
+        return normalized * self.gain.value + self.bias.value
+
+    def parameters(self) -> tuple[Parameter, ...]:
+        """Return the gain and bias holders."""
+        return (self.gain, self.bias)
 
     def backward(self, grad_output: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO 3.5: LayerNorm backward")

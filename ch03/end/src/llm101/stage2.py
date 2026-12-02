@@ -1,8 +1,8 @@
-"""Section 3.2: train the output layer of the toy stack on 7 next-token pairs.
+"""Sections 3.2/3.3: train the output layer of the toy stack on 7 next-token pairs.
 
 The toy stack is deliberately tiny and only sees the last token. ``stage2`` is
-the shared starting point for sections 3.3-3.8; it stays on raw tensors until
-3.3 introduces ``Parameter``.
+the shared starting point for sections 3.3-3.8; section 3.3 adds a loop that
+accumulates via ``Parameter.grad`` without changing the training math.
 """
 
 from __future__ import annotations
@@ -95,27 +95,32 @@ def mean_cross_entropy(
     return loss, gradient
 
 
-def train_stage_two(
+def _output_gradients(
+    model: ToyStack, inputs: torch.Tensor, targets: torch.Tensor
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Return the loss and the output layer's local weight/bias gradients."""
+    logits = model.forward(inputs)
+    loss, grad_logits = mean_cross_entropy(logits, targets)
+    activations = model.hidden_activations(inputs)
+    return loss, activations.T @ grad_logits, grad_logits.sum(dim=0)
+
+
+def _train_output_layer(
+    model: ToyStack,
     *,
-    steps: int = DEFAULT_STEPS,
-    step_size: float = DEFAULT_STEP_SIZE,
-    seed: int = SEED,
-) -> tuple[ToyStack, list[Stage2Metrics]]:
-    """Train only the output Linear layer and return the model and history."""
+    steps: int,
+    step_size: float,
+) -> list[Stage2Metrics]:
+    """Stage-2 loop: keep the output gradients in local variables."""
     if steps <= 0:
         raise ValueError("steps must be positive")
     if step_size <= 0.0:
         raise ValueError("step_size must be positive")
-    model = ToyStack(seed=seed)
     inputs, targets = pair_tensors()
     history: list[Stage2Metrics] = []
 
     for step in range(steps + 1):
-        logits = model.forward(inputs)
-        loss, grad_logits = mean_cross_entropy(logits, targets)
-        activations = model.hidden_activations(inputs)
-        grad_weight = activations.T @ grad_logits
-        grad_bias = grad_logits.sum(dim=0)
+        loss, grad_weight, grad_bias = _output_gradients(model, inputs, targets)
         grad_norm = torch.sqrt(grad_weight.square().sum() + grad_bias.square().sum())
         history.append(
             Stage2Metrics(
@@ -126,9 +131,71 @@ def train_stage_two(
         )
         if step == steps:
             break
-        model.output.weight -= step_size * grad_weight
-        model.output.bias -= step_size * grad_bias
+        model.output.weight.value -= step_size * grad_weight
+        model.output.bias.value -= step_size * grad_bias
 
+    return history
+
+
+def _train_output_layer_parameter(
+    model: ToyStack,
+    *,
+    steps: int,
+    step_size: float,
+) -> list[Stage2Metrics]:
+    """Stage-3 loop: accumulate into Parameter.grad and clear it each step."""
+    if steps <= 0:
+        raise ValueError("steps must be positive")
+    if step_size <= 0.0:
+        raise ValueError("step_size must be positive")
+    inputs, targets = pair_tensors()
+    history: list[Stage2Metrics] = []
+    weight = model.output.weight
+    bias = model.output.bias
+
+    for step in range(steps + 1):
+        loss, grad_weight, grad_bias = _output_gradients(model, inputs, targets)
+        weight.zero_grad()
+        bias.zero_grad()
+        weight.grad += grad_weight
+        bias.grad += grad_bias
+        grad_norm = torch.sqrt(weight.grad.square().sum() + bias.grad.square().sum())
+        history.append(
+            Stage2Metrics(
+                step=step,
+                mean_loss=float(loss.item()),
+                grad_norm=float(grad_norm.item()),
+            )
+        )
+        if step == steps:
+            break
+        weight.value -= step_size * weight.grad
+        bias.value -= step_size * bias.grad
+
+    return history
+
+
+def train_stage_two(
+    *,
+    steps: int = DEFAULT_STEPS,
+    step_size: float = DEFAULT_STEP_SIZE,
+    seed: int = SEED,
+) -> tuple[ToyStack, list[Stage2Metrics]]:
+    """Train only the output Linear layer from a fresh toy stack."""
+    model = ToyStack(seed=seed)
+    history = _train_output_layer(model, steps=steps, step_size=step_size)
+    return model, history
+
+
+def train_stage_three(
+    *,
+    checkpoint: str | Path,
+    steps: int = DEFAULT_STEPS,
+    step_size: float = DEFAULT_STEP_SIZE,
+) -> tuple[ToyStack, list[Stage2Metrics]]:
+    """Load stage2 and retrain its output layer through Parameter buffers."""
+    model, _ = load_checkpoint(checkpoint)
+    history = _train_output_layer_parameter(model, steps=steps, step_size=step_size)
     return model, history
 
 
@@ -139,38 +206,43 @@ def save_checkpoint(
     step: int,
     step_size: float,
     seed: int,
+    stage: int = 2,
 ) -> None:
-    """Save the stage-2 tensors and the metadata needed to continue."""
+    """Save a stage checkpoint with the metadata needed to continue."""
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     torch.save(
         {
             "format_version": 1,
-            "stage": 2,
+            "stage": stage,
             "seed": seed,
             "step": step,
             "step_size": step_size,
-            "embedding": model.embedding.weight.clone(),
-            "hidden_weight": model.hidden.weight.clone(),
-            "hidden_bias": model.hidden.bias.clone(),
-            "output_weight": model.output.weight.clone(),
-            "output_bias": model.output.bias.clone(),
+            "embedding": model.embedding.weight.value.clone(),
+            "hidden_weight": model.hidden.weight.value.clone(),
+            "hidden_bias": model.hidden.bias.value.clone(),
+            "output_weight": model.output.weight.value.clone(),
+            "output_bias": model.output.bias.value.clone(),
         },
         target,
     )
 
 
-def load_checkpoint(path: str | Path) -> tuple[ToyStack, dict[str, float | int]]:
-    """Restore a stage-2 model and its metadata."""
+def load_checkpoint(
+    path: str | Path, *, expected_stage: int | None = 2
+) -> tuple[ToyStack, dict[str, float | int]]:
+    """Restore a toy-stack checkpoint and its metadata."""
     payload = torch.load(Path(path), map_location="cpu", weights_only=True)
-    if not isinstance(payload, dict) or payload.get("stage") != 2:
-        raise ValueError("not a stage-2 checkpoint")
+    if not isinstance(payload, dict):
+        raise TypeError("not a toy-stack checkpoint")
+    if expected_stage is not None and payload.get("stage") != expected_stage:
+        raise ValueError(f"not a stage-{expected_stage} checkpoint")
     model = ToyStack(seed=int(payload["seed"]))
-    model.embedding.weight.copy_(payload["embedding"])
-    model.hidden.weight.copy_(payload["hidden_weight"])
-    model.hidden.bias.copy_(payload["hidden_bias"])
-    model.output.weight.copy_(payload["output_weight"])
-    model.output.bias.copy_(payload["output_bias"])
+    model.embedding.weight.value.copy_(payload["embedding"])
+    model.hidden.weight.value.copy_(payload["hidden_weight"])
+    model.hidden.bias.value.copy_(payload["hidden_bias"])
+    model.output.weight.value.copy_(payload["output_weight"])
+    model.output.bias.value.copy_(payload["output_bias"])
     metadata = {
         "step": int(payload["step"]),
         "step_size": float(payload["step_size"]),

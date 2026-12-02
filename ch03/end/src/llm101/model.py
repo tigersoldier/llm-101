@@ -8,6 +8,7 @@ import torch
 
 from llm101.attention import MultiHeadSelfAttention
 from llm101.layers import GELU, Embedding, LayerNorm, Linear
+from llm101.parameters import Parameter
 
 
 @dataclass(frozen=True)
@@ -39,13 +40,8 @@ class MLP:
         hidden = self.gelu.forward(self.up.forward(inputs))
         return self.down.forward(hidden)
 
-    def parameters(self) -> tuple[torch.Tensor, ...]:
-        return (
-            self.up.weight,
-            self.up.bias,
-            self.down.weight,
-            self.down.bias,
-        )
+    def parameters(self) -> tuple[Parameter, ...]:
+        return self.up.parameters() + self.down.parameters()
 
 
 class TransformerBlock:
@@ -90,20 +86,14 @@ class TransformerBlock:
             "mlp": mlp_out,
         }
 
-    def parameters(self) -> tuple[torch.Tensor, ...]:
+    def parameters(self) -> tuple[Parameter, ...]:
         return (
-            self.norm1.gain,
-            self.norm1.bias,
-            self.attention.q_proj.weight,
-            self.attention.q_proj.bias,
-            self.attention.k_proj.weight,
-            self.attention.k_proj.bias,
-            self.attention.v_proj.weight,
-            self.attention.v_proj.bias,
-            self.attention.out_proj.weight,
-            self.attention.out_proj.bias,
-            self.norm2.gain,
-            self.norm2.bias,
+            *self.norm1.parameters(),
+            *self.attention.q_proj.parameters(),
+            *self.attention.k_proj.parameters(),
+            *self.attention.v_proj.parameters(),
+            *self.attention.out_proj.parameters(),
+            *self.norm2.parameters(),
             *self.mlp.parameters(),
         )
 
@@ -137,14 +127,14 @@ class TinyGPT:
         ]
         self.final_norm = LayerNorm(config.d_model, dtype=dtype)
 
-    def parameters(self) -> tuple[torch.Tensor, ...]:
+    def parameters(self) -> tuple[Parameter, ...]:
         parameters = [
-            self.token_embedding.weight,
-            self.position_embedding.weight,
+            *self.token_embedding.parameters(),
+            *self.position_embedding.parameters(),
         ]
         for block in self.blocks:
             parameters.extend(block.parameters())
-        parameters.extend((self.final_norm.gain, self.final_norm.bias))
+        parameters.extend(self.final_norm.parameters())
         return tuple(parameters)
 
     def forward(self, token_ids: torch.Tensor) -> torch.Tensor:
@@ -161,4 +151,4 @@ class TinyGPT:
         for block in self.blocks:
             hidden, _ = block.forward(hidden)
         hidden = self.final_norm.forward(hidden)
-        return hidden @ self.token_embedding.weight.transpose(-1, -2)
+        return hidden @ self.token_embedding.weight.value.transpose(-1, -2)

@@ -1,8 +1,7 @@
 """Train one chapter 3 stage and write its metrics.
 
-Section 3.1 only evaluates fixed weights and does not train; stage 2 trains the
-output Linear layer of the toy stack and produces the shared ``stage2``
-checkpoint.
+Stage 2 trains the output Linear of a fresh toy stack; stage 3 loads the
+stage-2 checkpoint and repeats the same training through Parameter wrappers.
 """
 
 from __future__ import annotations
@@ -11,6 +10,7 @@ import argparse
 from pathlib import Path
 
 import torch
+
 from llm101.next_token import NEXT_TOKEN_PAIRS
 from llm101.stage2 import (
     DEFAULT_STEP_SIZE,
@@ -18,6 +18,7 @@ from llm101.stage2 import (
     ToyStack,
     load_checkpoint,
     save_checkpoint,
+    train_stage_three,
     train_stage_two,
 )
 from llm101.stage2 import (
@@ -27,7 +28,9 @@ from llm101.stage2 import (
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_STAGE2_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-2.jsonl"
 DEFAULT_STAGE2_CHECKPOINT = PROJECT_ROOT / "artifacts" / "stages" / "stage2.pt"
-REPORT_STEPS_STAGE2 = (0, 1, 2, 5, 10, 20, 50, 100, 200)
+DEFAULT_STAGE3_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-3.jsonl"
+DEFAULT_STAGE3_CHECKPOINT = PROJECT_ROOT / "artifacts" / "stages" / "stage3.pt"
+REPORT_STEPS = (0, 1, 2, 5, 10, 20, 50, 100, 200)
 
 
 def _line(label: str, value: object) -> None:
@@ -40,6 +43,32 @@ def _display_path(path: Path) -> Path:
         return path.resolve().relative_to(PROJECT_ROOT)
     except ValueError:
         return path
+
+
+def _print_history(history: list[Stage2Metrics]) -> None:
+    print(f"{'step':>4}  {'mean loss':>12}  {'grad norm':>12}")
+    for step in REPORT_STEPS:
+        if step >= len(history):
+            continue
+        record = history[step]
+        print(f"{record.step:>4}  {record.mean_loss:>12.6f}  {record.grad_norm:>12.6f}")
+
+
+def _report_checkpoint(path: Path, model: ToyStack) -> None:
+    restored, metadata = load_checkpoint(path, expected_stage=metadata_stage(path))
+    check = float(restored.forward(_inputs()).mean().item())
+    expected = float(model.forward(_inputs()).mean().item())
+    _line("checkpoint", _display_path(path))
+    _line("reload match", abs(check - expected) < 1e-6)
+    _line("reload step", metadata["step"])
+
+
+def metadata_stage(path: Path) -> int:
+    """Read the stage number stored in a checkpoint without restoring the model."""
+    payload = torch.load(path, map_location="cpu", weights_only=True)
+    if not isinstance(payload, dict) or "stage" not in payload:
+        raise TypeError("not a toy-stack checkpoint")
+    return int(payload["stage"])
 
 
 def run_stage_two(
@@ -59,6 +88,7 @@ def run_stage_two(
         step=steps,
         step_size=step_size,
         seed=seed,
+        stage=2,
     )
     total, trainable = model.parameter_counts()
     initial = history[0]
@@ -74,21 +104,56 @@ def run_stage_two(
     _line("trainable layer", "Linear(32, 512)")
     _line("initial loss", f"{initial.mean_loss:.6f}")
     print()
-    print(f"{'step':>4}  {'mean loss':>12}  {'grad norm':>12}")
-    for step in REPORT_STEPS_STAGE2:
-        if step >= len(history):
-            continue
-        record = history[step]
-        print(f"{record.step:>4}  {record.mean_loss:>12.6f}  {record.grad_norm:>12.6f}")
+    _print_history(history)
     print()
     _line("final loss", f"{final.mean_loss:.6f}")
     _line("metrics", _display_path(metrics))
-    restored, metadata = load_checkpoint(checkpoint)
-    check = float(restored.forward(_inputs()).mean().item())
-    expected = float(model.forward(_inputs()).mean().item())
-    _line("checkpoint", _display_path(checkpoint))
-    _line("reload match", abs(check - expected) < 1e-6)
-    _line("reload step", metadata["step"])
+    _report_checkpoint(checkpoint, model)
+    return model, history
+
+
+def run_stage_three(
+    *,
+    from_checkpoint: Path,
+    steps: int,
+    step_size: float,
+    metrics: Path,
+    checkpoint: Path,
+) -> tuple[ToyStack, list[Stage2Metrics]]:
+    """Load stage2, train its output layer again, and save stage3."""
+    model, history = train_stage_three(
+        checkpoint=from_checkpoint,
+        steps=steps,
+        step_size=step_size,
+    )
+    write_stage2_metrics(history, metrics)
+    save_checkpoint(
+        checkpoint,
+        model,
+        step=steps,
+        step_size=step_size,
+        seed=7,
+        stage=3,
+    )
+    total, trainable = model.parameter_counts()
+    initial = history[0]
+    final = history[-1]
+    print(
+        f"stage 3 | Parameter-wrapped output layer | {steps} steps | "
+        f"{len(NEXT_TOKEN_PAIRS)} pairs"
+    )
+    _line("from checkpoint", _display_path(from_checkpoint))
+    _line("step size", step_size)
+    _line("total parameters", f"{total:,}")
+    _line("trainable parameters", f"{trainable:,}")
+    _line("frozen parameters", f"{total - trainable:,}")
+    _line("initial loss", f"{initial.mean_loss:.6f}")
+    print()
+    _print_history(history)
+    print()
+    _line("final loss", f"{final.mean_loss:.6f}")
+    _line("metrics", _display_path(metrics))
+    _report_checkpoint(checkpoint, model)
     return model, history
 
 
@@ -103,27 +168,41 @@ def main() -> None:
     parser.add_argument("--step-size", type=float, default=DEFAULT_STEP_SIZE)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--output", type=Path, default=None)
-    parser.add_argument("--checkpoint", type=Path, default=DEFAULT_STAGE2_CHECKPOINT)
+    parser.add_argument(
+        "--from-checkpoint", type=Path, default=DEFAULT_STAGE2_CHECKPOINT
+    )
+    parser.add_argument("--checkpoint", type=Path, default=None)
     args = parser.parse_args()
 
     if args.stage == 1:
         parser.error(
             "section 3.1 only evaluates fixed weights; run scripts/loss_report.py"
         )
-    if args.stage != 2:
-        raise NotImplementedError(f"TODO 3.{args.stage}: only stage 2 is implemented")
+    if args.stage not in (2, 3):
+        raise NotImplementedError(
+            f"TODO 3.{args.stage}: only stages 2 and 3 are implemented"
+        )
     if args.steps <= 0:
         parser.error("--steps must be positive")
     if args.step_size <= 0:
         parser.error("--step-size must be positive")
 
-    run_stage_two(
-        steps=args.steps,
-        step_size=args.step_size,
-        seed=args.seed,
-        metrics=args.output or DEFAULT_STAGE2_METRICS,
-        checkpoint=args.checkpoint,
-    )
+    if args.stage == 2:
+        run_stage_two(
+            steps=args.steps,
+            step_size=args.step_size,
+            seed=args.seed,
+            metrics=args.output or DEFAULT_STAGE2_METRICS,
+            checkpoint=args.checkpoint or DEFAULT_STAGE2_CHECKPOINT,
+        )
+    else:
+        run_stage_three(
+            from_checkpoint=args.from_checkpoint,
+            steps=args.steps,
+            step_size=args.step_size,
+            metrics=args.output or DEFAULT_STAGE3_METRICS,
+            checkpoint=args.checkpoint or DEFAULT_STAGE3_CHECKPOINT,
+        )
 
 
 if __name__ == "__main__":

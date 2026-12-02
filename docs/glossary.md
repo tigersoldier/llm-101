@@ -153,3 +153,8 @@
 |automatic differentiation|自动微分|沿计算图记录局部导数，再用链式法则反向累积|[3.2](course/ch03/3.2.md)|
 |reverse-mode AD|反向模式自动微分|从输出往输入累积 adjoint，是 PyTorch `backward()` 的核心|[3.2](course/ch03/3.2.md)|
 |adjoint|反向累积量、伴随|反向传播中某个中间量的梯度，例如 $dL/dc$|[3.2](course/ch03/3.2.md)|
+|Parameter|参数容器|保存 `value` 和同形状 `grad` 的手写对象；不接入 autograd，不是 `torch.nn.Parameter`|[3.3](course/ch03/3.3.md)|
+|value|参数值|`Parameter` 中可被 `forward` 读取、被更新修改的张量|[3.3](course/ch03/3.3.md)|
+|grad|梯度缓冲|与 `value` 同形状，累加 $\partial L/\partial \text{value}$|[3.3](course/ch03/3.3.md)|
+|zero_grad|梯度清零|在下一轮反向传播前，把 `grad` 原地清零|[3.3](course/ch03/3.3.md)|
+|numel|元素个数|返回 `value` 中标量元素的个数，用于参数量统计|[3.3](course/ch03/3.3.md)|

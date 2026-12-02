@@ -1,17 +1,21 @@
-"""Print the section 3.2 derivative, chain-rule and finite-difference checks."""
+"""Print the section 3.2 gradient checks and the section 3.3 Parameter checks."""
 
 from __future__ import annotations
 
 import argparse
 
 import torch
+
 from llm101.gradcheck import finite_difference, relative_error
+from llm101.layers import Embedding, LayerNorm, Linear
+from llm101.model import GPTConfig, TinyGPT
 from llm101.next_token import pair_tensors
+from llm101.parameters import Parameter
 from llm101.stage2 import ToyStack, mean_cross_entropy
 
 
 def _line(label: str, value: object) -> None:
-    print(f"{label:<28}{value}")
+    print(f"{label:<32}{value}")
 
 
 def _probe_loss(
@@ -21,10 +25,11 @@ def _probe_loss(
     delta: float,
 ) -> float:
     """Return the stage-2 loss after adding ``delta`` to output bias 0."""
-    original = float(model.output.bias[0].item())
-    model.output.bias[0] = original + delta
+    bias = model.output.bias
+    original = float(bias.value[0].item())
+    bias.value[0] = original + delta
     loss, _ = mean_cross_entropy(model.forward(inputs), targets)
-    model.output.bias[0] = original
+    bias.value[0] = original
     return float(loss.item())
 
 
@@ -110,21 +115,107 @@ def _tiny_linear() -> None:
         _line(f"max relative error {name}", f"{maximum:.3e}")
 
 
+def _parameter_lifecycle() -> None:
+    print("\nParameter lifecycle")
+    parameter = Parameter(torch.tensor([[1.0, 2.0], [3.0, 4.0]]))
+    _line("value", parameter.value.tolist())
+    _line("grad after construction", parameter.grad.tolist())
+    parameter.grad += torch.tensor([[1.0, 0.0], [0.0, 2.0]])
+    parameter.grad += torch.tensor([[0.0, 3.0], [4.0, 0.0]])
+    _line("grad after two additions", parameter.grad.tolist())
+    reference = parameter.grad
+    parameter.zero_grad()
+    _line("zero_grad keeps object", parameter.grad is reference)
+    _line("grad after zero_grad", parameter.grad.tolist())
+    _line("numel", parameter.numel())
+
+
+def _migration_check() -> None:
+    print("\nmigrated layers keep their forward values")
+    x = torch.tensor([[0.2, -0.4], [0.7, 0.3]], dtype=torch.float64)
+    linear = Linear(
+        2, 3, generator=torch.Generator().manual_seed(3), dtype=torch.float64
+    )
+    raw_linear = x @ linear.weight.value + linear.bias.value
+    layer_linear = linear.forward(x)
+    _line(
+        "Linear max abs difference",
+        f"{float((raw_linear - layer_linear).abs().max().item()):.3e}",
+    )
+
+    ids = torch.tensor([1, 2, 1], dtype=torch.long)
+    embedding = Embedding(5, 4, generator=torch.Generator().manual_seed(4))
+    raw_embedding = embedding.weight.value[ids]
+    layer_embedding = embedding.forward(ids)
+    _line(
+        "Embedding max abs difference",
+        f"{float((raw_embedding - layer_embedding).abs().max().item()):.3e}",
+    )
+
+    norm_x = torch.tensor([[0.2, -0.4, 0.7, 0.3], [1.1, 0.0, -0.2, 0.5]])
+    norm = LayerNorm(4)
+    raw_norm = (norm_x - norm_x.mean(dim=-1, keepdim=True)) / torch.sqrt(
+        norm_x.var(dim=-1, unbiased=False, keepdim=True) + norm.eps
+    )
+    raw_norm = raw_norm * norm.gain.value + norm.bias.value
+    layer_norm = norm.forward(norm_x)
+    _line(
+        "LayerNorm max abs difference",
+        f"{float((raw_norm - layer_norm).abs().max().item()):.3e}",
+    )
+
+
+def _parameter_counts() -> None:
+    print("\nparameter counts after migration")
+    small = GPTConfig(
+        vocab_size=68,
+        d_model=16,
+        n_layers=2,
+        n_heads=2,
+        d_ff=32,
+        max_seq_len=16,
+    )
+    full = GPTConfig(
+        vocab_size=512,
+        d_model=16,
+        n_layers=2,
+        n_heads=2,
+        d_ff=32,
+        max_seq_len=16,
+    )
+    for name, config in (("TinyGPT vocab 68", small), ("TinyGPT vocab 512", full)):
+        model = TinyGPT(config, generator=torch.Generator().manual_seed(7))
+        _line(name, f"{sum(parameter.numel() for parameter in model.parameters()):,}")
+    toy = ToyStack(seed=7)
+    toy_parameters = (
+        *toy.embedding.parameters(),
+        *toy.hidden.parameters(),
+        *toy.output.parameters(),
+    )
+    _line("toy stack", f"{sum(parameter.numel() for parameter in toy_parameters):,}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, default=2)
     args = parser.parse_args()
 
-    if args.stage != 2:
+    if args.stage == 2:
+        print("stage 2 | derivative, chain rule and finite differences")
+        _stage2_parameter_probe()
+        _scalar_derivative()
+        _chain_rule()
+        _step_sizes()
+        _tiny_linear()
+    elif args.stage == 3:
+        print("stage 3 | Parameter: value, grad and zero_grad")
+        _parameter_lifecycle()
+        _migration_check()
+        _parameter_counts()
+    else:
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only the stage-2 gradient checks are implemented"
+            f"TODO 3.{args.stage}: only stages 2 and 3 are implemented"
         )
-    print("stage 2 | derivative, chain rule and finite differences")
-    _stage2_parameter_probe()
-    _scalar_derivative()
-    _chain_rule()
-    _step_sizes()
-    _tiny_linear()
 
 
 if __name__ == "__main__":
