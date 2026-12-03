@@ -118,8 +118,8 @@
 |fertility|切分率|平均每个词或字符被切成多少 token；按字符计时是压缩率的倒数，按词计时统计单位不同|[2.6](course/ch02/2.6.md)|
 |regression test|回归测试|用固定输入和固定期望输出检查已有行为没有改变|[2.7](course/ch02/2.7.md)|
 |checkpoint|检查点|训练过程中保存的权重快照；换词表时形状必须匹配|[2.7](course/ch02/2.7.md)|
-|absolute tolerance|绝对容差|比较浮点结果时允许的绝对误差；本章回归用 `atol=1e-6`|[2.7](course/ch02/2.7.md)|
-|relative tolerance|相对容差|比较浮点结果时允许的相对误差；本章回归用 `rtol=0`，不做相对缩放|[2.7](course/ch02/2.7.md)|
+|absolute tolerance|绝对容差|比较浮点结果时允许的绝对误差，代码里写 `atol`；本章回归用 `atol=1e-6`|[2.7](course/ch02/2.7.md)|
+|relative tolerance|相对容差|比较浮点结果时允许的相对误差，代码里写 `rtol`；本章回归用 `rtol=0`，不做相对缩放|[2.7](course/ch02/2.7.md)|
 |next-token|下一个 token|根据前面的 token 预测下一个 token；3.1 用它构造 7 对评估数据，3.2 起的 toy stack 也用它|[3.1](course/ch03/3.1.md)|
 |training|训练|用数据调整参数，使训练数据上的平均损失变小；3.1 只给工作定义，不规定更新方法|[3.1](course/ch03/3.1.md)|
 |cross-entropy|交叉熵|正确目标的负对数概率；3.1 先用 $-\log p$ 的 7 对例子，3.7 推广到稳定的 512 类 softmax 交叉熵|[3.1](course/ch03/3.1.md)|
