@@ -1,7 +1,7 @@
 """Train one chapter 3 stage and write its metrics.
 
-Stage 2 trains the output Linear of a fresh toy stack; stage 3 loads the
-stage-2 checkpoint and repeats the same training through Parameter wrappers.
+Stage 2 trains the output Linear of a fresh toy stack; stage 3 repeats it
+through Parameter.grad; stage 4 trains every parameter through layer backward.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from llm101.stage2 import (
     ToyStack,
     load_checkpoint,
     save_checkpoint,
+    train_stage_four,
     train_stage_three,
     train_stage_two,
 )
@@ -30,6 +31,8 @@ DEFAULT_STAGE2_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-
 DEFAULT_STAGE2_CHECKPOINT = PROJECT_ROOT / "artifacts" / "stages" / "stage2.pt"
 DEFAULT_STAGE3_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-3.jsonl"
 DEFAULT_STAGE3_CHECKPOINT = PROJECT_ROOT / "artifacts" / "stages" / "stage3.pt"
+DEFAULT_STAGE4_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-4.jsonl"
+DEFAULT_STAGE4_CHECKPOINT = PROJECT_ROOT / "artifacts" / "stages" / "stage4.pt"
 REPORT_STEPS = (0, 1, 2, 5, 10, 20, 50, 100, 200)
 
 
@@ -157,6 +160,50 @@ def run_stage_three(
     return model, history
 
 
+def run_stage_four(
+    *,
+    from_checkpoint: Path,
+    steps: int,
+    step_size: float,
+    metrics: Path,
+    checkpoint: Path,
+) -> tuple[ToyStack, list[Stage2Metrics]]:
+    """Load stage2, train all parameters, and save stage4."""
+    model, history = train_stage_four(
+        checkpoint=from_checkpoint,
+        steps=steps,
+        step_size=step_size,
+    )
+    write_stage2_metrics(history, metrics)
+    save_checkpoint(
+        checkpoint,
+        model,
+        step=steps,
+        step_size=step_size,
+        seed=7,
+        stage=4,
+    )
+    total = sum(parameter.numel() for parameter in model.parameters())
+    initial = history[0]
+    final = history[-1]
+    print(
+        f"stage 4 | all parameters trainable | {steps} steps | {len(NEXT_TOKEN_PAIRS)} pairs"
+    )
+    _line("from checkpoint", _display_path(from_checkpoint))
+    _line("step size", step_size)
+    _line("total parameters", f"{total:,}")
+    _line("trainable parameters", f"{total:,}")
+    _line("frozen parameters", "0")
+    _line("initial loss", f"{initial.mean_loss:.6f}")
+    print()
+    _print_history(history)
+    print()
+    _line("final loss", f"{final.mean_loss:.6f}")
+    _line("metrics", _display_path(metrics))
+    _report_checkpoint(checkpoint, model)
+    return model, history
+
+
 def _inputs() -> torch.Tensor:
     return torch.tensor([pair[0] for pair in NEXT_TOKEN_PAIRS], dtype=torch.long)
 
@@ -178,9 +225,9 @@ def main() -> None:
         parser.error(
             "section 3.1 only evaluates fixed weights; run scripts/loss_report.py"
         )
-    if args.stage not in (2, 3):
+    if args.stage not in (2, 3, 4):
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only stages 2 and 3 are implemented"
+            f"TODO 3.{args.stage}: only stages 2, 3 and 4 are implemented"
         )
     if args.steps <= 0:
         parser.error("--steps must be positive")
@@ -195,13 +242,21 @@ def main() -> None:
             metrics=args.output or DEFAULT_STAGE2_METRICS,
             checkpoint=args.checkpoint or DEFAULT_STAGE2_CHECKPOINT,
         )
-    else:
+    elif args.stage == 3:
         run_stage_three(
             from_checkpoint=args.from_checkpoint,
             steps=args.steps,
             step_size=args.step_size,
             metrics=args.output or DEFAULT_STAGE3_METRICS,
             checkpoint=args.checkpoint or DEFAULT_STAGE3_CHECKPOINT,
+        )
+    else:
+        run_stage_four(
+            from_checkpoint=args.from_checkpoint,
+            steps=args.steps,
+            step_size=args.step_size,
+            metrics=args.output or DEFAULT_STAGE4_METRICS,
+            checkpoint=args.checkpoint or DEFAULT_STAGE4_CHECKPOINT,
         )
 
 

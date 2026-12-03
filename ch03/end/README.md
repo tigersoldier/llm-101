@@ -1,17 +1,20 @@
-# 第 3 章进度：3.1–3.3 完成（3.1 只评估）
+# 第 3 章进度：3.1–3.4 完成（3.1 只评估）
 
 ## 本节新增了什么
 
 - 3.1：`src/llm101/loss_report.py` 的固定权重评估（seed 7、seed 1、均匀预测）；`scripts/loss_report.py` 的三行输出；`docs/course/ch03/3.1.md`；一张函数曲线和两张评估图。
 - 3.2：`src/llm101/stage2.py` 的 toy stack（`Embedding(512,16) → Linear(16,32) → Linear(32,512)`）；只训练输出层，保存共享的 `stage2.pt`。
 - 3.3：`src/llm101/parameters.py` 的 `Parameter`（`value`/`grad`/`zero_grad`/`numel`）；`layers.py`、`model.py` 的字段与 `.value` 迁移；`scripts/show_gradients.py --stage 3` 的生命周期、前向等价和参数量；从 `stage2` 继续训练输出层 200 步，保存 `stage3.pt`。
+- 3.4：`Linear.backward`、`Embedding.backward`、前向缓存与形状校验；从 `stage2` 训练全部 25,632 个参数 200 步，保存 `stage4.pt`。
 - `scripts/train_stage.py --stage 2`：7 对 next-token、200 步、固定步长 0.1；保存 `stage2.pt` 和 `metrics-stage-2.jsonl`。
 - `scripts/train_stage.py --stage 3`：读取 `stage2.pt`，用 `Parameter` 包装同一组参数再训练 200 步；保存 `stage3.pt` 和 `metrics-stage-3.jsonl`。
+- `scripts/train_stage.py --stage 4`：读取 `stage2.pt`，训练 Embedding、隐藏 Linear 和输出 Linear 全部 25,632 个参数 200 步；保存 `stage4.pt` 和 `metrics-stage-4.jsonl`。
 - `scripts/render_stage_figures.py --stage 2`：生成 `architecture-3.2`、`loss-3.2`，以及 3.2 的机制图。
 - `scripts/render_stage_figures.py --stage 3`：生成 `architecture-3.3`、`loss-3.3` 和 `05-parameter`。
-- 测试：3.1 的三个 loss、均匀基线和报告顺序；3.2 的有限差分检查；3.3 的 `Parameter` 生命周期、层迁移、stage3 起点/保存，以及 `Parameter` 版本与裸张量对照的逐步 loss 一致性。
+- `scripts/render_stage_figures.py --stage 4`：生成 `architecture-3.4`、`loss-3.4`、`06-linear-backward` 和 `07-embedding-scatter`。
+- 测试：3.1 的三个 loss、均匀基线和报告顺序；3.2 的有限差分检查；3.3 的 `Parameter` 生命周期、层迁移、stage3 起点/保存，以及 `Parameter` 版本与裸张量对照的逐步 loss 一致性；3.4 的 Linear/Embedding 解析梯度、展平、重复 id 散射和 stage4 全参数训练。
 
-第 2 章的 tokenizer、`samples/`、模型结构保持不变；3.2/3.3 的 Embedding 和隐藏 Linear 冻结，只有输出层训练。3.4–3.8 仍待写；各层通用 `backward`、稳定 CE 和后续 stage 训练还没有实现。
+第 2 章的 tokenizer、`samples/`、模型结构保持不变；3.2/3.3 的 Embedding 和隐藏 Linear 冻结，只有输出层训练；3.4 起全部参数可训练。3.5–3.8 仍待写；LayerNorm/GELU 反向、稳定 CE 和后续 stage 训练还没有实现。
 
 ## 怎么验证
 
@@ -21,11 +24,14 @@ uv sync --extra dev
 uv run python scripts/loss_report.py
 uv run python scripts/show_gradients.py --stage 2
 uv run python scripts/show_gradients.py --stage 3
+uv run python scripts/show_gradients.py --stage 4
 uv run python scripts/train_stage.py --stage 2
 uv run python scripts/train_stage.py --stage 3
+uv run python scripts/train_stage.py --stage 4
 uv run python scripts/render_stage_figures.py --stage 1
 uv run python scripts/render_stage_figures.py --stage 2
 uv run python scripts/render_stage_figures.py --stage 3
+uv run python scripts/render_stage_figures.py --stage 4
 uv run pytest -q
 ```
 
@@ -36,9 +42,10 @@ uv run pytest -q
 - 中心差分：`h=1e-2/1e-6/1e-9` 的误差约 `1e-4/1e-11/1e-8`；小 `Linear` 的最大相对误差约 `1e-10`。
 - stage 2：总参数 `25,632`、可训练 `16,896`、冻结 `8,736`；200 步 loss `6.238472→3.250809`；`stage2.pt` reload match 为 `True`。
 - stage 3：从 `stage2` 的 `3.250809` 开始，200 步降到 `2.236750`；三个层的前向最大绝对差都是 `0.000e+00`；`stage3.pt` reload match 为 `True`。
-- `ch03/end` 当前 82 passed；`ch03/start` 仍是 59 passed / 3 failed（预期 `TODO 3.3/3.4/3.7`）。
+- stage 4：从 `3.250809` 训练全部参数 200 步到 `1.857451`；`dW[0,1]=0.17`、`db[1]=0.10`、`dX[0,0]=0.20`；重复 id 的行 `[6,8]`，其余行零；`stage4.pt` reload match 为 `True`。
+- `ch03/end` 当前 90 passed；`ch03/start` 仍是 59 passed / 3 failed（预期 `TODO 3.3/3.4/3.7`）。
 - 图在 1400/700/390 审核通过后才算完成；引用处的 `?v=N` 同步更新。
 
 ## 下一节入口
 
-3.4 实现通用的 `Linear`/`Embedding.backward`，把 `dW`/`db` 累加到对应的 `Parameter.grad`，开始解冻隐藏层和 Embedding；3.5 再做 `LayerNorm` 的反向。
+3.4 已完成通用的 `Linear`/`Embedding.backward`，把 `dW`/`db` 累加到对应的 `Parameter.grad`，并解冻隐藏层和 Embedding；3.5 再做 `LayerNorm` 的反向。

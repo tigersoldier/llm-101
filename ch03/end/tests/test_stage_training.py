@@ -13,6 +13,7 @@ from llm101.stage2 import (
     ToyStack,
     load_checkpoint,
     save_checkpoint,
+    train_stage_four,
     train_stage_three,
     train_stage_two,
 )
@@ -178,6 +179,62 @@ def test_stage3_starts_from_stage2_and_saves(tmp_path: Path) -> None:
     inputs, _ = pair_tensors()
     torch.testing.assert_close(restored.forward(inputs), stage3_model.forward(inputs))
     assert metadata["step"] == 3
+
+
+def test_stage4_trains_every_parameter_from_stage2(tmp_path: Path) -> None:
+    """Stage 4 starts at stage2's loss, updates all three layers, and reloads."""
+    stage2_model, stage2_history = train_stage_two(steps=3, step_size=0.1)
+    stage2_path = tmp_path / "stage2.pt"
+    save_checkpoint(
+        stage2_path,
+        stage2_model,
+        step=3,
+        step_size=0.1,
+        seed=7,
+        stage=2,
+    )
+
+    stage4_model, history = train_stage_four(
+        checkpoint=stage2_path,
+        steps=5,
+        step_size=0.1,
+    )
+
+    assert history[0].mean_loss == pytest.approx(stage2_history[-1].mean_loss, abs=1e-6)
+    assert history[-1].mean_loss < history[0].mean_loss
+    assert sum(parameter.numel() for parameter in stage4_model.parameters()) == 25_632
+    for layer in (
+        stage4_model.embedding,
+        stage4_model.hidden,
+        stage4_model.output,
+    ):
+        assert torch.count_nonzero(layer.weight.grad) > 0
+    assert torch.count_nonzero(stage4_model.hidden.bias.grad) > 0
+    assert torch.count_nonzero(stage4_model.output.bias.grad) > 0
+    assert not torch.equal(
+        stage4_model.embedding.weight.value,
+        stage2_model.embedding.weight.value,
+    )
+    assert not torch.equal(
+        stage4_model.hidden.weight.value, stage2_model.hidden.weight.value
+    )
+    assert not torch.equal(
+        stage4_model.output.weight.value, stage2_model.output.weight.value
+    )
+
+    stage4_path = tmp_path / "stage4.pt"
+    save_checkpoint(
+        stage4_path,
+        stage4_model,
+        step=5,
+        step_size=0.1,
+        seed=7,
+        stage=4,
+    )
+    restored, metadata = load_checkpoint(stage4_path, expected_stage=4)
+    inputs, _ = pair_tensors()
+    torch.testing.assert_close(restored.forward(inputs), stage4_model.forward(inputs))
+    assert metadata["step"] == 5
 
 
 def test_stage2_rejects_invalid_inputs() -> None:

@@ -1,4 +1,4 @@
-"""Print the section 3.2 gradient checks and the section 3.3 Parameter checks."""
+"""Print the section 3.2-3.4 gradient and Parameter checks."""
 
 from __future__ import annotations
 
@@ -82,6 +82,88 @@ def _step_sizes() -> None:
         _line(
             f"h={h:g}", f"derivative={float(numerical.item()):.12f} error={error:.3e}"
         )
+
+
+def _linear_backward_check() -> None:
+    """Run the layer backward on the fixed 2x2-by-2x3 example."""
+    print("\nLinear backward: X(2,2) W(2,3) b(3)")
+    x = torch.tensor([[0.2, -0.4], [0.7, 0.3]], dtype=torch.float64)
+    weight = torch.tensor([[0.1, -0.2, 0.3], [0.4, 0.5, -0.6]], dtype=torch.float64)
+    bias = torch.tensor([0.01, -0.02, 0.03], dtype=torch.float64)
+    grad_output = torch.tensor(
+        [[0.1, -0.2, 0.5], [0.4, 0.3, -0.1]], dtype=torch.float64
+    )
+    linear = Linear(2, 3, dtype=torch.float64)
+    linear.weight.value = weight.clone()
+    linear.bias.value = bias.clone()
+    linear.forward(x)
+    grad_input = linear.backward(grad_output)
+
+    def projected_loss() -> torch.Tensor:
+        return (linear.forward(x) * grad_output).sum()
+
+    numerical_weight = finite_difference(linear.weight.value, projected_loss)
+    numerical_bias = finite_difference(linear.bias.value, projected_loss)
+    numerical_input = finite_difference(x, projected_loss)
+    _line(
+        "dW[0,1] analytic/numeric",
+        f"{linear.weight.grad[0, 1].item():.12f} / {numerical_weight[0, 1].item():.12f}",
+    )
+    _line(
+        "db[1] analytic/numeric",
+        f"{linear.bias.grad[1].item():.12f} / {numerical_bias[1].item():.12f}",
+    )
+    _line(
+        "dX[0,0] analytic/numeric",
+        f"{grad_input[0, 0].item():.12f} / {numerical_input[0, 0].item():.12f}",
+    )
+    for name, analytic, numeric in (
+        ("dW", linear.weight.grad, numerical_weight),
+        ("db", linear.bias.grad, numerical_bias),
+        ("dX", grad_input, numerical_input),
+    ):
+        _line(
+            f"max relative error {name}",
+            f"{float(relative_error(analytic, numeric).max().item()):.3e}",
+        )
+
+
+def _embedding_backward_check() -> None:
+    """Show scatter-add for ids [1, 2, 1] and check it numerically."""
+    print("\nEmbedding backward: ids [1, 2, 1]")
+    embedding = Embedding(
+        5,
+        2,
+        generator=torch.Generator().manual_seed(1),
+        dtype=torch.float64,
+    )
+    indices = torch.tensor([1, 2, 1], dtype=torch.long)
+    grad_output = torch.tensor(
+        [[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]], dtype=torch.float64
+    )
+    embedding.forward(indices)
+    embedding.backward(grad_output)
+    _line("grad row 1", embedding.weight.grad[1].tolist())
+    _line("grad row 2", embedding.weight.grad[2].tolist())
+    _line("zero rows", torch.count_nonzero(embedding.weight.grad[[0, 3, 4]]).item())
+
+    def projected_loss() -> torch.Tensor:
+        return (embedding.forward(indices) * grad_output).sum()
+
+    numerical = finite_difference(embedding.weight.value, projected_loss)
+    _line(
+        "max relative error",
+        f"{float(relative_error(embedding.weight.grad, numerical).max().item()):.3e}",
+    )
+
+
+def _stage4_counts() -> None:
+    print("\nstage 4 parameters")
+    model = ToyStack(seed=7)
+    total, stage2_trainable = model.parameter_counts()
+    _line("total", f"{total:,}")
+    _line("stage 2/3 trainable", f"{stage2_trainable:,}")
+    _line("stage 4 trainable", f"{total:,}")
 
 
 def _tiny_linear() -> None:
@@ -212,9 +294,14 @@ def main() -> None:
         _parameter_lifecycle()
         _migration_check()
         _parameter_counts()
+    elif args.stage == 4:
+        print("stage 4 | Linear and Embedding backward")
+        _linear_backward_check()
+        _embedding_backward_check()
+        _stage4_counts()
     else:
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only stages 2 and 3 are implemented"
+            f"TODO 3.{args.stage}: only stages 2, 3 and 4 are implemented"
         )
 
 

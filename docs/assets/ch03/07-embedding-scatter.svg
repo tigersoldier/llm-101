@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="405" viewBox="0 0 760 405" role="img">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker><marker id="arrow-orange" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#ea580c"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="380.0" y="32.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="22" fill="#1f2937" text-anchor="middle" font-weight="bold">Embedding 反向：重复 id 的梯度相加</text>
+<text x="380.0" y="58.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#64748b" text-anchor="middle" font-weight="normal">ids [1, 2, 1]；三个 dY 行散射到两行梯度</text>
+<text x="140.0" y="82.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="bold">位置与 dY</text>
+<text x="575.0" y="82.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="bold">weight.grad（C=2 特征列）</text>
+<rect x="55.0" y="98.0" width="190.0" height="42.0" rx="12.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="150.0" y="116.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="normal">pos 0 · id 1</text>
+<text x="150.0" y="132.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="normal">dY [1, 2]</text>
+<rect x="55.0" y="150.0" width="190.0" height="42.0" rx="12.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="150.0" y="168.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="normal">pos 1 · id 2</text>
+<text x="150.0" y="184.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="normal">dY [3, 4]</text>
+<rect x="55.0" y="202.0" width="190.0" height="42.0" rx="12.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="150.0" y="220.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="normal">pos 2 · id 1</text>
+<text x="150.0" y="236.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="normal">dY [5, 6]</text>
+<rect x="440.0" y="98.0" width="250.0" height="34.0" rx="12.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="480.0" y="120.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">row 0</text>
+<text x="610.0" y="120.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">[0, 0]</text>
+<rect x="440.0" y="138.0" width="250.0" height="34.0" rx="12.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="480.0" y="160.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="normal">row 1</text>
+<text x="610.0" y="160.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="normal">[6, 8]</text>
+<rect x="440.0" y="178.0" width="250.0" height="34.0" rx="12.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="480.0" y="200.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="normal">row 2</text>
+<text x="610.0" y="200.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="normal">[3, 4]</text>
+<rect x="440.0" y="218.0" width="250.0" height="34.0" rx="12.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="480.0" y="240.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">row 3</text>
+<text x="610.0" y="240.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">[0, 0]</text>
+<rect x="440.0" y="258.0" width="250.0" height="34.0" rx="12.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="480.0" y="280.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">row 4</text>
+<text x="610.0" y="280.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">[0, 0]</text>
+<line x1="245.0" y1="119.0" x2="440.0" y2="155.0" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+<line x1="245.0" y1="171.0" x2="440.0" y2="195.0" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+<line x1="245.0" y1="223.0" x2="440.0" y2="155.0" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+<text x="380.0" y="322.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="normal">row 1 收到 pos 0 和 pos 2 两份，所以是 [6, 8]</text>
+<text x="380.0" y="382.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">未出现的 row 0/3/4 保持 0；没有 dX，backward 返回 None</text>
+</svg>

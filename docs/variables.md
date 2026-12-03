@@ -109,3 +109,13 @@ $h$ 在导数定义里趋于 0，在有限差分里取固定的 $10^{-6}$；它�
 |`grad`|梯度缓冲|与 `value` 同形状，初始全零|`parameter.grad`|[3.3](course/ch03/3.3.md)|
 |`zero_grad()`|清零方法|把 `grad` 原地清零，返回 `None`|`parameter.zero_grad()`|[3.3](course/ch03/3.3.md)|
 |`numel()`|元素个数|`value.numel()` 的整数结果|`parameter.numel()`|[3.3](course/ch03/3.3.md)|
+
+
+## 第 3 章 3.4 的短变量
+
+|符号|含义|3.4 取值/形状|代码名|首次出现|
+|---|---|---|---|---|
+|$X_{\text{flat}}$|展平后的输入|`[B*T, in_features]`|`input_rows`|[3.4](course/ch03/3.4.md)|
+|$dY_{\text{flat}}$|展平后的上游梯度|`[B*T, out_features]`|`grad_rows`|[3.4](course/ch03/3.4.md)|
+|$dX_{\text{flat}}$|展平后的输入梯度|`[B*T, in_features]`，再 reshape 回输入形状|`grad_input`|[3.4](course/ch03/3.4.md)|
+|$dE$|`Embedding` 权重的梯度|与 `weight` 同形状，形状 `[V, C]`|`embedding.weight.grad`|[3.4](course/ch03/3.4.md)|

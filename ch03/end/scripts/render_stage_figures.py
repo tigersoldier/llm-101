@@ -16,6 +16,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY_ROOT = PROJECT_ROOT.parents[1]
 DEFAULT_STAGE2_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-2.jsonl"
 DEFAULT_STAGE3_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-3.jsonl"
+DEFAULT_STAGE4_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-4.jsonl"
 DEFAULT_OUTPUT_DIR = REPOSITORY_ROOT / "docs" / "assets" / "ch03"
 
 INK = "#1f2937"
@@ -60,9 +61,11 @@ def _line(
     width: float = 1.5,
     dash: str | None = None,
     marker: bool = False,
+    marker_color: str = MUTED,
 ) -> str:
     dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
-    marker_attr = ' marker-end="url(#arrow)"' if marker else ""
+    marker_id = "arrow-orange" if marker_color == ORANGE else "arrow"
+    marker_attr = f' marker-end="url(#{marker_id})"' if marker else ""
     return (
         f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
         f'stroke="{color}" stroke-width="{width}"{dash_attr}{marker_attr}/>'
@@ -94,11 +97,20 @@ def _circle(cx: float, cy: float, radius: float, *, fill: str) -> str:
 
 
 def _svg(width: int, height: int, content: list[str]) -> str:
+    orange_marker = ""
+    if any("marker-orange" in item for item in content):
+        orange_marker = (
+            '<marker id="arrow-orange" markerWidth="10" markerHeight="8" refX="9" '
+            'refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" '
+            'fill="#ea580c"/></marker>'
+        )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}" role="img">\n'
         '<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" '
-        'refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker></defs>\n'
+        'refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker>'
+        + orange_marker
+        + "</defs>\n"
         '<rect width="100%" height="100%" fill="#ffffff"/>\n'
         + "\n".join(content)
         + "\n</svg>\n"
@@ -146,16 +158,21 @@ def load_stage2_metrics(path: Path) -> list[Stage2Metrics]:
 
 
 def render_architecture_stage2(
-    metrics: list[Stage2Metrics], path: Path, *, stage: int = 2
+    metrics: list[Stage2Metrics],
+    path: Path,
+    *,
+    stage: int = 2,
+    all_trainable: bool = False,
 ) -> None:
-    """Draw the toy stack and mark the output layer as the only trained one."""
+    """Draw the toy stack and mark which layers are trained."""
     if not metrics:
         raise ValueError("metrics must not be empty")
-    title = (
-        "3.2 的 toy stack：只训练输出层"
-        if stage == 2
-        else "3.3 的 toy stack：用 Parameter 包装，仍只训练输出层"
-    )
+    if stage == 2:
+        title = "3.2 的 toy stack：只训练输出层"
+    elif stage == 3:
+        title = "3.3 的 toy stack：用 Parameter 包装，仍只训练输出层"
+    else:
+        title = "3.4 的 toy stack：三组参数全部可训练"
     content: list[str] = [_text(CENTER_X, 42, title, size=24, weight="bold")]
 
     top = 78.0
@@ -173,12 +190,41 @@ def render_architecture_stage2(
     sizes, gaps = [18, 16, 15], [30.0, 24.0]
     height = _frame_height(sizes, gaps)
     baselines = _baselines(top, sizes, gaps)
+    embedding_color = BLUE if all_trainable else INK
+    embedding_status = "可训练" if all_trainable else "冻结"
     content.extend(
         [
-            _rect(CENTER_X - 280, top, 560, height),
-            _text(CENTER_X, baselines[0], "Embedding", size=18, weight="bold"),
-            _text(CENTER_X, baselines[1], "形状 [512, 16]", size=16),
-            _text(CENTER_X, baselines[2], "冻结 · 8,192 参数", size=15, fill=MUTED),
+            _rect(
+                CENTER_X - 280,
+                top,
+                560,
+                height,
+                fill="#eff6ff" if all_trainable else PANEL,
+                stroke=BLUE if all_trainable else BORDER,
+            ),
+            _text(
+                CENTER_X,
+                baselines[0],
+                "Embedding",
+                size=18,
+                fill=embedding_color,
+                weight="bold",
+            ),
+            _text(
+                CENTER_X,
+                baselines[1],
+                "形状 [512, 16]",
+                size=16,
+                fill=embedding_color,
+            ),
+            _text(
+                CENTER_X,
+                baselines[2],
+                f"{embedding_status} · 8,192 参数",
+                size=15,
+                fill=BLUE if all_trainable else MUTED,
+                weight="bold" if all_trainable else "normal",
+            ),
         ]
     )
 
@@ -187,12 +233,41 @@ def render_architecture_stage2(
     sizes, gaps = [18, 16, 15], [30.0, 24.0]
     height = _frame_height(sizes, gaps)
     baselines = _baselines(top, sizes, gaps)
+    hidden_color = BLUE if all_trainable else INK
+    hidden_status = "可训练" if all_trainable else "冻结"
     content.extend(
         [
-            _rect(CENTER_X - 280, top, 560, height),
-            _text(CENTER_X, baselines[0], "Linear(16, 32)", size=18, weight="bold"),
-            _text(CENTER_X, baselines[1], "输入 16 → 输出 32", size=16),
-            _text(CENTER_X, baselines[2], "冻结 · 544 参数", size=15, fill=MUTED),
+            _rect(
+                CENTER_X - 280,
+                top,
+                560,
+                height,
+                fill="#eff6ff" if all_trainable else PANEL,
+                stroke=BLUE if all_trainable else BORDER,
+            ),
+            _text(
+                CENTER_X,
+                baselines[0],
+                "Linear(16, 32)",
+                size=18,
+                fill=hidden_color,
+                weight="bold",
+            ),
+            _text(
+                CENTER_X,
+                baselines[1],
+                "输入 16 → 输出 32",
+                size=16,
+                fill=hidden_color,
+            ),
+            _text(
+                CENTER_X,
+                baselines[2],
+                f"{hidden_status} · 544 参数",
+                size=15,
+                fill=BLUE if all_trainable else MUTED,
+                weight="bold" if all_trainable else "normal",
+            ),
         ]
     )
 
@@ -236,15 +311,11 @@ def render_architecture_stage2(
     )
 
     footer = top + height + 34.0
-    content.append(
-        _text(
-            CENTER_X,
-            footer,
-            "总参数 25,632 · 可训练 16,896 · 冻结 8,736",
-            size=16,
-            fill=MUTED,
-        )
-    )
+    if all_trainable:
+        footer_text = "总参数 25,632 · 可训练 25,632 · 冻结 0"
+    else:
+        footer_text = "总参数 25,632 · 可训练 16,896 · 冻结 8,736"
+    content.append(_text(CENTER_X, footer, footer_text, size=16, fill=MUTED))
     content.append(
         _text(
             CENTER_X,
@@ -264,6 +335,7 @@ def render_loss_stage2(
     *,
     stage: int = 2,
     max_loss: float = 6.5,
+    all_trainable: bool = False,
 ) -> None:
     """Draw the mean cross-entropy curve for a stage run."""
     left, right, top, bottom = 110.0, 820.0, 84.0, 440.0
@@ -282,7 +354,11 @@ def render_loss_stage2(
         _text(
             center_x,
             38,
-            f"stage {stage} 输出层 200 步训练的平均交叉熵",
+            (
+                f"stage {stage} 全部参数 200 步训练的平均交叉熵"
+                if all_trainable
+                else f"stage {stage} 输出层 200 步训练的平均交叉熵"
+            ),
             size=24,
             weight="bold",
         ),
@@ -391,6 +467,154 @@ def render_parameter(path: Path) -> None:
         ]
     )
     path.write_text(_svg(560, 382, content), encoding="utf-8")
+
+
+def render_linear_backward(path: Path) -> None:
+    """Draw the three backward paths of a Linear layer."""
+    content: list[str] = [
+        _text(380, 32, "Linear 反向：dX、dW、db 三条路径", size=22, weight="bold"),
+        _text(380, 58, "前向 Y = XW + b；反向从 dY 出发", size=15, fill=MUTED),
+        _text(107, 80, "前向", size=14, fill=BLUE, weight="bold"),
+        _text(532, 80, "输出", size=14, fill=BLUE, weight="bold"),
+    ]
+
+    def box(
+        x: float,
+        y: float,
+        width: float,
+        height: float,
+        title: str,
+        subtitle: str,
+        color: str,
+        fill: str,
+    ) -> None:
+        content.extend(
+            [
+                _rect(x, y, width, height, fill=fill, stroke=color),
+                _text(x + width / 2, y + 27, title, size=18, fill=color, weight="bold"),
+                _text(x + width / 2, y + 49, subtitle, size=14, fill=color),
+            ]
+        )
+
+    box(45, 95, 125, 62, "X [2,2]", "输入", BLUE, "#eff6ff")
+    box(225, 95, 125, 62, "W [2,3]", "权重", BLUE, "#eff6ff")
+    box(470, 95, 125, 62, "Y [2,3]", "前向输出", BLUE, "#eff6ff")
+    content.extend(
+        [
+            _line(170, 126, 225, 126, color=BLUE, marker=True),
+            _line(350, 126, 470, 126, color=BLUE, marker=True),
+            _rect(225, 174, 125, 40, fill="#f8fafc"),
+            _text(287, 200, "b [3]", size=16),
+            _line(350, 194, 484, 157, color=BLUE, dash="5 5", marker=True),
+            _text(407, 210, "+ b", size=14, fill=MUTED),
+        ]
+    )
+
+    box(315, 235, 130, 62, "dY [2,3]", "上游梯度", ORANGE, "#fff7ed")
+    content.append(
+        _line(330, 297, 150, 392, color=ORANGE, marker=True, marker_color=ORANGE)
+    )
+    content.append(
+        _line(380, 297, 380, 392, color=ORANGE, marker=True, marker_color=ORANGE)
+    )
+    content.append(
+        _line(430, 297, 610, 392, color=ORANGE, marker=True, marker_color=ORANGE)
+    )
+
+    box(57.5, 392, 185, 70, "dX [2,2]", "dY Wᵀ", ORANGE, "#fff7ed")
+    box(287.5, 392, 185, 70, "dW [2,3]", "Xᵀ dY", ORANGE, "#fff7ed")
+    box(517.5, 392, 185, 70, "db [3]", "Σ dY", ORANGE, "#fff7ed")
+    content.extend(
+        [
+            _text(
+                380,
+                490,
+                "X、W、b 来自前向缓存；dW/db 累加到 Parameter.grad",
+                size=14,
+                fill=MUTED,
+            ),
+        ]
+    )
+    path.write_text(_svg(760, 515, content), encoding="utf-8")
+
+
+def render_embedding_scatter(path: Path) -> None:
+    """Draw repeated-id scatter-add into the embedding gradient table."""
+    content: list[str] = [
+        _text(380, 32, "Embedding 反向：重复 id 的梯度相加", size=22, weight="bold"),
+        _text(380, 58, "ids [1, 2, 1]；三个 dY 行散射到两行梯度", size=15, fill=MUTED),
+        _text(140, 82, "位置与 dY", size=14, fill=ORANGE, weight="bold"),
+        _text(
+            575, 82, "weight.grad（C=2 特征列）", size=13, fill=ORANGE, weight="bold"
+        ),
+    ]
+    positions = [
+        ("pos 0 · id 1", "dY [1, 2]"),
+        ("pos 1 · id 2", "dY [3, 4]"),
+        ("pos 2 · id 1", "dY [5, 6]"),
+    ]
+    for index, (label, vector) in enumerate(positions):
+        y = 98 + index * 52
+        content.extend(
+            [
+                _rect(55, y, 190, 42, fill="#fff7ed", stroke=ORANGE),
+                _text(150, y + 18, label, size=13, fill=ORANGE),
+                _text(150, y + 34, vector, size=13, fill=ORANGE),
+            ]
+        )
+    row_values = [
+        ("row 0", "[0, 0]"),
+        ("row 1", "[6, 8]"),
+        ("row 2", "[3, 4]"),
+        ("row 3", "[0, 0]"),
+        ("row 4", "[0, 0]"),
+    ]
+    for index, (label, vector) in enumerate(row_values):
+        y = 98 + index * 40
+        highlighted = label in {"row 1", "row 2"}
+        content.extend(
+            [
+                _rect(
+                    440,
+                    y,
+                    250,
+                    34,
+                    fill="#fff7ed" if highlighted else "#f8fafc",
+                    stroke=ORANGE if highlighted else BORDER,
+                ),
+                _text(
+                    480, y + 22, label, size=14, fill=ORANGE if highlighted else MUTED
+                ),
+                _text(
+                    610, y + 22, vector, size=14, fill=ORANGE if highlighted else MUTED
+                ),
+            ]
+        )
+    for tail_y, head_y in ((119, 155), (171, 195), (223, 155)):
+        content.append(
+            _line(
+                245, tail_y, 440, head_y, color=ORANGE, marker=True, marker_color=ORANGE
+            )
+        )
+    content.extend(
+        [
+            _text(
+                380,
+                322,
+                "row 1 收到 pos 0 和 pos 2 两份，所以是 [6, 8]",
+                size=14,
+                fill=ORANGE,
+            ),
+            _text(
+                380,
+                382,
+                "未出现的 row 0/3/4 保持 0；没有 dX，backward 返回 None",
+                size=14,
+                fill=MUTED,
+            ),
+        ]
+    )
+    path.write_text(_svg(760, 405, content), encoding="utf-8")
 
 
 def render_derivative_slope(path: Path) -> None:
@@ -1427,9 +1651,17 @@ def main() -> None:
         render_architecture_stage2(metrics3, architecture, stage=3)
         render_loss_stage2(metrics3, loss, stage=3, max_loss=3.5)
         render_parameter(args.output_dir / "05-parameter.svg")
+    elif args.stage == 4:
+        metrics4 = load_stage2_metrics(args.metrics or DEFAULT_STAGE4_METRICS)
+        architecture = args.output_dir / "architecture-3.4.svg"
+        loss = args.output_dir / "loss-3.4.svg"
+        render_architecture_stage2(metrics4, architecture, stage=4, all_trainable=True)
+        render_loss_stage2(metrics4, loss, stage=4, max_loss=3.5, all_trainable=True)
+        render_linear_backward(args.output_dir / "06-linear-backward.svg")
+        render_embedding_scatter(args.output_dir / "07-embedding-scatter.svg")
     else:
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only the section 3.1/3.2/3.3 figures are implemented"
+            f"TODO 3.{args.stage}: only the section 3.1-3.4 figures are implemented"
         )
     print(f"architecture: {architecture}")
     print(f"loss: {loss}")

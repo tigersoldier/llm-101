@@ -1,4 +1,4 @@
-"""Building blocks with a forward pass only (chapter 1)."""
+"""Building blocks with forward and backward passes (chapters 1 and 3)."""
 
 from __future__ import annotations
 
@@ -29,10 +29,12 @@ class Linear:
             * 0.02
         )
         self.bias = Parameter(torch.zeros(out_features, dtype=dtype))
+        self._input: torch.Tensor | None = None
 
     def forward(self, inputs: torch.Tensor) -> torch.Tensor:
         if inputs.shape[-1] != self.in_features:
             raise ValueError("last dimension does not match in_features")
+        self._input = inputs.clone()
         return inputs @ self.weight.value + self.bias.value
 
     def parameters(self) -> tuple[Parameter, ...]:
@@ -40,7 +42,27 @@ class Linear:
         return (self.weight, self.bias)
 
     def backward(self, grad_output: torch.Tensor) -> torch.Tensor:
-        raise NotImplementedError("TODO 3.4: Linear backward")
+        """Return dX and accumulate dW/db into the Parameter buffers."""
+        if self._input is None:
+            raise RuntimeError("Linear.backward requires a preceding forward")
+        inputs = self._input
+        try:
+            expected = (*inputs.shape[:-1], self.out_features)
+            if grad_output.shape != expected:
+                raise ValueError(
+                    f"grad_output shape {tuple(grad_output.shape)} does not match "
+                    f"expected {tuple(expected)}"
+                )
+            input_rows = inputs.reshape(-1, self.in_features)
+            grad_rows = grad_output.reshape(-1, self.out_features)
+            grad_weight = input_rows.T @ grad_rows
+            grad_bias = grad_rows.sum(dim=0)
+            grad_input = (grad_rows @ self.weight.value.T).reshape(inputs.shape)
+            self.weight.grad.add_(grad_weight)
+            self.bias.grad.add_(grad_bias)
+            return grad_input
+        finally:
+            self._input = None
 
 
 class Embedding:
@@ -63,6 +85,7 @@ class Embedding:
         self.weight = Parameter(initial)
         self.num_embeddings = num_embeddings
         self.embedding_dim = embedding_dim
+        self._indices: torch.Tensor | None = None
 
     def forward(self, token_ids: torch.Tensor) -> torch.Tensor:
         if token_ids.dtype != torch.long:
@@ -72,6 +95,7 @@ class Embedding:
             or bool((token_ids >= self.num_embeddings).any())
         ):
             raise IndexError("embedding index is outside the vocabulary")
+        self._indices = token_ids.clone()
         return self.weight.value[token_ids]
 
     def parameters(self) -> tuple[Parameter, ...]:
@@ -79,7 +103,22 @@ class Embedding:
         return (self.weight,)
 
     def backward(self, grad_output: torch.Tensor) -> None:
-        raise NotImplementedError("TODO 3.4: Embedding backward")
+        """Scatter-add dY into the rows selected by the cached token ids."""
+        if self._indices is None:
+            raise RuntimeError("Embedding.backward requires a preceding forward")
+        indices = self._indices
+        try:
+            expected = (*indices.shape, self.embedding_dim)
+            if grad_output.shape != expected:
+                raise ValueError(
+                    f"grad_output shape {tuple(grad_output.shape)} does not match "
+                    f"expected {tuple(expected)}"
+                )
+            flat_indices = indices.reshape(-1)
+            flat_grad = grad_output.reshape(-1, self.embedding_dim)
+            self.weight.grad.index_add_(0, flat_indices, flat_grad)
+        finally:
+            self._indices = None
 
 
 class LayerNorm:

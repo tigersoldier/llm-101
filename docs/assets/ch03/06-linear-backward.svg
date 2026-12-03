@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="515" viewBox="0 0 760 515" role="img">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker><marker id="arrow-orange" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#ea580c"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="380.0" y="32.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="22" fill="#1f2937" text-anchor="middle" font-weight="bold">Linear 反向：dX、dW、db 三条路径</text>
+<text x="380.0" y="58.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#64748b" text-anchor="middle" font-weight="normal">前向 Y = XW + b；反向从 dY 出发</text>
+<text x="107.0" y="80.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">前向</text>
+<text x="532.0" y="80.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="bold">输出</text>
+<rect x="45.0" y="95.0" width="125.0" height="62.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="107.5" y="122.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">X [2,2]</text>
+<text x="107.5" y="144.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="normal">输入</text>
+<rect x="225.0" y="95.0" width="125.0" height="62.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="287.5" y="122.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">W [2,3]</text>
+<text x="287.5" y="144.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="normal">权重</text>
+<rect x="470.0" y="95.0" width="125.0" height="62.0" rx="12.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="532.5" y="122.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="18" fill="#2563eb" text-anchor="middle" font-weight="bold">Y [2,3]</text>
+<text x="532.5" y="144.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#2563eb" text-anchor="middle" font-weight="normal">前向输出</text>
+<line x1="170.0" y1="126.0" x2="225.0" y2="126.0" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="350.0" y1="126.0" x2="470.0" y2="126.0" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="225.0" y="174.0" width="125.0" height="40.0" rx="12.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="287.0" y="200.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="16" fill="#1f2937" text-anchor="middle" font-weight="normal">b [3]</text>
+<line x1="350.0" y1="194.0" x2="484.0" y2="157.0" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#arrow)"/>
+<text x="407.0" y="210.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">+ b</text>
+<rect x="315.0" y="235.0" width="130.0" height="62.0" rx="12.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="380.0" y="262.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="18" fill="#ea580c" text-anchor="middle" font-weight="bold">dY [2,3]</text>
+<text x="380.0" y="284.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="normal">上游梯度</text>
+<line x1="330.0" y1="297.0" x2="150.0" y2="392.0" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+<line x1="380.0" y1="297.0" x2="380.0" y2="392.0" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+<line x1="430.0" y1="297.0" x2="610.0" y2="392.0" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+<rect x="57.5" y="392.0" width="185.0" height="70.0" rx="12.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="150.0" y="419.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="18" fill="#ea580c" text-anchor="middle" font-weight="bold">dX [2,2]</text>
+<text x="150.0" y="441.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="normal">dY Wᵀ</text>
+<rect x="287.5" y="392.0" width="185.0" height="70.0" rx="12.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="380.0" y="419.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="18" fill="#ea580c" text-anchor="middle" font-weight="bold">dW [2,3]</text>
+<text x="380.0" y="441.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="normal">Xᵀ dY</text>
+<rect x="517.5" y="392.0" width="185.0" height="70.0" rx="12.0" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="610.0" y="419.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="18" fill="#ea580c" text-anchor="middle" font-weight="bold">db [3]</text>
+<text x="610.0" y="441.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#ea580c" text-anchor="middle" font-weight="normal">Σ dY</text>
+<text x="380.0" y="490.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">X、W、b 来自前向缓存；dW/db 累加到 Parameter.grad</text>
+</svg>

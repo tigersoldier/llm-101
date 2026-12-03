@@ -158,3 +158,6 @@
 |grad|梯度缓冲|与 `value` 同形状，累加 $\partial L/\partial \text{value}$|[3.3](course/ch03/3.3.md)|
 |zero_grad|梯度清零|在下一轮反向传播前，把 `grad` 原地清零|[3.3](course/ch03/3.3.md)|
 |numel|元素个数|返回 `value` 中标量元素的个数，用于参数量统计|[3.3](course/ch03/3.3.md)|
+|scatter-add|散射累加|按索引把源张量的行加到目标张量的对应行；重复索引会累加|[3.4](course/ch03/3.4.md)|
+|index_add_|索引加法|PyTorch 的原地散射累加方法，`index_add_(dim, index, source)`|[3.4](course/ch03/3.4.md)|
+|flatten|展平|把前导维合成一行一个位置，便于矩阵乘法；反向再 reshape 回来|[3.4](course/ch03/3.4.md)|

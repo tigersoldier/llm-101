@@ -1,8 +1,8 @@
 """Sections 3.2/3.3: train the output layer of the toy stack on 7 next-token pairs.
 
 The toy stack is deliberately tiny and only sees the last token. ``stage2`` is
-the shared starting point for sections 3.3-3.8; section 3.3 adds a loop that
-accumulates via ``Parameter.grad`` without changing the training math.
+the shared starting point for sections 3.3-3.8; sections 3.3 and 3.4 add
+Parameter-based loops without changing the training math.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ import torch
 
 from llm101.layers import Embedding, Linear
 from llm101.next_token import pair_tensors
+from llm101.parameters import Parameter
 
 VOCAB_SIZE = 512
 MODEL_WIDTH = 16
@@ -59,15 +60,17 @@ class ToyStack:
         """Return logits whose shape is ``[number of pairs, 512]``."""
         return self.output.forward(self.hidden_activations(last_ids))
 
+    def parameters(self) -> tuple[Parameter, ...]:
+        """Return every parameter in this toy stack."""
+        return (
+            *self.embedding.parameters(),
+            *self.hidden.parameters(),
+            *self.output.parameters(),
+        )
+
     def parameter_counts(self) -> tuple[int, int]:
         """Return ``(total, trainable)`` counts for the stage-2 model."""
-        total = (
-            self.embedding.weight.numel()
-            + self.hidden.weight.numel()
-            + self.hidden.bias.numel()
-            + self.output.weight.numel()
-            + self.output.bias.numel()
-        )
+        total = sum(parameter.numel() for parameter in self.parameters())
         trainable = self.output.weight.numel() + self.output.bias.numel()
         return total, trainable
 
@@ -196,6 +199,48 @@ def train_stage_three(
     """Load stage2 and retrain its output layer through Parameter buffers."""
     model, _ = load_checkpoint(checkpoint)
     history = _train_output_layer_parameter(model, steps=steps, step_size=step_size)
+    return model, history
+
+
+def train_stage_four(
+    *,
+    checkpoint: str | Path,
+    steps: int = DEFAULT_STEPS,
+    step_size: float = DEFAULT_STEP_SIZE,
+) -> tuple[ToyStack, list[Stage2Metrics]]:
+    """Load stage2 and train every parameter through the layer backward passes."""
+    if steps <= 0:
+        raise ValueError("steps must be positive")
+    if step_size <= 0.0:
+        raise ValueError("step_size must be positive")
+    model, _ = load_checkpoint(checkpoint)
+    inputs, targets = pair_tensors()
+    parameters = model.parameters()
+    history: list[Stage2Metrics] = []
+
+    for step in range(steps + 1):
+        for parameter in parameters:
+            parameter.zero_grad()
+        logits = model.forward(inputs)
+        loss, grad_logits = mean_cross_entropy(logits, targets)
+        grad_hidden = model.output.backward(grad_logits)
+        grad_embedded = model.hidden.backward(grad_hidden)
+        model.embedding.backward(grad_embedded)
+        grad_norm = torch.sqrt(
+            sum(parameter.grad.square().sum() for parameter in parameters)
+        )
+        history.append(
+            Stage2Metrics(
+                step=step,
+                mean_loss=float(loss.item()),
+                grad_norm=float(grad_norm.item()),
+            )
+        )
+        if step == steps:
+            break
+        for parameter in parameters:
+            parameter.value -= step_size * parameter.grad
+
     return model, history
 
 
