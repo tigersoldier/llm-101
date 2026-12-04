@@ -13,7 +13,7 @@ from pathlib import Path
 
 import torch
 
-from llm101.layers import Embedding, Linear
+from llm101.layers import Embedding, LayerNorm, Linear
 from llm101.next_token import pair_tensors
 from llm101.parameters import Parameter
 
@@ -43,17 +43,20 @@ class Stage2Metrics:
 
 
 class ToyStack:
-    """Embedding -> Linear -> Linear, with only the last layer trained."""
+    """Embedding -> [LayerNorm] -> Linear -> Linear."""
 
-    def __init__(self, *, seed: int = SEED) -> None:
+    def __init__(self, *, seed: int = SEED, use_layer_norm: bool = False) -> None:
         generator = torch.Generator().manual_seed(seed)
         self.embedding = Embedding(VOCAB_SIZE, MODEL_WIDTH, generator=generator)
+        self.norm: LayerNorm | None = LayerNorm(MODEL_WIDTH) if use_layer_norm else None
         self.hidden = Linear(MODEL_WIDTH, HIDDEN_WIDTH, generator=generator)
         self.output = Linear(HIDDEN_WIDTH, VOCAB_SIZE, generator=generator)
 
     def hidden_activations(self, last_ids: torch.Tensor) -> torch.Tensor:
         """Return the frozen hidden activations for the last-token ids."""
         embedded = self.embedding.forward(last_ids)
+        if self.norm is not None:
+            embedded = self.norm.forward(embedded)
         return self.hidden.forward(embedded)
 
     def forward(self, last_ids: torch.Tensor) -> torch.Tensor:
@@ -62,11 +65,14 @@ class ToyStack:
 
     def parameters(self) -> tuple[Parameter, ...]:
         """Return every parameter in this toy stack."""
-        return (
+        parameters = [
             *self.embedding.parameters(),
             *self.hidden.parameters(),
             *self.output.parameters(),
-        )
+        ]
+        if self.norm is not None:
+            parameters.extend(self.norm.parameters())
+        return tuple(parameters)
 
     def parameter_counts(self) -> tuple[int, int]:
         """Return ``(total, trainable)`` counts for the stage-2 model."""
@@ -202,18 +208,17 @@ def train_stage_three(
     return model, history
 
 
-def train_stage_four(
+def _train_all_parameters(
+    model: ToyStack,
     *,
-    checkpoint: str | Path,
-    steps: int = DEFAULT_STEPS,
-    step_size: float = DEFAULT_STEP_SIZE,
-) -> tuple[ToyStack, list[Stage2Metrics]]:
-    """Load stage2 and train every parameter through the layer backward passes."""
+    steps: int,
+    step_size: float,
+) -> list[Stage2Metrics]:
+    """Train every layer through its backward pass."""
     if steps <= 0:
         raise ValueError("steps must be positive")
     if step_size <= 0.0:
         raise ValueError("step_size must be positive")
-    model, _ = load_checkpoint(checkpoint)
     inputs, targets = pair_tensors()
     parameters = model.parameters()
     history: list[Stage2Metrics] = []
@@ -225,6 +230,8 @@ def train_stage_four(
         loss, grad_logits = mean_cross_entropy(logits, targets)
         grad_hidden = model.output.backward(grad_logits)
         grad_embedded = model.hidden.backward(grad_hidden)
+        if model.norm is not None:
+            grad_embedded = model.norm.backward(grad_embedded)
         model.embedding.backward(grad_embedded)
         grad_norm = torch.sqrt(
             sum(parameter.grad.square().sum() for parameter in parameters)
@@ -241,6 +248,30 @@ def train_stage_four(
         for parameter in parameters:
             parameter.value -= step_size * parameter.grad
 
+    return history
+
+
+def train_stage_four(
+    *,
+    checkpoint: str | Path,
+    steps: int = DEFAULT_STEPS,
+    step_size: float = DEFAULT_STEP_SIZE,
+) -> tuple[ToyStack, list[Stage2Metrics]]:
+    """Load stage2 and train every parameter through the layer backward passes."""
+    model, _ = load_checkpoint(checkpoint)
+    history = _train_all_parameters(model, steps=steps, step_size=step_size)
+    return model, history
+
+
+def train_stage_five(
+    *,
+    checkpoint: str | Path,
+    steps: int = DEFAULT_STEPS,
+    step_size: float = DEFAULT_STEP_SIZE,
+) -> tuple[ToyStack, list[Stage2Metrics]]:
+    """Load stage2, insert LayerNorm, and train every parameter."""
+    model, _ = load_checkpoint(checkpoint, use_layer_norm=True)
+    history = _train_all_parameters(model, steps=steps, step_size=step_size)
     return model, history
 
 
@@ -256,25 +287,29 @@ def save_checkpoint(
     """Save a stage checkpoint with the metadata needed to continue."""
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    torch.save(
-        {
-            "format_version": 1,
-            "stage": stage,
-            "seed": seed,
-            "step": step,
-            "step_size": step_size,
-            "embedding": model.embedding.weight.value.clone(),
-            "hidden_weight": model.hidden.weight.value.clone(),
-            "hidden_bias": model.hidden.bias.value.clone(),
-            "output_weight": model.output.weight.value.clone(),
-            "output_bias": model.output.bias.value.clone(),
-        },
-        target,
-    )
+    payload = {
+        "format_version": 1,
+        "stage": stage,
+        "seed": seed,
+        "step": step,
+        "step_size": step_size,
+        "embedding": model.embedding.weight.value.clone(),
+        "hidden_weight": model.hidden.weight.value.clone(),
+        "hidden_bias": model.hidden.bias.value.clone(),
+        "output_weight": model.output.weight.value.clone(),
+        "output_bias": model.output.bias.value.clone(),
+    }
+    if model.norm is not None:
+        payload["layer_norm_gain"] = model.norm.gain.value.clone()
+        payload["layer_norm_bias"] = model.norm.bias.value.clone()
+    torch.save(payload, target)
 
 
 def load_checkpoint(
-    path: str | Path, *, expected_stage: int | None = 2
+    path: str | Path,
+    *,
+    expected_stage: int | None = 2,
+    use_layer_norm: bool = False,
 ) -> tuple[ToyStack, dict[str, float | int]]:
     """Restore a toy-stack checkpoint and its metadata."""
     payload = torch.load(Path(path), map_location="cpu", weights_only=True)
@@ -282,12 +317,20 @@ def load_checkpoint(
         raise TypeError("not a toy-stack checkpoint")
     if expected_stage is not None and payload.get("stage") != expected_stage:
         raise ValueError(f"not a stage-{expected_stage} checkpoint")
-    model = ToyStack(seed=int(payload["seed"]))
+    model = ToyStack(
+        seed=int(payload["seed"]),
+        use_layer_norm=use_layer_norm,
+    )
     model.embedding.weight.value.copy_(payload["embedding"])
     model.hidden.weight.value.copy_(payload["hidden_weight"])
     model.hidden.bias.value.copy_(payload["hidden_bias"])
     model.output.weight.value.copy_(payload["output_weight"])
     model.output.bias.value.copy_(payload["output_bias"])
+    if model.norm is not None:
+        if "layer_norm_gain" in payload:
+            model.norm.gain.value.copy_(payload["layer_norm_gain"])
+        if "layer_norm_bias" in payload:
+            model.norm.bias.value.copy_(payload["layer_norm_bias"])
     metadata = {
         "step": int(payload["step"]),
         "step_size": float(payload["step_size"]),

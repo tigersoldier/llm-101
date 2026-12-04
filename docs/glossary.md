@@ -161,3 +161,7 @@
 |scatter-add|散射累加|按索引把源张量的行加到目标张量的对应行；重复索引会累加|[3.4](course/ch03/3.4.md)|
 |index_add_|索引加法|PyTorch 的原地散射累加方法，`index_add_(dim, index, source)`|[3.4](course/ch03/3.4.md)|
 |flatten|展平|把前导维合成一行一个位置，便于矩阵乘法；反向再 reshape 回来|[3.4](course/ch03/3.4.md)|
+|mean correction|均值修正|LayerNorm 反向中减去 $\operatorname{mean}(dX̂)$ 的项，因为改变一个输入会改变均值|[3.5](course/ch03/3.5.md)|
+|variance correction|方差修正|LayerNorm 反向中减去 $\hat{x}\cdot\operatorname{mean}(dX̂\cdot\hat{x})$ 的项，因为改变一个输入会改变方差|[3.5](course/ch03/3.5.md)|
+|zero-sum property|零和性质|LayerNorm 的 $dX$ 在同一位置的 $C$ 个特征上求和为 0，用来检查均值修正|[3.5](course/ch03/3.5.md)|
+|rsqrt|平方根倒数|$1/\sqrt{x}$ 的库函数；LayerNorm 用它算 $1/\sqrt{\sigma^2+\epsilon}$|[3.5](course/ch03/3.5.md)|

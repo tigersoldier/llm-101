@@ -64,6 +64,7 @@ nav:
       - 3.2 梯度、链式法则与有限差分: course/ch03/3.2.md
       - 3.3 Parameter：值、梯度与清零: course/ch03/3.3.md
       - 3.4 Linear 与 Embedding：梯度怎样累加到参数: course/ch03/3.4.md
+      - 3.5 LayerNorm 的反向: course/ch03/3.5.md
   - 第 4 章 注意力、block 与整模型反向:
       - 第 4 章 注意力、block 与整模型反向: course/ch04/index.md
   - 第 5 章 优化器:

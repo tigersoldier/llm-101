@@ -13,6 +13,7 @@ from llm101.stage2 import (
     ToyStack,
     load_checkpoint,
     save_checkpoint,
+    train_stage_five,
     train_stage_four,
     train_stage_three,
     train_stage_two,
@@ -234,6 +235,60 @@ def test_stage4_trains_every_parameter_from_stage2(tmp_path: Path) -> None:
     restored, metadata = load_checkpoint(stage4_path, expected_stage=4)
     inputs, _ = pair_tensors()
     torch.testing.assert_close(restored.forward(inputs), stage4_model.forward(inputs))
+    assert metadata["step"] == 5
+
+
+def test_stage5_inserts_layer_norm_and_trains_everything(tmp_path: Path) -> None:
+    """Stage 5 inserts LayerNorm, keeps stage2 weights, and saves the norm."""
+    stage2_model, _ = train_stage_two(steps=3, step_size=0.1)
+    stage2_path = tmp_path / "stage2.pt"
+    save_checkpoint(
+        stage2_path,
+        stage2_model,
+        step=3,
+        step_size=0.1,
+        seed=7,
+        stage=2,
+    )
+    loaded, _ = load_checkpoint(stage2_path, use_layer_norm=True)
+    assert loaded.norm is not None
+    torch.testing.assert_close(
+        loaded.embedding.weight.value, stage2_model.embedding.weight.value
+    )
+    torch.testing.assert_close(
+        loaded.hidden.weight.value, stage2_model.hidden.weight.value
+    )
+    torch.testing.assert_close(
+        loaded.output.weight.value, stage2_model.output.weight.value
+    )
+
+    stage5_model, history = train_stage_five(
+        checkpoint=stage2_path,
+        steps=5,
+        step_size=0.1,
+    )
+
+    assert stage5_model.norm is not None
+    assert sum(parameter.numel() for parameter in stage5_model.parameters()) == 25_664
+    assert history[-1].mean_loss < history[0].mean_loss
+    assert torch.count_nonzero(stage5_model.norm.gain.grad) > 0
+    assert torch.count_nonzero(stage5_model.norm.bias.grad) > 0
+    assert torch.count_nonzero(stage5_model.embedding.weight.grad) > 0
+
+    stage5_path = tmp_path / "stage5.pt"
+    save_checkpoint(
+        stage5_path,
+        stage5_model,
+        step=5,
+        step_size=0.1,
+        seed=7,
+        stage=5,
+    )
+    restored, metadata = load_checkpoint(
+        stage5_path, expected_stage=5, use_layer_norm=True
+    )
+    inputs, _ = pair_tensors()
+    torch.testing.assert_close(restored.forward(inputs), stage5_model.forward(inputs))
     assert metadata["step"] == 5
 
 

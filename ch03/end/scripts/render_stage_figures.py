@@ -17,6 +17,7 @@ REPOSITORY_ROOT = PROJECT_ROOT.parents[1]
 DEFAULT_STAGE2_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-2.jsonl"
 DEFAULT_STAGE3_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-3.jsonl"
 DEFAULT_STAGE4_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-4.jsonl"
+DEFAULT_STAGE5_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-5.jsonl"
 DEFAULT_OUTPUT_DIR = REPOSITORY_ROOT / "docs" / "assets" / "ch03"
 
 INK = "#1f2937"
@@ -98,7 +99,7 @@ def _circle(cx: float, cy: float, radius: float, *, fill: str) -> str:
 
 def _svg(width: int, height: int, content: list[str]) -> str:
     orange_marker = ""
-    if any("marker-orange" in item for item in content):
+    if any("arrow-orange" in item for item in content):
         orange_marker = (
             '<marker id="arrow-orange" markerWidth="10" markerHeight="8" refX="9" '
             'refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" '
@@ -171,8 +172,10 @@ def render_architecture_stage2(
         title = "3.2 的 toy stack：只训练输出层"
     elif stage == 3:
         title = "3.3 的 toy stack：用 Parameter 包装，仍只训练输出层"
-    else:
+    elif stage == 4:
         title = "3.4 的 toy stack：三组参数全部可训练"
+    else:
+        title = "3.5 的 toy stack：插入 LayerNorm，全部参数可训练"
     content: list[str] = [_text(CENTER_X, 42, title, size=24, weight="bold")]
 
     top = 78.0
@@ -227,6 +230,35 @@ def render_architecture_stage2(
             ),
         ]
     )
+
+    if stage == 5:
+        content.append(_down_arrow(top + height))
+        top += height + STAGE_ARROW
+        sizes, gaps = [18, 16, 15], [30.0, 24.0]
+        height = _frame_height(sizes, gaps)
+        baselines = _baselines(top, sizes, gaps)
+        content.extend(
+            [
+                _rect(CENTER_X - 280, top, 560, height, fill="#eff6ff", stroke=BLUE),
+                _text(
+                    CENTER_X,
+                    baselines[0],
+                    "LayerNorm(16)",
+                    size=18,
+                    fill=BLUE,
+                    weight="bold",
+                ),
+                _text(CENTER_X, baselines[1], "输入 [7, 16]", size=16, fill=BLUE),
+                _text(
+                    CENTER_X,
+                    baselines[2],
+                    "可训练 · 32 参数",
+                    size=15,
+                    fill=BLUE,
+                    weight="bold",
+                ),
+            ]
+        )
 
     content.append(_down_arrow(top + height))
     top += height + STAGE_ARROW
@@ -311,7 +343,9 @@ def render_architecture_stage2(
     )
 
     footer = top + height + 34.0
-    if all_trainable:
+    if stage == 5:
+        footer_text = "总参数 25,664 · 可训练 25,664 · 冻结 0"
+    elif all_trainable:
         footer_text = "总参数 25,632 · 可训练 25,632 · 冻结 0"
     else:
         footer_text = "总参数 25,632 · 可训练 16,896 · 冻结 8,736"
@@ -405,7 +439,11 @@ def render_loss_stage2(
             _circle(x_of(final.step), y_of(final.mean_loss), 5, fill=BLUE),
             _text(
                 x_of(final.step) - 12,
-                y_of(final.mean_loss) + 38,
+                (
+                    y_of(final.mean_loss) - 18
+                    if final.mean_loss < 0.5
+                    else y_of(final.mean_loss) + 38
+                ),
                 f"200 步 {final.mean_loss:.3f}",
                 size=15,
                 fill=BLUE,
@@ -615,6 +653,98 @@ def render_embedding_scatter(path: Path) -> None:
         ]
     )
     path.write_text(_svg(760, 405, content), encoding="utf-8")
+
+
+def render_layer_norm_backward(path: Path) -> None:
+    """Draw LayerNorm's forward chain and its three backward corrections."""
+    content: list[str] = [
+        _text(380, 30, "LayerNorm 反向：均值和方差也要修正", size=22, weight="bold"),
+        _text(
+            380,
+            54,
+            "前向按最后一维（C=16）归一化；反向要算三个梯度",
+            size=14,
+            fill=MUTED,
+        ),
+    ]
+
+    def box(
+        x: float,
+        y: float,
+        width: float,
+        height: float,
+        title: str,
+        subtitle: str,
+        color: str,
+        fill: str,
+    ) -> None:
+        content.extend(
+            [
+                _rect(x, y, width, height, fill=fill, stroke=color),
+                _text(x + width / 2, y + 23, title, size=15, fill=color, weight="bold"),
+                _text(x + width / 2, y + 43, subtitle, size=12, fill=color),
+            ]
+        )
+
+    box(25, 88, 105, 58, "x [B,T,C]", "输入", BLUE, "#eff6ff")
+    box(145, 88, 90, 58, "− mean", "μ：最后一维", BLUE, "#eff6ff")
+    box(250, 88, 90, 58, "÷ std", "s=√(σ²+ε)", BLUE, "#eff6ff")
+    box(355, 88, 70, 58, "x̂", "标准化", BLUE, "#eff6ff")
+    box(440, 88, 155, 58, "× gain + bias", "逐特征缩放平移", BLUE, "#eff6ff")
+    box(610, 88, 70, 58, "y", "输出", BLUE, "#eff6ff")
+    for x in (130, 235, 340, 425, 595):
+        content.append(_line(x, 117, x + 15, 117, color=BLUE, marker=True))
+
+    box(315, 205, 130, 58, "dY", "上游梯度", ORANGE, "#fff7ed")
+    for x, width, title, subtitle in (
+        (57.5, 185, "dγ [C]", "Σ dY·x̂"),
+        (287.5, 185, "dβ [C]", "Σ dY"),
+    ):
+        content.extend(
+            [
+                _rect(x, 322, width, 116, fill="#fff7ed", stroke=ORANGE),
+                _text(x + width / 2, 366, title, size=15, fill=ORANGE, weight="bold"),
+                _text(x + width / 2, 386, subtitle, size=12, fill=ORANGE),
+                _text(x + width / 2, 406, "前导位置求和", size=11, fill=ORANGE),
+            ]
+        )
+    content.extend(
+        [
+            _rect(495, 322, 230, 116, fill="#fff7ed", stroke=ORANGE),
+            _text(610, 360, "dX [B,T,C]", size=15, fill=ORANGE, weight="bold"),
+            _text(610, 380, "dX̂=dY·gain，再减修正项", size=12, fill=ORANGE),
+            _text(610, 396, "(1/s)(dX̂ − mean(dX̂)", size=12, fill=ORANGE),
+            _text(610, 412, "− x̂·mean(dX̂·x̂))", size=12, fill=ORANGE),
+        ]
+    )
+    content.append(
+        _line(330, 263, 150, 322, color=ORANGE, marker=True, marker_color=ORANGE)
+    )
+    content.append(
+        _line(380, 263, 380, 322, color=ORANGE, marker=True, marker_color=ORANGE)
+    )
+    content.append(
+        _line(430, 263, 610, 322, color=ORANGE, marker=True, marker_color=ORANGE)
+    )
+    content.extend(
+        [
+            _text(
+                380,
+                455,
+                "mean 都在最后一维（C）上做；dγ/dβ 归约 B×T 个位置",
+                size=13,
+                fill=MUTED,
+            ),
+            _text(
+                380,
+                480,
+                "ε 放在方差里，常量输入也不会除以 0；反传后清空缓存",
+                size=13,
+                fill=MUTED,
+            ),
+        ]
+    )
+    path.write_text(_svg(760, 520, content), encoding="utf-8")
 
 
 def render_derivative_slope(path: Path) -> None:
@@ -1659,9 +1789,16 @@ def main() -> None:
         render_loss_stage2(metrics4, loss, stage=4, max_loss=3.5, all_trainable=True)
         render_linear_backward(args.output_dir / "06-linear-backward.svg")
         render_embedding_scatter(args.output_dir / "07-embedding-scatter.svg")
+    elif args.stage == 5:
+        metrics5 = load_stage2_metrics(args.metrics or DEFAULT_STAGE5_METRICS)
+        architecture = args.output_dir / "architecture-3.5.svg"
+        loss = args.output_dir / "loss-3.5.svg"
+        render_architecture_stage2(metrics5, architecture, stage=5, all_trainable=True)
+        render_loss_stage2(metrics5, loss, stage=5, max_loss=3.5, all_trainable=True)
+        render_layer_norm_backward(args.output_dir / "08-layernorm-backward.svg")
     else:
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only the section 3.1-3.4 figures are implemented"
+            f"TODO 3.{args.stage}: only the section 3.1-3.5 figures are implemented"
         )
     print(f"architecture: {architecture}")
     print(f"loss: {loss}")

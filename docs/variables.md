@@ -119,3 +119,14 @@ $h$ 在导数定义里趋于 0，在有限差分里取固定的 $10^{-6}$；它�
 |$dY_{\text{flat}}$|展平后的上游梯度|`[B*T, out_features]`|`grad_rows`|[3.4](course/ch03/3.4.md)|
 |$dX_{\text{flat}}$|展平后的输入梯度|`[B*T, in_features]`，再 reshape 回输入形状|`grad_input`|[3.4](course/ch03/3.4.md)|
 |$dE$|`Embedding` 权重的梯度|与 `weight` 同形状，形状 `[V, C]`|`embedding.weight.grad`|[3.4](course/ch03/3.4.md)|
+
+
+## 第 3 章 3.5 的短变量
+
+|符号|含义|3.5 取值/形状|代码名|首次出现|
+|---|---|---|---|---|
+|$\hat{x}$|标准化后的输入|与输入同形状，`[B,T,C]`|`normalized`、`x_hat`|[3.5](course/ch03/3.5.md)|
+|$s$|$\sqrt{\sigma^2+\epsilon}$|`[..., 1]`|`inverse_std` 存 $1/s$|[3.5](course/ch03/3.5.md)|
+|$d\hat{x}$|对标准化输出的梯度|与 $\hat{x}$ 同形状|`grad_normalized`|[3.5](course/ch03/3.5.md)|
+|$d\gamma$|`gain` 的梯度|`[C]`|`gain.grad`、`grad_gain`|[3.5](course/ch03/3.5.md)|
+|$d\beta$|`bias` 的梯度|`[C]`|`bias.grad`、`grad_bias`|[3.5](course/ch03/3.5.md)|

@@ -166,6 +166,64 @@ def _stage4_counts() -> None:
     _line("stage 4 trainable", f"{total:,}")
 
 
+def _layer_norm_check() -> None:
+    """Show the LayerNorm correction terms and their finite-difference check."""
+    print("\nLayerNorm backward: x(1,3), gain [2,1,0.5], bias [0.1,-0.2,0.3]")
+    x = torch.tensor([[0.2, -0.4, 0.7]], dtype=torch.float64)
+    layer = LayerNorm(3, dtype=torch.float64)
+    layer.gain.value = torch.tensor([2.0, 1.0, 0.5], dtype=torch.float64)
+    layer.bias.value = torch.tensor([0.1, -0.2, 0.3], dtype=torch.float64)
+    grad_output = torch.tensor([[0.4, -0.2, 0.3]], dtype=torch.float64)
+    layer.forward(x)
+    grad_input = layer.backward(grad_output)
+    _line("dX", grad_input.tolist())
+    _line("dgain", layer.gain.grad.tolist())
+    _line("dbias", layer.bias.grad.tolist())
+    _line("sum(dX)", f"{float(grad_input.sum().item()):.3e}")
+
+    def projected_loss() -> torch.Tensor:
+        return (layer.forward(x) * grad_output).sum()
+
+    numerical_input = finite_difference(x, projected_loss)
+    numerical_gain = finite_difference(layer.gain.value, projected_loss)
+    numerical_bias = finite_difference(layer.bias.value, projected_loss)
+    for name, analytic, numeric in (
+        ("dX", grad_input, numerical_input),
+        ("dgain", layer.gain.grad, numerical_gain),
+        ("dbias", layer.bias.grad, numerical_bias),
+    ):
+        _line(
+            f"max relative error {name}",
+            f"{float(relative_error(analytic, numeric).max().item()):.3e}",
+        )
+
+    inverse_std = torch.rsqrt(x.var(dim=-1, unbiased=False, keepdim=True) + layer.eps)
+    naive = grad_output * layer.gain.value * inverse_std
+    _line("naive dX", naive.tolist())
+    _line("naive sum(dX)", f"{float(naive.sum().item()):.6f}")
+    _line(
+        "naive max relative error",
+        f"{float(relative_error(naive, numerical_input).max().item()):.3e}",
+    )
+    x_hat = (x - x.mean(dim=-1, keepdim=True)) * inverse_std
+    _line("naive dot x_hat", f"{float((naive * x_hat).sum().item()):.6f}")
+    _line("true dot x_hat", f"{float((grad_input * x_hat).sum().item()):.3e}")
+
+    constant = LayerNorm(4, dtype=torch.float64)
+    constant.forward(torch.ones(2, 4, dtype=torch.float64))
+    constant_grad = constant.backward(torch.ones(2, 4, dtype=torch.float64))
+    _line("constant dX finite", bool(torch.isfinite(constant_grad).all()))
+    _line("constant dX", constant_grad.tolist())
+
+
+def _stage5_counts() -> None:
+    print("\nstage 5 parameters")
+    model = ToyStack(seed=7, use_layer_norm=True)
+    total = sum(parameter.numel() for parameter in model.parameters())
+    _line("total", f"{total:,}")
+    _line("LayerNorm gain+bias", "32")
+
+
 def _tiny_linear() -> None:
     print("\ntiny Linear: X(2,2) W(2,3) b(3)")
     x = torch.tensor([[0.2, -0.4], [0.7, 0.3]], dtype=torch.float64)
@@ -299,9 +357,13 @@ def main() -> None:
         _linear_backward_check()
         _embedding_backward_check()
         _stage4_counts()
+    elif args.stage == 5:
+        print("stage 5 | LayerNorm backward")
+        _layer_norm_check()
+        _stage5_counts()
     else:
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only stages 2, 3 and 4 are implemented"
+            f"TODO 3.{args.stage}: only stages 2-5 are implemented"
         )
 
 

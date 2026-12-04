@@ -2,7 +2,7 @@
 
 第 2 章结束时，tokenizer 已经冻结：约 512 个 token 的联合词表、`encode`/`decode`/`vocab_size`/`bos_id`/`eos_id` 五个接口，以及英中两句固定样例。模型仍然只有前向计算，权重是 seed 7 的随机初始化，`the cat sat on the mat` 输出的 512 个分数没有语义。
 
-第 3 章从“学习到底指什么”开始。3.1 用第 2 章的随机权重在一个 7 对 next-token 小数据集上算平均 loss，再和另一组随机权重、均匀预测对照：三组都停在随机猜测附近。由此把学习定义成“用数据调整参数，使训练集上的平均 loss 变小”；3.1 只定义目标、不训练，也不引入导数；最后只把“怎样找方向”交给 3.2。3.2 才从“怎样找方向”引入导数、梯度和链式法则，并产生共享的 `stage2` 基线。3.3 把权重和它的梯度放进 `Parameter`，证明迁移没有改变前向数值，并从 `stage2` 继续训练出 `stage3`。3.4 实现 `Linear` 和 `Embedding` 的反向，把参数梯度真正累加到 `Parameter.grad`，再从 `stage2` 训练出全部参数可训练的 `stage4`。
+第 3 章从“学习到底指什么”开始。3.1 用第 2 章的随机权重在一个 7 对 next-token 小数据集上算平均 loss，再和另一组随机权重、均匀预测对照：三组都停在随机猜测附近。由此把学习定义成“用数据调整参数，使训练集上的平均 loss 变小”；3.1 只定义目标、不训练，也不引入导数；最后只把“怎样找方向”交给 3.2。3.2 才从“怎样找方向”引入导数、梯度和链式法则，并产生共享的 `stage2` 基线。3.3 把权重和它的梯度放进 `Parameter`，证明迁移没有改变前向数值，并从 `stage2` 继续训练出 `stage3`。3.4 实现 `Linear` 和 `Embedding` 的反向，把参数梯度真正累加到 `Parameter.grad`，再从 `stage2` 训练出全部参数可训练的 `stage4`。3.5 处理 `LayerNorm` 的均值/方差耦合，给出两个修正项，并在 `stage2` 上插入 LayerNorm 训练 `stage5`。
 
 全书不使用 PyTorch 的自动求导（autograd）；这一章手写有代表性的梯度，是为了让链式法则、形状和归约维在代码里显形。第 4 章再把注意力、block 和整模型的反向补齐。
 
@@ -46,7 +46,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 |3.2|初始 toy stack|`Embedding → Linear(16,32) → Linear(32,512)`|只训练输出 Linear；E/W1 冻结|200|`stage2`|`architecture-3.2`、`loss-3.2`；loss `6.238→3.251`|
 |3.3|`stage2`|同上|只训练输出 Linear；`Parameter` 包装|200|`stage3`|`architecture-3.3`、`loss-3.3`；loss `3.251→2.237`|
 |3.4|`stage2`|同上|Embedding + 两个 Linear 全部可训练|200|`stage4`|`architecture-3.4`、`loss-3.4`；loss `3.251→1.857`|
-|3.5|`stage2`|插入 `LayerNorm(16)`|Embedding + LN + 两个 Linear|200|`stage5`|`architecture-3.5`、`loss-3.5`|
+|3.5|`stage2`|插入 `LayerNorm(16)`|Embedding + LN + 两个 Linear|200|`stage5`|`architecture-3.5`、`loss-3.5`；loss `3.247→0.004`|
 |3.6|`stage2`|插入 `GELU`|同 3.5；GELU 无参数|200|`stage6`|`architecture-3.6`、`loss-3.6`|
 |3.7|`stage2`|同 3.6；稳定 CE/next-token|全部可训练|200|`stage7`|`architecture-3.7`、`loss-3.7`|
 |3.8|`stage2`|同 3.7；最终训练|全部可训练|400|`stage8`|`architecture-3.8`、`loss-3.8`|
@@ -63,7 +63,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 |3.2|[梯度、链式法则与有限差分](3.2.md)|先从输出层单个偏置的试探找方向，再引入导数/偏导数/梯度、链式法则、中心差分与 float64；从初始权重训练输出 Linear 200 步，保存 `stage2`|
 |3.3|[Parameter：值、梯度与清零](3.3.md)|`value`/`grad`/`zero_grad`/`numel`；梯度累加与清零；从 `stage2` 包装同一组参数继续训练 200 步，并证明与裸张量对照一致|
 |3.4|[Linear 与 Embedding：梯度怎样累加到参数](3.4.md)|`dX`/`dW`/`db`；批次展平；重复 token 的 `index_add_`；从 `stage2` 开始训练 Embedding + 两个 Linear，保存 `stage4`|
-|3.5|LayerNorm 的反向|均值/方差耦合、两个修正项、`dgain`/`dbias`；从 `stage2` 插入 LayerNorm 并训练|
+|3.5|[LayerNorm 的反向](3.5.md)|均值/方差耦合、两个修正项、`dgain`/`dbias`；从 `stage2` 插入 LayerNorm 并训练 200 步，保存 `stage5`|
 |3.6|GELU：从 tanh 近似到精确式|精确 `erf` 形式与导数；与第 1 章 tanh 近似的输出差异；从 `stage2` 插入 GELU 并训练|
 |3.7|Softmax 交叉熵与 next-token 目标|稳定 softmax、交叉熵、`(p - onehot) / N_t`、shift、逐位置 loss、平均 loss 与 PPL；从 `stage2` 换成稳定 CE 并训练|
 |3.8|梯度检查、全章验收与交接|统一有限差分检查、常见错误、从 `stage2` 最终训练 400 步、全量测试与第 4 章交接|
@@ -77,21 +77,21 @@ ch03/
 ├── README.md          # 章节总览、训练链、小节清单、写作流程
 ├── sections/          # 8 个小节的计划
 ├── start/             # 已建：ch02/end 的副本 + Parameter/backward/losses 空壳 + 3 个红测试
-└── end/               # 3.1–3.4 完成；3.5–3.8 待写；含 stage 2/3/4 训练与图
+└── end/               # 3.1–3.5 完成；3.6–3.8 待写；含 stage 2–5 训练与图
     ├── src/llm101/
     │   ├── loss_report.py  # 3.1 的固定权重评估
     │   ├── parameters.py   # 3.3 的 Parameter 容器
     │   ├── next_token.py   # 7 对固定 next-token 数据
-    │   ├── layers.py       # Linear/Embedding 反向已完成；LayerNorm/GELU 待 3.5–3.6
+    │   ├── layers.py       # Linear/Embedding/LayerNorm 反向已完成；GELU 待 3.6
     │   ├── losses.py       # 空壳；3.7 实现稳定 softmax 交叉熵
     │   ├── gradcheck.py    # 有限差分与相对误差（测试工具）
     │   ├── model.py        # 3.3 完成 .value 适配与 parameters() 迁移
     │   └── attention.py    # 不改；不新增 backward
     ├── scripts/
     │   ├── loss_report.py           # 3.1：只评估
-    │   ├── train_stage.py           # 3.2–3.4 的 stage 2/3/4；后续 stage 5–8
+    │   ├── train_stage.py           # 3.2–3.5 的 stage 2–5；后续 stage 6–8
     │   ├── render_stage_figures.py  # architecture-3.N / loss-3.N
-    │   └── show_gradients.py        # 3.2–3.4 机制输出
+    │   └── show_gradients.py        # 3.2–3.5 机制输出
     ├── tests/
     └── artifacts/stages/            # 本地 metrics-stage-N.jsonl（忽略提交）
 ```
@@ -103,11 +103,11 @@ ch03/
 ## 本章验收
 
 - 能复述 3.1 的 loss：seed 7 `6.247080`、seed 1 `6.226605`、均匀 `6.238325`；能解释 $-\log p$ 的三个设计理由，以及为什么目标必须是一个标量、为什么越小越好。
-- `cd ch03/end && uv run pytest -q` 全部通过；3.4 完成时是 90 passed（完成全章时记录最终数）。
+- `cd ch03/end && uv run pytest -q` 全部通过；3.5 完成时是 97 passed（完成全章时记录最终数）。
 - 各层的解析梯度与 float64 中心差分一致；`Linear`/`Embedding`/`LayerNorm`/`GELU` 的输入梯度和参数梯度都检查。
 - GELU 精确式与第 1 章 tanh 近似的输出最大差小于 2e-3（记录实际值）；非 GELU 层的前向计算与第 2 章一致（`atol=1e-6`）。
 - 交叉熵对 logits 的梯度与有限差分一致；单句 next-token loss 与手算一致；逐位置 loss、平均 loss 与 PPL 可复算。
-- 3.1 跑 `scripts/loss_report.py`；`train_stage.py --stage 2` 到 `--stage 8` 都能跑；3.2–3.4 已实现，3.5–3.8 待补；每节都有对应的图；3.3–3.8 的曲线从 `stage2` 开始，3.8 为 400 步。
+- 3.1 跑 `scripts/loss_report.py`；`train_stage.py --stage 2` 到 `--stage 8` 都能跑；3.2–3.5 已实现，3.6–3.8 待补；每节都有对应的图；3.3–3.8 的曲线从 `stage2` 开始，3.8 为 400 步。
 - 第 1 章配置的参数量仍为 5,824；词表 512 的配置仍为 12,928；toy stack 3.2–3.4 为 25,632，3.5 起 25,664。
 - `ch02/end` 的 73 项测试仍通过；根目录测试与 `uv run mkdocs build --strict` 通过。
 

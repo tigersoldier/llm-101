@@ -6,7 +6,7 @@ import pytest
 import torch
 
 from llm101.gradcheck import finite_difference, relative_error
-from llm101.layers import Embedding, Linear
+from llm101.layers import Embedding, LayerNorm, Linear
 
 
 def test_finite_difference_matches_analytic() -> None:
@@ -190,6 +190,110 @@ def test_embedding_backward_requires_forward_and_checks_shape() -> None:
     embedding.forward(torch.tensor([1, 2], dtype=torch.long))
     with pytest.raises(ValueError, match="grad_output"):
         embedding.backward(torch.zeros(2, 3))
+
+
+def test_layer_norm_backward_matches_finite_differences() -> None:
+    """LayerNorm dX/dgain/dbias match a float64 central difference."""
+    layer = LayerNorm(3, dtype=torch.float64)
+    layer.gain.value = torch.tensor([2.0, 1.0, 0.5], dtype=torch.float64)
+    layer.bias.value = torch.tensor([0.1, -0.2, 0.3], dtype=torch.float64)
+    inputs = torch.tensor([[0.2, -0.4, 0.7]], dtype=torch.float64)
+    grad_output = torch.tensor([[0.4, -0.2, 0.3]], dtype=torch.float64)
+
+    layer.forward(inputs)
+    grad_input = layer.backward(grad_output)
+
+    def projected_loss() -> torch.Tensor:
+        return (layer.forward(inputs) * grad_output).sum()
+
+    numerical_input = finite_difference(inputs, projected_loss)
+    numerical_gain = finite_difference(layer.gain.value, projected_loss)
+    numerical_bias = finite_difference(layer.bias.value, projected_loss)
+
+    torch.testing.assert_close(grad_input, numerical_input, atol=1e-7, rtol=1e-5)
+    torch.testing.assert_close(layer.gain.grad, numerical_gain, atol=1e-7, rtol=1e-5)
+    torch.testing.assert_close(layer.bias.grad, numerical_bias, atol=1e-7, rtol=1e-5)
+
+
+def test_layer_norm_naive_gradient_fails() -> None:
+    """The elementwise scaling without the mean/variance corrections is wrong."""
+    layer = LayerNorm(3, dtype=torch.float64)
+    layer.gain.value = torch.tensor([2.0, 1.0, 0.5], dtype=torch.float64)
+    inputs = torch.tensor([[0.2, -0.4, 0.7]], dtype=torch.float64)
+    grad_output = torch.tensor([[0.4, -0.2, 0.3]], dtype=torch.float64)
+
+    layer.forward(inputs)
+    grad_input = layer.backward(grad_output)
+
+    def projected_loss() -> torch.Tensor:
+        return (layer.forward(inputs) * grad_output).sum()
+
+    numerical = finite_difference(inputs, projected_loss)
+    inverse_std = torch.rsqrt(
+        inputs.var(dim=-1, unbiased=False, keepdim=True) + layer.eps
+    )
+    naive = grad_output * layer.gain.value * inverse_std
+    error = float(relative_error(naive, numerical).max().item())
+    assert error > 1e-2
+    assert not torch.allclose(naive, grad_input)
+
+
+def test_layer_norm_gradient_is_zero_sum() -> None:
+    """The corrected dX has no component along the constant/mean direction."""
+    layer = LayerNorm(4, dtype=torch.float64)
+    inputs = torch.tensor([[0.2, -0.4, 0.7, 1.1]], dtype=torch.float64)
+    grad_output = torch.tensor([[0.4, -0.2, 0.3, 0.5]], dtype=torch.float64)
+
+    layer.forward(inputs)
+    grad_input = layer.backward(grad_output)
+
+    torch.testing.assert_close(
+        grad_input.sum(dim=-1), torch.zeros(1, dtype=torch.float64), atol=1e-10, rtol=0
+    )
+
+
+def test_layer_norm_gain_bias_reduce_leading_dims() -> None:
+    """A [2,3,4] input gives dX [2,3,4] and dgain/dbias [4]."""
+    layer = LayerNorm(4, dtype=torch.float64)
+    inputs = torch.randn(
+        2, 3, 4, generator=torch.Generator().manual_seed(5), dtype=torch.float64
+    )
+    grad_output = torch.randn(
+        2, 3, 4, generator=torch.Generator().manual_seed(6), dtype=torch.float64
+    )
+
+    layer.forward(inputs)
+    grad_input = layer.backward(grad_output)
+
+    assert grad_input.shape == (2, 3, 4)
+    assert layer.gain.grad.shape == (4,)
+    assert layer.bias.grad.shape == (4,)
+    torch.testing.assert_close(layer.bias.grad, grad_output.reshape(-1, 4).sum(dim=0))
+
+
+def test_layer_norm_constant_input_is_finite() -> None:
+    """eps keeps the normalized value and gradient finite for zero variance."""
+    layer = LayerNorm(4, dtype=torch.float64)
+    inputs = torch.ones(2, 4, dtype=torch.float64)
+    grad_output = torch.ones(1, 4, dtype=torch.float64)
+
+    outputs = layer.forward(inputs)
+    grad_input = layer.backward(grad_output.expand(2, 4))
+
+    torch.testing.assert_close(outputs, torch.zeros(2, 4, dtype=torch.float64))
+    assert torch.isfinite(grad_input).all()
+    assert torch.isfinite(layer.gain.grad).all()
+
+
+def test_layer_norm_backward_requires_forward_and_checks_shape() -> None:
+    """Backward needs cached statistics and the input shape."""
+    layer = LayerNorm(4)
+    with pytest.raises(RuntimeError, match="forward"):
+        layer.backward(torch.zeros(1, 4))
+
+    layer.forward(torch.zeros(1, 4))
+    with pytest.raises(ValueError, match="grad_output"):
+        layer.backward(torch.zeros(1, 3))
 
 
 def test_relative_error_handles_zero() -> None:

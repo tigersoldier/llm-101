@@ -137,13 +137,20 @@ class LayerNorm:
         self.eps = eps
         self.gain = Parameter(torch.ones(normalized_shape, dtype=dtype))
         self.bias = Parameter(torch.zeros(normalized_shape, dtype=dtype))
+        self._normalized: torch.Tensor | None = None
+        self._inverse_std: torch.Tensor | None = None
+        self._input_shape: tuple[int, ...] | None = None
 
     def forward(self, inputs: torch.Tensor) -> torch.Tensor:
         if inputs.shape[-1] != self.normalized_shape:
             raise ValueError("last dimension does not match normalized_shape")
         mean = inputs.mean(dim=-1, keepdim=True)
         variance = inputs.var(dim=-1, unbiased=False, keepdim=True)
-        normalized = (inputs - mean) / torch.sqrt(variance + self.eps)
+        inverse_std = torch.rsqrt(variance + self.eps)
+        normalized = (inputs - mean) * inverse_std
+        self._normalized = normalized.clone()
+        self._inverse_std = inverse_std.clone()
+        self._input_shape = tuple(inputs.shape)
         return normalized * self.gain.value + self.bias.value
 
     def parameters(self) -> tuple[Parameter, ...]:
@@ -151,7 +158,36 @@ class LayerNorm:
         return (self.gain, self.bias)
 
     def backward(self, grad_output: torch.Tensor) -> torch.Tensor:
-        raise NotImplementedError("TODO 3.5: LayerNorm backward")
+        """Return dX and accumulate dgain/dbias over all leading positions."""
+        if self._normalized is None or self._inverse_std is None:
+            raise RuntimeError("LayerNorm.backward requires a preceding forward")
+        normalized = self._normalized
+        inverse_std = self._inverse_std
+        input_shape = self._input_shape
+        try:
+            if grad_output.shape != input_shape:
+                raise ValueError(
+                    f"grad_output shape {tuple(grad_output.shape)} does not match "
+                    f"expected {input_shape}"
+                )
+            rows = grad_output.reshape(-1, self.normalized_shape)
+            x_hat = normalized.reshape(-1, self.normalized_shape)
+            gain = self.gain.value
+            grad_gain = (rows * x_hat).sum(dim=0)
+            grad_bias = rows.sum(dim=0)
+            grad_normalized = rows * gain
+            mean_grad = grad_normalized.mean(dim=-1, keepdim=True)
+            mean_grad_x_hat = (grad_normalized * x_hat).mean(dim=-1, keepdim=True)
+            grad_input = inverse_std.reshape(-1, 1) * (
+                grad_normalized - mean_grad - x_hat * mean_grad_x_hat
+            )
+            self.gain.grad.add_(grad_gain)
+            self.bias.grad.add_(grad_bias)
+            return grad_input.reshape(input_shape)
+        finally:
+            self._normalized = None
+            self._inverse_std = None
+            self._input_shape = None
 
 
 class GELU:
