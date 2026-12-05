@@ -92,4 +92,8 @@ nav:
       - 实验结果: course/results.md
   - 数据与许可: datasets.md
   - 内容许可: content-license.md
+  - 番外：数学基础:
+      - 番外说明: math/index.md
+      - A. 矩阵的定义与运算: math/matrices.md
+      - B. 导数与微分: math/derivatives.md
   - 术语表: glossary.md

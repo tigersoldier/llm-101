@@ -623,3 +623,5 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 - 2026-12-02：第 3 章 3.4 已写完并落地：`Linear.backward`/`Embedding.backward`、批次展平、重复 id 的 `index_add_`、stage4 全参数训练（25,632 可训练，`3.250809→1.857451`）、`architecture-3.4`/`loss-3.4`/`06-linear-backward`/`07-embedding-scatter`；`ch03/end` 90 passed；3.5–3.8 仍待写。
 
 - 2026-12-03：第 3 章 3.5 已写完并落地：`LayerNorm.backward`、均值/方差修正、naive 失败与 stage5 插入 LN 全参数训练（25,664，`3.246594→0.003913`）、`architecture-3.5`/`loss-3.5`/`08-layernorm-backward`；`ch03/end` 97 passed；3.6–3.8 仍待写。
+
+- 2026-12-04：新增番外“数学基础”大章（`docs/math/`），放在术语表之前；A 章覆盖标量/向量/矩阵/张量、形状、转置、加法/数乘、逐元素乘法/广播、矩阵乘法、单位矩阵、reshape/展平、归约、索引与 scatter-add；B 章覆盖导数、求导规则、偏导数/梯度、微分、链式法则、矩阵/张量梯度记号、有限差分和常见错误；索引说明后续可继续追加数学小节。
