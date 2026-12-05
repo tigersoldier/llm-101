@@ -60,6 +60,8 @@
   margin: 0.75rem 0;
 }
 
-.math-scroll > .arithmatex {
-  margin: 0;
+.md-typeset .math-scroll > .arithmatex {
+  margin-left: 0;
+  margin-right: 0;
+  overflow: visible;
 }
