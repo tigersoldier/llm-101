@@ -66,3 +66,21 @@
 - 检查项：必要性、画布利用率、中心线、分带、箭头、矩阵、轴标签、边距、标签净空、文字重叠、裁切、中文渲染、图注、`?v=N`。
 - 修改图后必须由独立 reviewer 按本页和 `llm101-figure-review` checklist 返回 PASS；FAIL 时先修图，不要先报告完成。
 - 生成器加 `--output` 参数，不要用 shell 重定向覆盖 SVG；生成器和 SVG 必须同步。
+
+## 9. 本地检查 MathJax
+
+`mkdocs build --strict` 能发现 Markdown、链接和导航问题，但公式是浏览器里的 MathJax 解析的；像 `Misplaced &` 这样的错误不会让构建失败，只会在页面上显示成红色错误文字。
+
+本地可以用：
+
+```bash
+uv run python scripts/check_mathjax.py
+```
+
+检查全部页面；也可以只查一节：
+
+```bash
+uv run python scripts/check_mathjax.py course/ch03/3.5
+```
+
+脚本会先执行 `mkdocs build --strict`，在本地临时端口服务 `site/`，再用 `agent-browser` 打开每一页，查找 `mjx-merror` 和 `data-mjx-error`。发现错误时打印页面路径和错误文本，并以非零状态退出。它需要本机安装 `agent-browser`；CI 不运行这个检查，因为 CI 没有浏览器。
