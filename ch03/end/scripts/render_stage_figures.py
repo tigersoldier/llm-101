@@ -824,6 +824,112 @@ def render_gelu_curve(path: Path, *, exact: bool) -> None:
     path.write_text(_svg(560, 390, content), encoding="utf-8")
 
 
+def render_gelu_phi_erf(path: Path) -> None:
+    """Draw erf(z), Phi(x) and exact GELU(x)=x Phi(x) as three stacked panels."""
+    content: list[str] = [
+        _text(280, 30, "erf、Φ 与 GELU 的函数图", size=22, weight="bold"),
+        _text(
+            280, 54, "erf(z) → Φ(x)=½(1+erf(x/√2)) → GELU(x)=xΦ(x)", size=13, fill=MUTED
+        ),
+    ]
+
+    def panel(
+        *,
+        top: float,
+        bottom: float,
+        y_min: float,
+        y_max: float,
+        y_ticks: tuple[float, ...],
+        function: Callable[[float], float],
+        title: str,
+        y_label: str,
+        x_label: str,
+    ) -> None:
+        left, right = 58.0, 510.0
+        width = right - left
+        height = bottom - top
+        x_min, x_max = -4.0, 4.0
+
+        def x_of(value: float) -> float:
+            return left + width * (value - x_min) / (x_max - x_min)
+
+        def y_of(value: float) -> float:
+            return bottom - height * (value - y_min) / (y_max - y_min)
+
+        content.append(_text(280, top - 12, title, size=16, weight="bold"))
+        for value in (-4, -2, 0, 2, 4):
+            x = x_of(float(value))
+            content.append(_line(x, top, x, bottom, color="#e2e8f0", width=1.0))
+            content.append(_text(x, bottom + 20, str(value), size=12, fill=MUTED))
+        for value in y_ticks:
+            y = y_of(value)
+            content.append(_line(left, y, right, y, color="#e2e8f0", width=1.0))
+            content.append(
+                _text(left - 8, y + 4, f"{value:g}", size=12, fill=MUTED, anchor="end")
+            )
+        content.extend(
+            [
+                _line(left, top, left, bottom, color=INK, width=1.2),
+                _line(left, bottom, right, bottom, color=INK, width=1.2),
+                _text(280, bottom + 38, x_label, size=13, fill=INK),
+                f'<text x="18" y="{(top + bottom) / 2:.1f}" transform="rotate(-90 18 {(top + bottom) / 2:.1f})" font-family="{FONT}" font-size="13" fill="{INK}" text-anchor="middle">{y_label}</text>',
+            ]
+        )
+        points = " ".join(
+            f"{x_of(x_min + (x_max - x_min) * index / 160):.1f},{y_of(function(x_min + (x_max - x_min) * index / 160)):.1f}"
+            for index in range(161)
+        )
+        content.append(
+            f'<polyline points="{points}" fill="none" stroke="{BLUE}" stroke-width="2.6" '
+            'stroke-linejoin="round" stroke-linecap="round"/>'
+        )
+        content.append(_circle(x_of(0), y_of(function(0)), 3.5, fill=ORANGE))
+
+    panel(
+        top=90,
+        bottom=230,
+        y_min=-1.1,
+        y_max=1.1,
+        y_ticks=(-1, 0, 1),
+        function=lambda z: math.erf(z),
+        title="erf(z)",
+        y_label="erf(z)",
+        x_label="z",
+    )
+    panel(
+        top=312,
+        bottom=452,
+        y_min=-0.1,
+        y_max=1.1,
+        y_ticks=(0, 0.5, 1),
+        function=lambda x: 0.5 * (1.0 + math.erf(x / math.sqrt(2.0))),
+        title="Φ(x)：标准正态 CDF",
+        y_label="Φ(x)",
+        x_label="x",
+    )
+    panel(
+        top=534,
+        bottom=714,
+        y_min=-0.5,
+        y_max=4.2,
+        y_ticks=(0, 1, 2, 3, 4),
+        function=lambda x: 0.5 * x * (1.0 + math.erf(x / math.sqrt(2.0))),
+        title="GELU(x)=xΦ(x)",
+        y_label="GELU(x)",
+        x_label="x",
+    )
+    content.append(
+        _text(
+            280,
+            750,
+            "三个面板使用相同的横轴范围；橙色点都在自变量 0 处",
+            size=12,
+            fill=MUTED,
+        )
+    )
+    path.write_text(_svg(560, 770, content), encoding="utf-8")
+
+
 def render_gelu_derivative(path: Path) -> None:
     """Draw exact GELU and its derivative on [-3, 3]."""
     left, right, top, bottom = 65.0, 680.0, 75.0, 350.0
@@ -1959,6 +2065,7 @@ def main() -> None:
         render_loss_stage2(metrics6, loss, stage=6, max_loss=3.5, all_trainable=True)
         render_gelu_curve(args.output_dir / "09-gelu-tanh.svg", exact=False)
         render_gelu_curve(args.output_dir / "10-gelu-exact.svg", exact=True)
+        render_gelu_phi_erf(args.output_dir / "12-gelu-phi-erf.svg")
         render_gelu_derivative(args.output_dir / "11-gelu-derivative.svg")
     else:
         raise NotImplementedError(

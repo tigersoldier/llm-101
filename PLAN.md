@@ -194,7 +194,7 @@ final/                    # 与 ch11/end 逐字节一致
 
 - 第 1 章已完成：`ch01/start/` 是脚手架（3 个红测试），`ch01/end/` 是完成态（39 passed），正文在 `docs/course/ch01/1.1.md`–`1.9.md`。
 - 第 2 章已完成：`ch02/README.md` 与 `ch02/sections/2.1.md`–`2.7.md` 已写；`ch02/start/`、`ch02/end/`（73 passed）、图 2.1-1/2.1-2、2.2-1–2.2-4、2.3-1、2.4-1–2.4-4、2.5-1–2.5-3、2.6-1–2.6-3 与 2.7-1/2.7-2、正文均已落地。
-- 第 3 章 3.1–3.6 已完成：`ch03/start/` 是脚手架（3 个红测试，59 passed / 3 failed），`ch03/end/` 的 3.1 loss 评估、stage 2–6、`Parameter`、`Linear`/`Embedding`/`LayerNorm`/`GELU` 反向已实现（102 passed）；正文 `docs/course/ch03/3.1.md`、`3.2.md`、`3.3.md`、`3.4.md`、`3.5.md`、`3.6.md` 与图 `loss-curve-3.1`、`architecture-3.1/3.2/3.3/3.4/3.5/3.6`、`loss-3.1/3.2/3.3/3.4/3.5/3.6`、`03-scalar-model`、`02-derivative`、`02-partial-x`、`02-partial-y`、`03-tensor-matmul`、`03-tensor-embedding`、`02-gradient-slope`、`03-chain-rule`、`04-autograd-graph`、`05-parameter`、`06-linear-backward`、`07-embedding-scatter`、`08-layernorm-backward`、`09-gelu-tanh`、`10-gelu-exact`、`11-gelu-derivative` 已落地。3.7–3.8 仍待写；3.1 三张图（函数曲线 + 两张评估图）+ 3.2–3.8 的 14 张 stage 图 + 20 张机制图；详细设计见 §16–17。
+- 第 3 章 3.1–3.6 已完成：`ch03/start/` 是脚手架（3 个红测试，59 passed / 3 failed），`ch03/end/` 的 3.1 loss 评估、stage 2–6、`Parameter`、`Linear`/`Embedding`/`LayerNorm`/`GELU` 反向已实现（102 passed）；正文 `docs/course/ch03/3.1.md`、`3.2.md`、`3.3.md`、`3.4.md`、`3.5.md`、`3.6.md` 与图 `loss-curve-3.1`、`architecture-3.1/3.2/3.3/3.4/3.5/3.6`、`loss-3.1/3.2/3.3/3.4/3.5/3.6`、`03-scalar-model`、`02-derivative`、`02-partial-x`、`02-partial-y`、`03-tensor-matmul`、`03-tensor-embedding`、`02-gradient-slope`、`03-chain-rule`、`04-autograd-graph`、`05-parameter`、`06-linear-backward`、`07-embedding-scatter`、`08-layernorm-backward`、`12-gelu-phi-erf`、`09-gelu-tanh`、`10-gelu-exact`、`11-gelu-derivative` 已落地。3.7–3.8 仍待写；3.1 三张图（函数曲线 + 两张评估图）+ 3.2–3.8 的 14 张 stage 图 + 20 张机制图；详细设计见 §16–17。
 - `scripts/check_snapshots.py` 尚未实现；CI 仍只跑根目录和 `ch01/end`，还没有章节矩阵。
 - 第 1、2 章的正文指针以 §5 为准；第 3 章写作时继续按 `STYLE.md` §10 做指针自检。
 
@@ -516,7 +516,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 - 3.1：`loss-curve-3.1.svg`（$-\log p$ 函数曲线）、`architecture-3.1.svg`（评估流程，标注“不训练”）、`loss-3.1.svg`（seed 7/seed 1/均匀三组柱状对比，$\ln 512$ 虚线）；都不是训练曲线。
 - 3.2–3.8：每节两张 stage 图：`architecture-3.N.svg`（冻结/可训练、参数量）和 `loss-3.N.svg`（第 0 步、终点、起始 checkpoint、步数）。
-- 机制图：3.2 `03-scalar-model`/`02-derivative`/`02-partial-x`/`02-partial-y`/`03-tensor-matmul`/`03-tensor-embedding`/`02-gradient-slope`/`03-chain-rule`/`04-autograd-graph`；3.3 `05-parameter`；3.4 `06-linear-backward`/`07-embedding-scatter`；3.5 `08-layernorm-backward`；3.6 `09-gelu-tanh`/`10-gelu-exact`/`11-gelu-derivative`；3.7 `12-softmax-stable`/`13-next-token`/`14-loss-gradient`；3.8 `16-gradient-check`。
+- 机制图：3.2 `03-scalar-model`/`02-derivative`/`02-partial-x`/`02-partial-y`/`03-tensor-matmul`/`03-tensor-embedding`/`02-gradient-slope`/`03-chain-rule`/`04-autograd-graph`；3.3 `05-parameter`；3.4 `06-linear-backward`/`07-embedding-scatter`；3.5 `08-layernorm-backward`；3.6 `12-gelu-phi-erf`/`09-gelu-tanh`/`10-gelu-exact`/`11-gelu-derivative`；3.7 `12-softmax-stable`/`13-next-token`/`14-loss-gradient`；3.8 `16-gradient-check`。
 - `architecture-3.1` 是评估流程图；3.2 起 `architecture-3.N` 是 toy stack 的 stage 图，不是 `TinyGPT` 总架构；图注写清“只看最后一个 token”“不是 `TinyGPT`”。
 - 改动 SVG 后把引用处 `?v=N` 加一；按 `docs/figures.md` 和 `llm101-figure-review` 在 1400/700/390 审核。
 
@@ -626,4 +626,4 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 - 2026-12-04：新增番外“数学基础”大章（`docs/math/`），放在术语表之前；A 章覆盖标量/向量/矩阵/张量、形状、转置、加法/数乘、逐元素乘法/广播、矩阵乘法、单位矩阵、reshape/展平、归约、索引与 scatter-add；B 章覆盖导数、求导规则、偏导数/梯度、微分、链式法则、矩阵/张量梯度记号、有限差分和常见错误；索引说明后续可继续追加数学小节。
 
-- 2026-12-12：第 3 章 3.6 已写完并落地：精确 `erf` GELU 与反向、tanh 对照（最大差 `4.123e-04`）、stage6 插入 LN+GELU 全参数训练（25,664，`3.248696→0.007758`）、`architecture-3.6`/`loss-3.6`/`09-gelu-tanh`/`10-gelu-exact`/`11-gelu-derivative`；`ch03/end` 102 passed；3.7–3.8 仍待写。
+- 2026-12-12：第 3 章 3.6 已写完并落地：精确 `erf` GELU 与反向、tanh 对照（最大差 `4.123e-04`）、stage6 插入 LN+GELU 全参数训练（25,664，`3.248696→0.007758`）、`architecture-3.6`/`loss-3.6`/`12-gelu-phi-erf`/`09-gelu-tanh`/`10-gelu-exact`/`11-gelu-derivative`；`ch03/end` 102 passed；3.7–3.8 仍待写。
