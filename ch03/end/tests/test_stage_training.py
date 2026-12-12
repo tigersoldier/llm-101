@@ -15,6 +15,7 @@ from llm101.stage2 import (
     save_checkpoint,
     train_stage_five,
     train_stage_four,
+    train_stage_six,
     train_stage_three,
     train_stage_two,
 )
@@ -289,6 +290,70 @@ def test_stage5_inserts_layer_norm_and_trains_everything(tmp_path: Path) -> None
     )
     inputs, _ = pair_tensors()
     torch.testing.assert_close(restored.forward(inputs), stage5_model.forward(inputs))
+    assert metadata["step"] == 5
+
+
+def test_stage6_inserts_layer_norm_and_gelu(tmp_path: Path) -> None:
+    """Stage 6 adds both activation modules and round-trips the checkpoint."""
+    stage2_model, _ = train_stage_two(steps=3, step_size=0.1)
+    stage2_path = tmp_path / "stage2.pt"
+    save_checkpoint(
+        stage2_path,
+        stage2_model,
+        step=3,
+        step_size=0.1,
+        seed=7,
+        stage=2,
+    )
+
+    loaded, _ = load_checkpoint(
+        stage2_path,
+        use_layer_norm=True,
+        use_gelu=True,
+    )
+    torch.testing.assert_close(
+        loaded.embedding.weight.value, stage2_model.embedding.weight.value
+    )
+    torch.testing.assert_close(
+        loaded.hidden.weight.value, stage2_model.hidden.weight.value
+    )
+    torch.testing.assert_close(
+        loaded.output.weight.value, stage2_model.output.weight.value
+    )
+
+    stage6_model, history = train_stage_six(
+        checkpoint=stage2_path,
+        steps=5,
+        step_size=0.1,
+    )
+
+    assert stage6_model.norm is not None
+    assert stage6_model.gelu is not None
+    assert sum(parameter.numel() for parameter in stage6_model.parameters()) == 25_664
+    assert history[-1].mean_loss < history[0].mean_loss
+    assert torch.count_nonzero(stage6_model.embedding.weight.grad) > 0
+    assert torch.count_nonzero(stage6_model.hidden.weight.grad) > 0
+    assert torch.count_nonzero(stage6_model.output.weight.grad) > 0
+    assert torch.count_nonzero(stage6_model.norm.gain.grad) > 0
+    assert torch.count_nonzero(stage6_model.norm.bias.grad) > 0
+
+    stage6_path = tmp_path / "stage6.pt"
+    save_checkpoint(
+        stage6_path,
+        stage6_model,
+        step=5,
+        step_size=0.1,
+        seed=7,
+        stage=6,
+    )
+    restored, metadata = load_checkpoint(
+        stage6_path,
+        expected_stage=6,
+        use_layer_norm=True,
+        use_gelu=True,
+    )
+    inputs, _ = pair_tensors()
+    torch.testing.assert_close(restored.forward(inputs), stage6_model.forward(inputs))
     assert metadata["step"] == 5
 
 

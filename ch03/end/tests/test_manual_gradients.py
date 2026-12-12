@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import math
+
 import pytest
 import torch
 
 from llm101.gradcheck import finite_difference, relative_error
-from llm101.layers import Embedding, LayerNorm, Linear
+from llm101.layers import GELU, Embedding, LayerNorm, Linear
 
 
 def test_finite_difference_matches_analytic() -> None:
@@ -294,6 +296,63 @@ def test_layer_norm_backward_requires_forward_and_checks_shape() -> None:
     layer.forward(torch.zeros(1, 4))
     with pytest.raises(ValueError, match="grad_output"):
         layer.backward(torch.zeros(1, 3))
+
+
+def test_gelu_exact_matches_reference() -> None:
+    """The exact erf formula matches a float64 reference."""
+    gelu = GELU()
+    inputs = torch.tensor([-1.0, 0.0, 1.0, 2.0], dtype=torch.float64)
+    expected = (
+        0.5
+        * inputs
+        * (1.0 + torch.erf(inputs / torch.sqrt(torch.tensor(2.0, dtype=torch.float64))))
+    )
+
+    torch.testing.assert_close(gelu.forward(inputs), expected, atol=1e-12, rtol=0)
+
+
+def test_gelu_backward_matches_finite_differences() -> None:
+    """The exact GELU derivative matches a float64 central difference."""
+    gelu = GELU()
+    inputs = torch.tensor([[-1.5, -0.2, 0.7, 1.4]], dtype=torch.float64)
+    grad_output = torch.tensor([[0.3, -0.4, 0.8, 0.2]], dtype=torch.float64)
+
+    gelu.forward(inputs)
+    grad_input = gelu.backward(grad_output)
+
+    def projected_loss() -> torch.Tensor:
+        return (gelu.forward(inputs) * grad_output).sum()
+
+    numerical = finite_difference(inputs, projected_loss)
+    torch.testing.assert_close(grad_input, numerical, atol=1e-8, rtol=1e-6)
+
+
+def test_gelu_tanh_difference_below_bound() -> None:
+    """The old tanh approximation differs from exact GELU by less than 2e-3."""
+    inputs = torch.tensor([-3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0], dtype=torch.float64)
+    exact = GELU().forward(inputs)
+    tanh = (
+        0.5
+        * inputs
+        * (
+            1.0
+            + torch.tanh(math.sqrt(2.0 / math.pi) * (inputs + 0.044715 * inputs.pow(3)))
+        )
+    )
+
+    difference = (exact - tanh).abs().max()
+    assert float(difference.item()) < 2e-3
+
+
+def test_gelu_backward_requires_forward_and_checks_shape() -> None:
+    """Backward needs the cached input and the same shape as the output."""
+    gelu = GELU()
+    with pytest.raises(RuntimeError, match="forward"):
+        gelu.backward(torch.zeros(2))
+
+    gelu.forward(torch.zeros(2))
+    with pytest.raises(ValueError, match="grad_output"):
+        gelu.backward(torch.zeros(3))
 
 
 def test_relative_error_handles_zero() -> None:

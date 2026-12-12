@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="390" viewBox="0 0 560 390" role="img">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="280.0" y="30.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="21" fill="#1f2937" text-anchor="middle" font-weight="bold">GELU：精确 erf 式</text>
+<text x="280.0" y="54.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="14" fill="#64748b" text-anchor="middle" font-weight="normal">0.5x(1+erf(x/√2))</text>
+<line x1="55.0" y1="72.0" x2="55.0" y2="300.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="55.0" y="322.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#64748b" text-anchor="middle" font-weight="normal">-4</text>
+<line x1="166.2" y1="72.0" x2="166.2" y2="300.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="166.2" y="322.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#64748b" text-anchor="middle" font-weight="normal">-2</text>
+<line x1="277.5" y1="72.0" x2="277.5" y2="300.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="277.5" y="322.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#64748b" text-anchor="middle" font-weight="normal">0</text>
+<line x1="388.8" y1="72.0" x2="388.8" y2="300.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="388.8" y="322.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#64748b" text-anchor="middle" font-weight="normal">2</text>
+<line x1="500.0" y1="72.0" x2="500.0" y2="300.0" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="500.0" y="322.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#64748b" text-anchor="middle" font-weight="normal">4</text>
+<line x1="55.0" y1="276.2" x2="500.0" y2="276.2" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="45.0" y="280.2" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#64748b" text-anchor="end" font-weight="normal">0</text>
+<line x1="55.0" y1="228.8" x2="500.0" y2="228.8" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="45.0" y="232.8" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#64748b" text-anchor="end" font-weight="normal">1</text>
+<line x1="55.0" y1="181.2" x2="500.0" y2="181.2" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="45.0" y="185.2" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#64748b" text-anchor="end" font-weight="normal">2</text>
+<line x1="55.0" y1="133.8" x2="500.0" y2="133.8" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="45.0" y="137.8" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#64748b" text-anchor="end" font-weight="normal">3</text>
+<line x1="55.0" y1="86.2" x2="500.0" y2="86.2" stroke="#e2e8f0" stroke-width="1.0"/>
+<text x="45.0" y="90.2" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#64748b" text-anchor="end" font-weight="normal">4</text>
+<line x1="55.0" y1="72.0" x2="55.0" y2="300.0" stroke="#1f2937" stroke-width="1.4"/>
+<line x1="55.0" y1="300.0" x2="500.0" y2="300.0" stroke="#1f2937" stroke-width="1.4"/>
+<text x="278.0" y="340.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="normal">x</text>
+<text x="20" y="190" transform="rotate(-90 20 190)" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="15" fill="#1f2937" text-anchor="middle">GELU(x)</text>
+<polyline points="55.0,276.3 57.8,276.3 60.6,276.3 63.3,276.3 66.1,276.3 68.9,276.3 71.7,276.3 74.5,276.3 77.2,276.3 80.0,276.3 82.8,276.3 85.6,276.3 88.4,276.3 91.2,276.3 93.9,276.3 96.7,276.3 99.5,276.4 102.3,276.4 105.1,276.4 107.8,276.4 110.6,276.4 113.4,276.5 116.2,276.5 119.0,276.5 121.8,276.6 124.5,276.6 127.3,276.7 130.1,276.8 132.9,276.8 135.7,276.9 138.4,277.0 141.2,277.1 144.0,277.2 146.8,277.3 149.6,277.4 152.3,277.6 155.1,277.7 157.9,277.9 160.7,278.0 163.5,278.2 166.2,278.4 169.0,278.6 171.8,278.8 174.6,279.1 177.4,279.3 180.2,279.6 182.9,279.8 185.7,280.1 188.5,280.4 191.3,280.7 194.1,281.0 196.8,281.3 199.6,281.6 202.4,281.9 205.2,282.2 208.0,282.5 210.8,282.8 213.5,283.1 216.3,283.3 219.1,283.6 221.9,283.8 224.7,284.0 227.4,284.1 230.2,284.2 233.0,284.3 235.8,284.3 238.6,284.3 241.3,284.2 244.1,284.1 246.9,283.9 249.7,283.6 252.5,283.2 255.2,282.8 258.0,282.3 260.8,281.7 263.6,281.0 266.4,280.2 269.2,279.4 271.9,278.4 274.7,277.4 277.5,276.2 280.3,275.0 283.1,273.7 285.8,272.3 288.6,270.7 291.4,269.1 294.2,267.4 297.0,265.7 299.8,263.8 302.5,261.9 305.3,259.8 308.1,257.7 310.9,255.6 313.7,253.3 316.4,251.0 319.2,248.7 322.0,246.3 324.8,243.9 327.6,241.4 330.3,238.8 333.1,236.3 335.9,233.7 338.7,231.1 341.5,228.5 344.2,225.8 347.0,223.1 349.8,220.5 352.6,217.8 355.4,215.1 358.2,212.4 360.9,209.8 363.7,207.1 366.5,204.4 369.3,201.8 372.1,199.1 374.8,196.5 377.6,193.8 380.4,191.2 383.2,188.6 386.0,186.0 388.8,183.4 391.5,180.8 394.3,178.3 397.1,175.7 399.9,173.2 402.7,170.7 405.4,168.2 408.2,165.7 411.0,163.2 413.8,160.7 416.6,158.2 419.3,155.8 422.1,153.3 424.9,150.9 427.7,148.4 430.5,146.0 433.2,143.6 436.0,141.2 438.8,138.8 441.6,136.3 444.4,133.9 447.2,131.5 449.9,129.1 452.7,126.7 455.5,124.4 458.3,122.0 461.1,119.6 463.8,117.2 466.6,114.8 469.4,112.4 472.2,110.0 475.0,107.7 477.8,105.3 480.5,102.9 483.3,100.5 486.1,98.1 488.9,95.8 491.7,93.4 494.4,91.0 497.2,88.6 500.0,86.3" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="277.5" cy="276.2" r="4.0" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+<text x="280.0" y="370.0" font-family="system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif" font-size="13" fill="#64748b" text-anchor="middle" font-weight="normal">橙色点：x=0，GELU(0)=0</text>
+</svg>

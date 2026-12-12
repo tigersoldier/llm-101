@@ -95,7 +95,7 @@ def test_gelu_matches_torch_reference() -> None:
     inputs = torch.linspace(-4, 4, 33)
 
     torch.testing.assert_close(
-        gelu.forward(inputs), F.gelu(inputs), atol=2e-3, rtol=2e-3
+        gelu.forward(inputs), F.gelu(inputs), atol=1e-6, rtol=1e-6
     )
 
 

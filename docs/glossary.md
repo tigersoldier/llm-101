@@ -165,3 +165,6 @@
 |variance correction|方差修正|LayerNorm 反向中减去 $\hat{x}\cdot\operatorname{mean}(dX̂\cdot\hat{x})$ 的项，因为改变一个输入会改变方差|[3.5](course/ch03/3.5.md)|
 |zero-sum property|零和性质|LayerNorm 的 $dX$ 在同一位置的 $C$ 个特征上求和为 0，用来检查均值修正|[3.5](course/ch03/3.5.md)|
 |rsqrt|平方根倒数|$1/\sqrt{x}$ 的库函数；LayerNorm 用它算 $1/\sqrt{\sigma^2+\epsilon}$|[3.5](course/ch03/3.5.md)|
+|CDF|累积分布函数|cumulative distribution function；$\Phi(x)$ 是标准正态变量小于等于 $x$ 的概率|[3.6](course/ch03/3.6.md)|
+|PDF|概率密度函数|probability density function；$\varphi(x)$ 是标准正态分布的密度|[3.6](course/ch03/3.6.md)|
+|GELU derivative|GELU 导数|精确式 $G'(x)=\Phi(x)+x\varphi(x)$|[3.6](course/ch03/3.6.md)|

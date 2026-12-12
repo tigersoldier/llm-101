@@ -191,12 +191,28 @@ class LayerNorm:
 
 
 class GELU:
-    """Smooth activation used inside the feed-forward block."""
+    """Gaussian error linear unit, using the exact erf form."""
+
+    def __init__(self) -> None:
+        self._input: torch.Tensor | None = None
 
     def forward(self, inputs: torch.Tensor) -> torch.Tensor:
-        cubic = inputs.pow(3)
-        inner = math.sqrt(2.0 / math.pi) * (inputs + 0.044715 * cubic)
-        return 0.5 * inputs * (1.0 + torch.tanh(inner))
+        self._input = inputs.clone()
+        return 0.5 * inputs * (1.0 + torch.erf(inputs / math.sqrt(2.0)))
 
     def backward(self, grad_output: torch.Tensor) -> torch.Tensor:
-        raise NotImplementedError("TODO 3.6: GELU backward")
+        """Return dX for the exact GELU using its CDF and PDF."""
+        if self._input is None:
+            raise RuntimeError("GELU.backward requires a preceding forward")
+        inputs = self._input
+        try:
+            if grad_output.shape != inputs.shape:
+                raise ValueError(
+                    f"grad_output shape {tuple(grad_output.shape)} does not match "
+                    f"expected {tuple(inputs.shape)}"
+                )
+            cdf = 0.5 * (1.0 + torch.erf(inputs / math.sqrt(2.0)))
+            density = torch.exp(-0.5 * inputs.square()) / math.sqrt(2.0 * math.pi)
+            return grad_output * (cdf + inputs * density)
+        finally:
+            self._input = None

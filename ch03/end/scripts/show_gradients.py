@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import json
+import math
+from pathlib import Path
 
 import torch
 
 from llm101.gradcheck import finite_difference, relative_error
-from llm101.layers import Embedding, LayerNorm, Linear
+from llm101.layers import GELU, Embedding, LayerNorm, Linear
 from llm101.model import GPTConfig, TinyGPT
 from llm101.next_token import pair_tensors
 from llm101.parameters import Parameter
@@ -224,6 +227,59 @@ def _stage5_counts() -> None:
     _line("LayerNorm gain+bias", "32")
 
 
+def _gelu_check() -> None:
+    """Compare tanh GELU with the exact erf form and check its derivative."""
+    print("\nGELU: exact erf vs tanh approximation")
+    points = torch.tensor([-3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0], dtype=torch.float64)
+    exact = GELU().forward(points)
+    tanh = (
+        0.5
+        * points
+        * (
+            1.0
+            + torch.tanh(math.sqrt(2.0 / math.pi) * (points + 0.044715 * points.pow(3)))
+        )
+    )
+    differences = (exact - tanh).abs()
+    _line("max |exact - tanh|", f"{float(differences.max().item()):.6e}")
+    _line("at x=0 exact/tanh", f"{exact[3].item():.6f} / {tanh[3].item():.6f}")
+    _line("at x=1 exact/tanh", f"{exact[4].item():.6f} / {tanh[4].item():.6f}")
+    _line("at x=-1 exact/tanh", f"{exact[2].item():.6f} / {tanh[2].item():.6f}")
+
+    gelu = GELU()
+    x = torch.tensor([-1.0, 0.0, 1.0], dtype=torch.float64)
+    grad_output = torch.ones_like(x)
+    gelu.forward(x)
+    derivative = gelu.backward(grad_output)
+    _line("derivative at -1/0/1", [round(value, 6) for value in derivative.tolist()])
+    numerical = finite_difference(x, lambda: gelu.forward(x).sum())
+    _line("finite difference", [round(value, 6) for value in numerical.tolist()])
+    _line(
+        "max relative error GELU",
+        f"{float(relative_error(derivative, numerical).max().item()):.3e}",
+    )
+
+    golden_path = (
+        Path(__file__).resolve().parents[1] / "tests" / "data" / "ch01-logits.json"
+    )
+    golden = json.loads(golden_path.read_text(encoding="utf-8"))
+    model = TinyGPT(
+        GPTConfig(**golden["config"]),
+        generator=torch.Generator().manual_seed(golden["seed"]),
+    )
+    logits = model.forward(torch.tensor([golden["ids"]], dtype=torch.long))
+    difference = (logits - torch.tensor(golden["logits"])).abs().max()
+    _line("max |logits - golden|", f"{float(difference.item()):.3e}")
+
+
+def _stage6_counts() -> None:
+    print("\nstage 6 parameters")
+    model = ToyStack(seed=7, use_layer_norm=True, use_gelu=True)
+    total = sum(parameter.numel() for parameter in model.parameters())
+    _line("total", f"{total:,}")
+    _line("GELU parameters", "0")
+
+
 def _tiny_linear() -> None:
     print("\ntiny Linear: X(2,2) W(2,3) b(3)")
     x = torch.tensor([[0.2, -0.4], [0.7, 0.3]], dtype=torch.float64)
@@ -361,9 +417,13 @@ def main() -> None:
         print("stage 5 | LayerNorm backward")
         _layer_norm_check()
         _stage5_counts()
+    elif args.stage == 6:
+        print("stage 6 | GELU: exact erf form")
+        _gelu_check()
+        _stage6_counts()
     else:
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only stages 2-5 are implemented"
+            f"TODO 3.{args.stage}: only stages 2-6 are implemented"
         )
 
 

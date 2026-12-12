@@ -13,7 +13,7 @@ from pathlib import Path
 
 import torch
 
-from llm101.layers import Embedding, LayerNorm, Linear
+from llm101.layers import GELU, Embedding, LayerNorm, Linear
 from llm101.next_token import pair_tensors
 from llm101.parameters import Parameter
 
@@ -45,11 +45,18 @@ class Stage2Metrics:
 class ToyStack:
     """Embedding -> [LayerNorm] -> Linear -> Linear."""
 
-    def __init__(self, *, seed: int = SEED, use_layer_norm: bool = False) -> None:
+    def __init__(
+        self,
+        *,
+        seed: int = SEED,
+        use_layer_norm: bool = False,
+        use_gelu: bool = False,
+    ) -> None:
         generator = torch.Generator().manual_seed(seed)
         self.embedding = Embedding(VOCAB_SIZE, MODEL_WIDTH, generator=generator)
         self.norm: LayerNorm | None = LayerNorm(MODEL_WIDTH) if use_layer_norm else None
         self.hidden = Linear(MODEL_WIDTH, HIDDEN_WIDTH, generator=generator)
+        self.gelu: GELU | None = GELU() if use_gelu else None
         self.output = Linear(HIDDEN_WIDTH, VOCAB_SIZE, generator=generator)
 
     def hidden_activations(self, last_ids: torch.Tensor) -> torch.Tensor:
@@ -57,7 +64,10 @@ class ToyStack:
         embedded = self.embedding.forward(last_ids)
         if self.norm is not None:
             embedded = self.norm.forward(embedded)
-        return self.hidden.forward(embedded)
+        hidden = self.hidden.forward(embedded)
+        if self.gelu is not None:
+            hidden = self.gelu.forward(hidden)
+        return hidden
 
     def forward(self, last_ids: torch.Tensor) -> torch.Tensor:
         """Return logits whose shape is ``[number of pairs, 512]``."""
@@ -229,6 +239,8 @@ def _train_all_parameters(
         logits = model.forward(inputs)
         loss, grad_logits = mean_cross_entropy(logits, targets)
         grad_hidden = model.output.backward(grad_logits)
+        if model.gelu is not None:
+            grad_hidden = model.gelu.backward(grad_hidden)
         grad_embedded = model.hidden.backward(grad_hidden)
         if model.norm is not None:
             grad_embedded = model.norm.backward(grad_embedded)
@@ -275,6 +287,18 @@ def train_stage_five(
     return model, history
 
 
+def train_stage_six(
+    *,
+    checkpoint: str | Path,
+    steps: int = DEFAULT_STEPS,
+    step_size: float = DEFAULT_STEP_SIZE,
+) -> tuple[ToyStack, list[Stage2Metrics]]:
+    """Load stage2, insert LayerNorm and GELU, and train every parameter."""
+    model, _ = load_checkpoint(checkpoint, use_layer_norm=True, use_gelu=True)
+    history = _train_all_parameters(model, steps=steps, step_size=step_size)
+    return model, history
+
+
 def save_checkpoint(
     path: str | Path,
     model: ToyStack,
@@ -310,6 +334,7 @@ def load_checkpoint(
     *,
     expected_stage: int | None = 2,
     use_layer_norm: bool = False,
+    use_gelu: bool = False,
 ) -> tuple[ToyStack, dict[str, float | int]]:
     """Restore a toy-stack checkpoint and its metadata."""
     payload = torch.load(Path(path), map_location="cpu", weights_only=True)
@@ -320,6 +345,7 @@ def load_checkpoint(
     model = ToyStack(
         seed=int(payload["seed"]),
         use_layer_norm=use_layer_norm,
+        use_gelu=use_gelu,
     )
     model.embedding.weight.value.copy_(payload["embedding"])
     model.hidden.weight.value.copy_(payload["hidden_weight"])

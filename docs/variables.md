@@ -130,3 +130,13 @@ $h$ 在导数定义里趋于 0，在有限差分里取固定的 $10^{-6}$；它�
 |$d\hat{x}$|对标准化输出的梯度|与 $\hat{x}$ 同形状|`grad_normalized`|[3.5](course/ch03/3.5.md)|
 |$d\gamma$|`gain` 的梯度|`[C]`|`gain.grad`、`grad_gain`|[3.5](course/ch03/3.5.md)|
 |$d\beta$|`bias` 的梯度|`[C]`|`bias.grad`、`grad_bias`|[3.5](course/ch03/3.5.md)|
+
+
+## 第 3 章 3.6 的短变量
+
+|符号|含义|3.6 取值/形状|代码名|首次出现|
+|---|---|---|---|---|
+|$G(x)$|精确 GELU|与输入同形状|`GELU.forward`|[3.6](course/ch03/3.6.md)|
+|$\Phi(x)$|标准正态 CDF|与输入同形状|`cdf`|[3.6](course/ch03/3.6.md)|
+|$\varphi(x)$|标准正态 PDF|与输入同形状|`density`|[3.6](course/ch03/3.6.md)|
+|$G'(x)$|GELU 导数|与输入同形状|`grad_input`|[3.6](course/ch03/3.6.md)|

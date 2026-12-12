@@ -18,6 +18,7 @@ DEFAULT_STAGE2_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-
 DEFAULT_STAGE3_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-3.jsonl"
 DEFAULT_STAGE4_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-4.jsonl"
 DEFAULT_STAGE5_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-5.jsonl"
+DEFAULT_STAGE6_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-6.jsonl"
 DEFAULT_OUTPUT_DIR = REPOSITORY_ROOT / "docs" / "assets" / "ch03"
 
 INK = "#1f2937"
@@ -174,8 +175,10 @@ def render_architecture_stage2(
         title = "3.3 的 toy stack：用 Parameter 包装，仍只训练输出层"
     elif stage == 4:
         title = "3.4 的 toy stack：三组参数全部可训练"
-    else:
+    elif stage == 5:
         title = "3.5 的 toy stack：插入 LayerNorm，全部参数可训练"
+    else:
+        title = "3.6 的 toy stack：插入 LayerNorm 和 GELU，全部参数可训练"
     content: list[str] = [_text(CENTER_X, 42, title, size=24, weight="bold")]
 
     top = 78.0
@@ -231,7 +234,7 @@ def render_architecture_stage2(
         ]
     )
 
-    if stage == 5:
+    if stage in (5, 6):
         content.append(_down_arrow(top + height))
         top += height + STAGE_ARROW
         sizes, gaps = [18, 16, 15], [30.0, 24.0]
@@ -303,6 +306,23 @@ def render_architecture_stage2(
         ]
     )
 
+    if stage == 6:
+        content.append(_down_arrow(top + height))
+        top += height + STAGE_ARROW
+        sizes, gaps = [18, 16, 15], [30.0, 24.0]
+        height = _frame_height(sizes, gaps)
+        baselines = _baselines(top, sizes, gaps)
+        content.extend(
+            [
+                _rect(CENTER_X - 280, top, 560, height, fill="#eff6ff", stroke=BLUE),
+                _text(
+                    CENTER_X, baselines[0], "GELU", size=18, fill=BLUE, weight="bold"
+                ),
+                _text(CENTER_X, baselines[1], "逐元素激活", size=16, fill=BLUE),
+                _text(CENTER_X, baselines[2], "无参数 · 形状不变", size=15, fill=BLUE),
+            ]
+        )
+
     content.append(_down_arrow(top + height))
     top += height + STAGE_ARROW
     sizes, gaps = [18, 16, 15], [30.0, 24.0]
@@ -343,7 +363,7 @@ def render_architecture_stage2(
     )
 
     footer = top + height + 34.0
-    if stage == 5:
+    if stage in (5, 6):
         footer_text = "总参数 25,664 · 可训练 25,664 · 冻结 0"
     elif all_trainable:
         footer_text = "总参数 25,632 · 可训练 25,632 · 冻结 0"
@@ -745,6 +765,141 @@ def render_layer_norm_backward(path: Path) -> None:
         ]
     )
     path.write_text(_svg(760, 520, content), encoding="utf-8")
+
+
+def render_gelu_curve(path: Path, *, exact: bool) -> None:
+    """Draw the exact GELU or its tanh approximation on [-4, 4]."""
+    left, right, top, bottom = 55.0, 500.0, 72.0, 300.0
+    x_min, x_max = -4.0, 4.0
+    y_min, y_max = -0.5, 4.3
+    width = right - left
+    height = bottom - top
+
+    def x_of(value: float) -> float:
+        return left + width * (value - x_min) / (x_max - x_min)
+
+    def y_of(value: float) -> float:
+        return bottom - height * (value - y_min) / (y_max - y_min)
+
+    def gelu(value: float) -> float:
+        if exact:
+            return 0.5 * value * (1.0 + math.erf(value / math.sqrt(2.0)))
+        inner = math.sqrt(2.0 / math.pi) * (value + 0.044715 * value**3)
+        return 0.5 * value * (1.0 + math.tanh(inner))
+
+    title = "GELU：精确 erf 式" if exact else "GELU：tanh 近似"
+    subtitle = "0.5x(1+erf(x/√2))" if exact else "0.5x(1+tanh(√(2/π)(x+0.044715x³)))"
+    content: list[str] = [
+        _text(280, 30, title, size=21, weight="bold"),
+        _text(280, 54, subtitle, size=14, fill=MUTED),
+    ]
+    for value in (-4, -2, 0, 2, 4):
+        x = x_of(float(value))
+        content.append(_line(x, top, x, bottom, color="#e2e8f0", width=1.0))
+        content.append(_text(x, bottom + 22, str(value), size=13, fill=MUTED))
+    for value in (0, 1, 2, 3, 4):
+        y = y_of(float(value))
+        content.append(_line(left, y, right, y, color="#e2e8f0", width=1.0))
+        content.append(
+            _text(left - 10, y + 4, str(value), size=13, fill=MUTED, anchor="end")
+        )
+    content.extend(
+        [
+            _line(left, top, left, bottom, color=INK, width=1.4),
+            _line(left, bottom, right, bottom, color=INK, width=1.4),
+            _text(278, 340, "x", size=15, fill=INK),
+            f'<text x="20" y="190" transform="rotate(-90 20 190)" font-family="{FONT}" font-size="15" fill="{INK}" text-anchor="middle">GELU(x)</text>',
+        ]
+    )
+    points = " ".join(
+        f"{x_of(x_min + (x_max - x_min) * index / 160):.1f},{y_of(gelu(x_min + (x_max - x_min) * index / 160)):.1f}"
+        for index in range(161)
+    )
+    content.append(
+        f'<polyline points="{points}" fill="none" stroke="{BLUE}" stroke-width="3" '
+        'stroke-linejoin="round" stroke-linecap="round"/>'
+    )
+    content.append(_circle(x_of(0), y_of(0), 4, fill=ORANGE))
+    content.append(_text(280, 370, "橙色点：x=0，GELU(0)=0", size=13, fill=MUTED))
+    path.write_text(_svg(560, 390, content), encoding="utf-8")
+
+
+def render_gelu_derivative(path: Path) -> None:
+    """Draw exact GELU and its derivative on [-3, 3]."""
+    left, right, top, bottom = 65.0, 680.0, 75.0, 350.0
+    x_min, x_max = -3.0, 3.0
+    y_min, y_max = -0.5, 3.5
+    width = right - left
+    height = bottom - top
+
+    def x_of(value: float) -> float:
+        return left + width * (value - x_min) / (x_max - x_min)
+
+    def y_of(value: float) -> float:
+        return bottom - height * (value - y_min) / (y_max - y_min)
+
+    def gelu(value: float) -> float:
+        return 0.5 * value * (1.0 + math.erf(value / math.sqrt(2.0)))
+
+    def derivative(value: float) -> float:
+        cdf = 0.5 * (1.0 + math.erf(value / math.sqrt(2.0)))
+        pdf = math.exp(-0.5 * value * value) / math.sqrt(2.0 * math.pi)
+        return cdf + value * pdf
+
+    content: list[str] = [
+        _text(372, 30, "GELU 与它的导数", size=21, weight="bold"),
+        _text(372, 54, "GELU(x)=xΦ(x)；GELU′(x)=Φ(x)+xφ(x)", size=14, fill=MUTED),
+        _text(80, 75, "蓝：GELU", size=13, fill=BLUE, anchor="start"),
+        _text(190, 75, "橙：GELU′", size=13, fill=ORANGE, anchor="start"),
+    ]
+    for value in (-3, -2, -1, 0, 1, 2, 3):
+        x = x_of(float(value))
+        content.append(_line(x, top, x, bottom, color="#e2e8f0", width=1.0))
+        content.append(_text(x, bottom + 20, str(value), size=12, fill=MUTED))
+    for value in (0, 1, 2, 3):
+        y = y_of(float(value))
+        content.append(_line(left, y, right, y, color="#e2e8f0", width=1.0))
+        content.append(
+            _text(left - 8, y + 4, str(value), size=12, fill=MUTED, anchor="end")
+        )
+    content.extend(
+        [
+            _line(left, top, left, bottom, color=INK, width=1.3),
+            _line(left, bottom, right, bottom, color=INK, width=1.3),
+            _text(372, 388, "x", size=14, fill=INK),
+        ]
+    )
+    for function, color in ((gelu, BLUE), (derivative, ORANGE)):
+        points = " ".join(
+            f"{x_of(x_min + (x_max - x_min) * index / 160):.1f},{y_of(function(x_min + (x_max - x_min) * index / 160)):.1f}"
+            for index in range(161)
+        )
+        content.append(
+            f'<polyline points="{points}" fill="none" stroke="{color}" stroke-width="2.6" '
+            'stroke-linejoin="round" stroke-linecap="round"/>'
+        )
+    for value, label in ((0.0, "0.5"), (1.0, "1.083"), (-1.0, "-0.083")):
+        content.append(_circle(x_of(value), y_of(derivative(value)), 4, fill=ORANGE))
+        content.append(
+            _text(
+                x_of(value) + 8,
+                y_of(derivative(value)) - 24,
+                label,
+                size=12,
+                fill=ORANGE,
+                anchor="start",
+            )
+        )
+    content.append(
+        _text(
+            372,
+            415,
+            "x=0 的斜率是 0.5；x=1 约 1.083；x=-1 约 -0.083",
+            size=13,
+            fill=MUTED,
+        )
+    )
+    path.write_text(_svg(760, 435, content), encoding="utf-8")
 
 
 def render_derivative_slope(path: Path) -> None:
@@ -1796,9 +1951,18 @@ def main() -> None:
         render_architecture_stage2(metrics5, architecture, stage=5, all_trainable=True)
         render_loss_stage2(metrics5, loss, stage=5, max_loss=3.5, all_trainable=True)
         render_layer_norm_backward(args.output_dir / "08-layernorm-backward.svg")
+    elif args.stage == 6:
+        metrics6 = load_stage2_metrics(args.metrics or DEFAULT_STAGE6_METRICS)
+        architecture = args.output_dir / "architecture-3.6.svg"
+        loss = args.output_dir / "loss-3.6.svg"
+        render_architecture_stage2(metrics6, architecture, stage=6, all_trainable=True)
+        render_loss_stage2(metrics6, loss, stage=6, max_loss=3.5, all_trainable=True)
+        render_gelu_curve(args.output_dir / "09-gelu-tanh.svg", exact=False)
+        render_gelu_curve(args.output_dir / "10-gelu-exact.svg", exact=True)
+        render_gelu_derivative(args.output_dir / "11-gelu-derivative.svg")
     else:
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only the section 3.1-3.5 figures are implemented"
+            f"TODO 3.{args.stage}: only the section 3.1-3.6 figures are implemented"
         )
     print(f"architecture: {architecture}")
     print(f"loss: {loss}")

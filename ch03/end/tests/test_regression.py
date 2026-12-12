@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 import torch
-from llm101.baseline import CHINESE_SAMPLE, ENGLISH_SAMPLE
 
+from llm101.baseline import CHINESE_SAMPLE, ENGLISH_SAMPLE
 from llm101.model import GPTConfig, TinyGPT
 from llm101.tokenizer import BPETokenizer
 
@@ -40,8 +40,8 @@ def tokenizer() -> BPETokenizer:
     return BPETokenizer.train(_load_training_texts(), 512, min_frequency=2)
 
 
-def test_fixed_id_logits_match_ch01() -> None:
-    """The old config, seed and hand-written ids must reproduce chapter 1."""
+def test_fixed_id_logits_with_exact_gelu() -> None:
+    """The old golden still matches; the only intended change is exact GELU."""
     golden = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
     config = GPTConfig(**golden["config"])
     model = TinyGPT(config, generator=torch.Generator().manual_seed(golden["seed"]))
