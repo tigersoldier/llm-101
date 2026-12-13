@@ -20,7 +20,7 @@
 - `scripts/render_stage_figures.py --stage 4`：生成 `architecture-3.4`、`loss-3.4`、`06-linear-backward` 和 `07-embedding-scatter`。
 - `scripts/render_stage_figures.py --stage 5`：生成 `architecture-3.5`、`loss-3.5` 和 `08-layernorm-backward`。
 - `scripts/render_stage_figures.py --stage 6`：生成 `architecture-3.6`、`loss-3.6`、`12-gelu-phi-erf`、`09-gelu-tanh`、`10-gelu-exact` 和 `11-gelu-derivative`。
-- `scripts/render_stage_figures.py --stage 7`：生成 `architecture-3.7`、`loss-3.7`、`12-softmax-stable`、`13-next-token` 和 `14-loss-gradient`。
+- `scripts/render_stage_figures.py --stage 7`：生成 `architecture-3.7`、`loss-3.7`、`13-next-token` 和 `14-loss-gradient`。
 - 测试：3.1 的三个 loss、均匀基线和报告顺序；3.2 的有限差分检查；3.3 的 `Parameter` 生命周期、层迁移、stage3 起点/保存，以及 `Parameter` 版本与裸张量对照的逐步 loss 一致性；3.4 的 Linear/Embedding 解析梯度、展平、重复 id 散射和 stage4 全参数训练；3.5 的 LayerNorm 修正项、朴素公式失败、常量输入和 stage5 插入/保存；3.6 的精确 GELU、tanh 差异、导数和 stage6 插入/保存；3.7 的 softmax、稳定 CE、梯度、shift、PPL 和 stage7 插入/保存。
 
 第 2 章的 tokenizer、`samples/`、模型结构保持不变；3.2/3.3 的 Embedding 和隐藏 Linear 冻结，只有输出层训练；3.4 起全部参数可训练；3.5 插入 LayerNorm；3.6 再插入 GELU；3.7 换成稳定 softmax 交叉熵。3.8 仍待写。

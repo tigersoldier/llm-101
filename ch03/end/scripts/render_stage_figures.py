@@ -1020,65 +1020,6 @@ def render_gelu_derivative(path: Path) -> None:
     path.write_text(_svg(760, 435, content), encoding="utf-8")
 
 
-def render_softmax_stable(path: Path) -> None:
-    """Draw logits -> shift -> exp -> normalize, with the unstable alternative."""
-    content: list[str] = [
-        _text(380, 30, "稳定 softmax：先减去每行最大值", size=22, weight="bold"),
-        _text(380, 54, "减最大值不改变概率，只避免 exp 溢出", size=14, fill=MUTED),
-        _text(80, 92, "logits", size=14, fill=BLUE, weight="bold"),
-        _text(300, 92, "减去最大值 1002", size=14, fill=BLUE, weight="bold"),
-        _text(540, 92, "exp", size=14, fill=BLUE, weight="bold"),
-    ]
-
-    def box(
-        x: float, y: float, width: float, height: float, lines: list[str], color: str
-    ) -> None:
-        content.append(_rect(x, y, width, height, fill="#eff6ff", stroke=color))
-        for index, line in enumerate(lines):
-            content.append(
-                _text(
-                    x + width / 2,
-                    y + 25 + index * 22,
-                    line,
-                    size=15,
-                    fill=color,
-                    weight="bold" if index == 0 else "normal",
-                )
-            )
-
-    box(45, 110, 200, 62, ["[1000, 1001, 1002]", "任意实数"], BLUE)
-    box(300, 110, 150, 62, ["[-2, -1, 0]", "最大值变为 0"], ORANGE)
-    box(505, 110, 190, 62, ["[0.135, 0.368, 1.000]", "逐元素 exp"], BLUE)
-    content.extend(
-        [
-            _line(245, 141, 300, 141, color=BLUE, marker=True),
-            _text(272, 166, "−1002", size=13, fill=ORANGE),
-            _line(450, 141, 505, 141, color=BLUE, marker=True),
-        ]
-    )
-    box(505, 220, 190, 50, ["sum = 1.503"], BLUE)
-    content.append(_line(600, 172, 600, 220, color=BLUE, marker=True))
-    box(300, 300, 395, 62, ["p = [0.090, 0.245, 0.665]", "和为 1"], BLUE)
-    content.extend(
-        [
-            _line(600, 270, 600, 300, color=BLUE, marker=True),
-            _text(290, 330, "除以 sum", size=13, fill=BLUE, anchor="start"),
-        ]
-    )
-    content.append(_rect(45, 245, 220, 76, fill="#fff7ed", stroke=ORANGE))
-    content.extend(
-        [
-            _text(155, 272, "直接 exp(1000)", size=14, fill=ORANGE, weight="bold"),
-            _text(155, 295, "= inf；inf / inf = NaN", size=14, fill=ORANGE),
-            _text(155, 313, "稳定路径避开它", size=13, fill=ORANGE),
-        ]
-    )
-    content.append(
-        _text(380, 410, "每一步都保持形状不变；橙色是减法修正", size=13, fill=MUTED)
-    )
-    path.write_text(_svg(760, 435, content), encoding="utf-8")
-
-
 def render_next_token(path: Path) -> None:
     """Draw the one-position shift from input ids to target ids."""
     content: list[str] = [
@@ -2269,7 +2210,6 @@ def main() -> None:
         loss = args.output_dir / "loss-3.7.svg"
         render_architecture_stage2(metrics7, architecture, stage=7, all_trainable=True)
         render_loss_stage2(metrics7, loss, stage=7, max_loss=3.5, all_trainable=True)
-        render_softmax_stable(args.output_dir / "12-softmax-stable.svg")
         render_next_token(args.output_dir / "13-next-token.svg")
         render_loss_gradient(args.output_dir / "14-loss-gradient.svg")
     else:
