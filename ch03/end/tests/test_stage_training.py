@@ -15,6 +15,7 @@ from llm101.stage2 import (
     save_checkpoint,
     train_stage_five,
     train_stage_four,
+    train_stage_seven,
     train_stage_six,
     train_stage_three,
     train_stage_two,
@@ -354,6 +355,52 @@ def test_stage6_inserts_layer_norm_and_gelu(tmp_path: Path) -> None:
     )
     inputs, _ = pair_tensors()
     torch.testing.assert_close(restored.forward(inputs), stage6_model.forward(inputs))
+    assert metadata["step"] == 5
+
+
+def test_stage7_uses_stable_ce_and_round_trips(tmp_path: Path) -> None:
+    """Stage 7 trains the stage6 stack with stable softmax cross entropy."""
+    stage2_model, _ = train_stage_two(steps=3, step_size=0.1)
+    stage2_path = tmp_path / "stage2.pt"
+    save_checkpoint(
+        stage2_path,
+        stage2_model,
+        step=3,
+        step_size=0.1,
+        seed=7,
+        stage=2,
+    )
+
+    stage7_model, history = train_stage_seven(
+        checkpoint=stage2_path,
+        steps=5,
+        step_size=0.1,
+    )
+
+    assert stage7_model.norm is not None
+    assert stage7_model.gelu is not None
+    assert sum(parameter.numel() for parameter in stage7_model.parameters()) == 25_664
+    assert history[-1].mean_loss < history[0].mean_loss
+    assert torch.count_nonzero(stage7_model.embedding.weight.grad) > 0
+    assert torch.count_nonzero(stage7_model.output.weight.grad) > 0
+
+    stage7_path = tmp_path / "stage7.pt"
+    save_checkpoint(
+        stage7_path,
+        stage7_model,
+        step=5,
+        step_size=0.1,
+        seed=7,
+        stage=7,
+    )
+    restored, metadata = load_checkpoint(
+        stage7_path,
+        expected_stage=7,
+        use_layer_norm=True,
+        use_gelu=True,
+    )
+    inputs, _ = pair_tensors()
+    torch.testing.assert_close(restored.forward(inputs), stage7_model.forward(inputs))
     assert metadata["step"] == 5
 
 

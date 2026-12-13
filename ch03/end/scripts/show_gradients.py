@@ -11,10 +11,11 @@ import torch
 
 from llm101.gradcheck import finite_difference, relative_error
 from llm101.layers import GELU, Embedding, LayerNorm, Linear
+from llm101.losses import softmax, softmax_cross_entropy
 from llm101.model import GPTConfig, TinyGPT
 from llm101.next_token import pair_tensors
 from llm101.parameters import Parameter
-from llm101.stage2 import ToyStack, mean_cross_entropy
+from llm101.stage2 import ToyStack, load_checkpoint, mean_cross_entropy
 
 
 def _line(label: str, value: object) -> None:
@@ -280,6 +281,40 @@ def _stage6_counts() -> None:
     _line("GELU parameters", "0")
 
 
+def _sequence_report(model: ToyStack, ids: list[int], label: str) -> None:
+    """Print per-position CE, mean CE and PPL for one fixed sequence."""
+    input_ids = torch.tensor([ids[:-1]], dtype=torch.long)
+    targets = torch.tensor([ids[1:]], dtype=torch.long)
+    logits = model.forward_sequence(input_ids)
+    probabilities = softmax(logits).reshape(-1, logits.shape[-1])
+    target_probabilities = probabilities.gather(1, targets.reshape(-1)[:, None]).squeeze(1)
+    per_position = -torch.log(target_probabilities)
+    loss, _ = softmax_cross_entropy(logits, targets)
+    _line(f"{label} per-position", [round(float(value), 6) for value in per_position])
+    _line(
+        f"{label} mean/PPL",
+        f"{float(loss.item()):.6f} / {float(torch.exp(loss).item()):.6f}",
+    )
+
+
+def _stage7_report() -> None:
+    checkpoint = (
+        Path(__file__).resolve().parents[1] / "artifacts" / "stages" / "stage7.pt"
+    )
+    if checkpoint.exists():
+        model, _ = load_checkpoint(
+            checkpoint,
+            expected_stage=7,
+            use_layer_norm=True,
+            use_gelu=True,
+        )
+    else:
+        model = ToyStack(seed=7, use_layer_norm=True, use_gelu=True)
+    print("\nnext-token shift (stable softmax cross entropy)")
+    _sequence_report(model, [1, 366, 185, 186, 21, 2], "English")
+    _sequence_report(model, [1, 365, 184, 207, 2], "Chinese")
+
+
 def _tiny_linear() -> None:
     print("\ntiny Linear: X(2,2) W(2,3) b(3)")
     x = torch.tensor([[0.2, -0.4], [0.7, 0.3]], dtype=torch.float64)
@@ -421,9 +456,12 @@ def main() -> None:
         print("stage 6 | GELU: exact erf form")
         _gelu_check()
         _stage6_counts()
+    elif args.stage == 7:
+        print("stage 7 | stable softmax cross entropy and next-token targets")
+        _stage7_report()
     else:
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only stages 2-6 are implemented"
+            f"TODO 3.{args.stage}: only stages 2-7 are implemented"
         )
 
 

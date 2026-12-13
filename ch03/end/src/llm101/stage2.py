@@ -8,12 +8,14 @@ Parameter-based loops without changing the training math.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 import torch
 
 from llm101.layers import GELU, Embedding, LayerNorm, Linear
+from llm101.losses import softmax_cross_entropy
 from llm101.next_token import pair_tensors
 from llm101.parameters import Parameter
 
@@ -68,6 +70,18 @@ class ToyStack:
         if self.gelu is not None:
             hidden = self.gelu.forward(hidden)
         return hidden
+
+    def forward_sequence(self, token_ids: torch.Tensor) -> torch.Tensor:
+        """Return logits for every position, shape ``[B, T, vocab]``."""
+        if token_ids.ndim != 2:
+            raise ValueError("sequence ids must have shape [B, T]")
+        embedded = self.embedding.forward(token_ids)
+        if self.norm is not None:
+            embedded = self.norm.forward(embedded)
+        hidden = self.hidden.forward(embedded)
+        if self.gelu is not None:
+            hidden = self.gelu.forward(hidden)
+        return self.output.forward(hidden)
 
     def forward(self, last_ids: torch.Tensor) -> torch.Tensor:
         """Return logits whose shape is ``[number of pairs, 512]``."""
@@ -223,6 +237,9 @@ def _train_all_parameters(
     *,
     steps: int,
     step_size: float,
+    loss_function: Callable[
+        [torch.Tensor, torch.Tensor], tuple[torch.Tensor, torch.Tensor]
+    ] = mean_cross_entropy,
 ) -> list[Stage2Metrics]:
     """Train every layer through its backward pass."""
     if steps <= 0:
@@ -237,7 +254,7 @@ def _train_all_parameters(
         for parameter in parameters:
             parameter.zero_grad()
         logits = model.forward(inputs)
-        loss, grad_logits = mean_cross_entropy(logits, targets)
+        loss, grad_logits = loss_function(logits, targets)
         grad_hidden = model.output.backward(grad_logits)
         if model.gelu is not None:
             grad_hidden = model.gelu.backward(grad_hidden)
@@ -296,6 +313,23 @@ def train_stage_six(
     """Load stage2, insert LayerNorm and GELU, and train every parameter."""
     model, _ = load_checkpoint(checkpoint, use_layer_norm=True, use_gelu=True)
     history = _train_all_parameters(model, steps=steps, step_size=step_size)
+    return model, history
+
+
+def train_stage_seven(
+    *,
+    checkpoint: str | Path,
+    steps: int = DEFAULT_STEPS,
+    step_size: float = DEFAULT_STEP_SIZE,
+) -> tuple[ToyStack, list[Stage2Metrics]]:
+    """Load stage2 with LN+GELU and train using stable softmax cross entropy."""
+    model, _ = load_checkpoint(checkpoint, use_layer_norm=True, use_gelu=True)
+    history = _train_all_parameters(
+        model,
+        steps=steps,
+        step_size=step_size,
+        loss_function=softmax_cross_entropy,
+    )
     return model, history
 
 

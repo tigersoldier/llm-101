@@ -140,3 +140,13 @@ $h$ 在导数定义里趋于 0，在有限差分里取固定的 $10^{-6}$；它�
 |$\Phi(x)$|标准正态 CDF|与输入同形状|`cdf`|[3.6](course/ch03/3.6.md)|
 |$\varphi(x)$|标准正态 PDF|与输入同形状|`density`|[3.6](course/ch03/3.6.md)|
 |$G'(x)$|GELU 导数|与输入同形状|`grad_input`|[3.6](course/ch03/3.6.md)|
+
+
+## 第 3 章 3.7 的短变量
+
+|符号|含义|3.7 取值/形状|代码名|首次出现|
+|---|---|---|---|---|
+|$V$|词表大小|512|`logits.shape[-1]`|[3.7](course/ch03/3.7.md)|
+|$N_t$|参与平均的目标位置数|7（stage7）或 5/4（序列检查）|`targets.numel()`|[3.7](course/ch03/3.7.md)|
+|$p$|softmax 概率|与 logits 同形状|`probabilities`|[3.7](course/ch03/3.7.md)|
+|$\operatorname{PPL}$|困惑度|$e^L$|`torch.exp(loss)`|[3.7](course/ch03/3.7.md)|

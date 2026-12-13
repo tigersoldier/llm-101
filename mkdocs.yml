@@ -66,6 +66,7 @@ nav:
       - 3.4 Linear 与 Embedding：梯度怎样累加到参数: course/ch03/3.4.md
       - 3.5 LayerNorm 的反向: course/ch03/3.5.md
       - 3.6 GELU：从 tanh 近似到精确式: course/ch03/3.6.md
+      - 3.7 Softmax 交叉熵与 next-token 目标: course/ch03/3.7.md
   - 第 4 章 注意力、block 与整模型反向:
       - 第 4 章 注意力、block 与整模型反向: course/ch04/index.md
   - 第 5 章 优化器:

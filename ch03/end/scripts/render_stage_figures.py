@@ -19,6 +19,7 @@ DEFAULT_STAGE3_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-
 DEFAULT_STAGE4_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-4.jsonl"
 DEFAULT_STAGE5_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-5.jsonl"
 DEFAULT_STAGE6_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-6.jsonl"
+DEFAULT_STAGE7_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-7.jsonl"
 DEFAULT_OUTPUT_DIR = REPOSITORY_ROOT / "docs" / "assets" / "ch03"
 
 INK = "#1f2937"
@@ -177,8 +178,10 @@ def render_architecture_stage2(
         title = "3.4 的 toy stack：三组参数全部可训练"
     elif stage == 5:
         title = "3.5 的 toy stack：插入 LayerNorm，全部参数可训练"
-    else:
+    elif stage == 6:
         title = "3.6 的 toy stack：插入 LayerNorm 和 GELU，全部参数可训练"
+    else:
+        title = "3.7 的 toy stack：稳定 CE，全部参数可训练"
     content: list[str] = [_text(CENTER_X, 42, title, size=24, weight="bold")]
 
     top = 78.0
@@ -234,7 +237,7 @@ def render_architecture_stage2(
         ]
     )
 
-    if stage in (5, 6):
+    if stage in (5, 6, 7):
         content.append(_down_arrow(top + height))
         top += height + STAGE_ARROW
         sizes, gaps = [18, 16, 15], [30.0, 24.0]
@@ -306,7 +309,7 @@ def render_architecture_stage2(
         ]
     )
 
-    if stage == 6:
+    if stage in (6, 7):
         content.append(_down_arrow(top + height))
         top += height + STAGE_ARROW
         sizes, gaps = [18, 16, 15], [30.0, 24.0]
@@ -363,7 +366,7 @@ def render_architecture_stage2(
     )
 
     footer = top + height + 34.0
-    if stage in (5, 6):
+    if stage in (5, 6, 7):
         footer_text = "总参数 25,664 · 可训练 25,664 · 冻结 0"
     elif all_trainable:
         footer_text = "总参数 25,632 · 可训练 25,632 · 冻结 0"
@@ -828,9 +831,7 @@ def render_gelu_phi_erf(path: Path) -> None:
     """Draw erf, Phi, phi and exact GELU as four stacked panels."""
     content: list[str] = [
         _text(280, 30, "erf、Φ、φ 与 GELU 的函数图", size=22, weight="bold"),
-        _text(
-            280, 54, "erf(z) → Φ(x)；φ=Φ′；GELU(x)=xΦ(x)", size=13, fill=MUTED
-        ),
+        _text(280, 54, "erf(z) → Φ(x)；φ=Φ′；GELU(x)=xΦ(x)", size=13, fill=MUTED),
     ]
 
     def panel(
@@ -1017,6 +1018,190 @@ def render_gelu_derivative(path: Path) -> None:
         )
     )
     path.write_text(_svg(760, 435, content), encoding="utf-8")
+
+
+def render_softmax_stable(path: Path) -> None:
+    """Draw logits -> shift -> exp -> normalize, with the unstable alternative."""
+    content: list[str] = [
+        _text(380, 30, "稳定 softmax：先减去每行最大值", size=22, weight="bold"),
+        _text(380, 54, "减最大值不改变概率，只避免 exp 溢出", size=14, fill=MUTED),
+        _text(80, 92, "logits", size=14, fill=BLUE, weight="bold"),
+        _text(300, 92, "减去最大值 1002", size=14, fill=BLUE, weight="bold"),
+        _text(540, 92, "exp", size=14, fill=BLUE, weight="bold"),
+    ]
+
+    def box(
+        x: float, y: float, width: float, height: float, lines: list[str], color: str
+    ) -> None:
+        content.append(_rect(x, y, width, height, fill="#eff6ff", stroke=color))
+        for index, line in enumerate(lines):
+            content.append(
+                _text(
+                    x + width / 2,
+                    y + 25 + index * 22,
+                    line,
+                    size=15,
+                    fill=color,
+                    weight="bold" if index == 0 else "normal",
+                )
+            )
+
+    box(45, 110, 200, 62, ["[1000, 1001, 1002]", "任意实数"], BLUE)
+    box(300, 110, 150, 62, ["[-2, -1, 0]", "最大值变为 0"], ORANGE)
+    box(505, 110, 190, 62, ["[0.135, 0.368, 1.000]", "逐元素 exp"], BLUE)
+    content.extend(
+        [
+            _line(245, 141, 300, 141, color=BLUE, marker=True),
+            _text(272, 166, "−1002", size=13, fill=ORANGE),
+            _line(450, 141, 505, 141, color=BLUE, marker=True),
+        ]
+    )
+    box(505, 220, 190, 50, ["sum = 1.503"], BLUE)
+    content.append(_line(600, 172, 600, 220, color=BLUE, marker=True))
+    box(300, 300, 395, 62, ["p = [0.090, 0.245, 0.665]", "和为 1"], BLUE)
+    content.extend(
+        [
+            _line(600, 270, 600, 300, color=BLUE, marker=True),
+            _text(290, 330, "除以 sum", size=13, fill=BLUE, anchor="start"),
+        ]
+    )
+    content.append(_rect(45, 245, 220, 76, fill="#fff7ed", stroke=ORANGE))
+    content.extend(
+        [
+            _text(155, 272, "直接 exp(1000)", size=14, fill=ORANGE, weight="bold"),
+            _text(155, 295, "= inf；inf / inf = NaN", size=14, fill=ORANGE),
+            _text(155, 313, "稳定路径避开它", size=13, fill=ORANGE),
+        ]
+    )
+    content.append(
+        _text(380, 410, "每一步都保持形状不变；橙色是减法修正", size=13, fill=MUTED)
+    )
+    path.write_text(_svg(760, 435, content), encoding="utf-8")
+
+
+def render_next_token(path: Path) -> None:
+    """Draw the one-position shift from input ids to target ids."""
+    content: list[str] = [
+        _text(380, 30, "next-token：每个位置预测下一个 token", size=22, weight="bold"),
+        _text(
+            380,
+            54,
+            "输入 ids[:-1]，目标 ids[1:]；位置 t 对应目标 t",
+            size=14,
+            fill=MUTED,
+        ),
+        _text(90, 92, "输入 ids", size=14, fill=BLUE, weight="bold"),
+        _text(90, 245, "目标 ids", size=14, fill=ORANGE, weight="bold"),
+    ]
+    ids = [1, 366, 185, 186, 21]
+    targets = [366, 185, 186, 21, 2]
+    tokens = ["BOS", "the cat sat", "on the", "mat", "."]
+    target_tokens = ["the cat sat", "on the", "mat", ".", "EOS"]
+    for index in range(5):
+        x = 55 + index * 135
+        content.extend(
+            [
+                _rect(x, 105, 120, 62, fill="#eff6ff", stroke=BLUE),
+                _text(x + 60, 130, str(ids[index]), size=17, fill=BLUE, weight="bold"),
+                _text(x + 60, 151, tokens[index], size=11, fill=BLUE),
+                _rect(x, 260, 120, 62, fill="#fff7ed", stroke=ORANGE),
+                _text(
+                    x + 60,
+                    285,
+                    str(targets[index]),
+                    size=17,
+                    fill=ORANGE,
+                    weight="bold",
+                ),
+                _text(x + 60, 306, target_tokens[index], size=11, fill=ORANGE),
+                _line(x + 60, 167, x + 60, 260, color=MUTED, marker=True),
+            ]
+        )
+    content.append(
+        _text(
+            380,
+            365,
+            "例：输入 366 的位置，目标是 185；输入 21 的位置，目标是 2",
+            size=13,
+            fill=MUTED,
+        )
+    )
+    path.write_text(_svg(760, 390, content), encoding="utf-8")
+
+
+def render_loss_gradient(path: Path) -> None:
+    """Draw the forward loss and the p-onehot backward gradient."""
+    content: list[str] = [
+        _text(380, 30, "交叉熵反向：p − onehot", size=22, weight="bold"),
+        _text(
+            380,
+            54,
+            "目标 y=0 时的 1×3 例子；前向是 loss，反向是 logits 的梯度",
+            size=14,
+            fill=MUTED,
+        ),
+    ]
+
+    def box(
+        x: float, y: float, width: float, height: float, lines: list[str], color: str
+    ) -> None:
+        content.append(
+            _rect(
+                x,
+                y,
+                width,
+                height,
+                fill="#eff6ff" if color == BLUE else "#fff7ed",
+                stroke=color,
+            )
+        )
+        for index, line in enumerate(lines):
+            content.append(
+                _text(
+                    x + width / 2,
+                    y + 24 + index * 20,
+                    line,
+                    size=14,
+                    fill=color,
+                    weight="bold" if index == 0 else "normal",
+                )
+            )
+
+    box(40, 100, 190, 58, ["logits z", "[2, 1, 0]"], BLUE)
+    box(280, 100, 190, 58, ["softmax p", "[.665, .245, .090]"], BLUE)
+    box(520, 100, 190, 58, ["loss", "−log p[0] = 0.408"], BLUE)
+    content.extend(
+        [
+            _line(230, 129, 280, 129, color=BLUE, marker=True),
+            _line(470, 129, 520, 129, color=BLUE, marker=True),
+            _text(380, 70, "前向", size=14, fill=BLUE, weight="bold"),
+            _text(380, 220, "反向", size=14, fill=ORANGE, weight="bold"),
+            _line(615, 158, 615, 250, color=ORANGE, marker=True),
+            _line(615, 250, 400, 250, color=ORANGE, marker=True),
+        ]
+    )
+    box(280, 280, 240, 58, ["onehot(0)", "[1, 0, 0]"], ORANGE)
+    box(40, 280, 190, 58, ["p − onehot(0)", "[-.335, .245, .090]"], ORANGE)
+    content.extend(
+        [
+            _line(280, 309, 230, 309, color=ORANGE, marker=True),
+            _text(
+                380,
+                370,
+                "若 N_t=2，再把每个元素除以 2；梯度形状与 logits 相同",
+                size=13,
+                fill=MUTED,
+            ),
+            _text(
+                380,
+                395,
+                "每行梯度之和为 0：正确类概率上升，其他类概率下降",
+                size=13,
+                fill=MUTED,
+            ),
+        ]
+    )
+    path.write_text(_svg(760, 415, content), encoding="utf-8")
 
 
 def render_derivative_slope(path: Path) -> None:
@@ -2078,9 +2263,18 @@ def main() -> None:
         render_gelu_curve(args.output_dir / "10-gelu-exact.svg", exact=True)
         render_gelu_phi_erf(args.output_dir / "12-gelu-phi-erf.svg")
         render_gelu_derivative(args.output_dir / "11-gelu-derivative.svg")
+    elif args.stage == 7:
+        metrics7 = load_stage2_metrics(args.metrics or DEFAULT_STAGE7_METRICS)
+        architecture = args.output_dir / "architecture-3.7.svg"
+        loss = args.output_dir / "loss-3.7.svg"
+        render_architecture_stage2(metrics7, architecture, stage=7, all_trainable=True)
+        render_loss_stage2(metrics7, loss, stage=7, max_loss=3.5, all_trainable=True)
+        render_softmax_stable(args.output_dir / "12-softmax-stable.svg")
+        render_next_token(args.output_dir / "13-next-token.svg")
+        render_loss_gradient(args.output_dir / "14-loss-gradient.svg")
     else:
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only the section 3.1-3.6 figures are implemented"
+            f"TODO 3.{args.stage}: only the section 3.1-3.7 figures are implemented"
         )
     print(f"architecture: {architecture}")
     print(f"loss: {loss}")

@@ -134,7 +134,7 @@
 |update|更新|沿负梯度方向改参数；3.2 起才出现，优化器在第 5 章|[3.2](course/ch03/3.2.md)|
 |generalization|泛化|模型在训练集之外数据上的表现；训练 loss 下降不等于泛化|[3.1](course/ch03/3.1.md)|
 |validation set|验证集|留出、不参与训练的数据，用来观察泛化；评估细节在第 11 章|[3.1](course/ch03/3.1.md)|
-|perplexity|困惑度|平均每个 token 交叉熵的指数，越小表示模型对目标 token 越不意外；3.7 正式定义|[3.7（计划）](course/ch03/index.md)|
+|perplexity|困惑度|平均每个 token 交叉熵的指数，越小表示模型对目标 token 越不意外；3.7 正式定义|[3.7](course/ch03/3.7.md)|
 |inference|推理|用固定参数产生输出，不更新参数；生成细节在第 9 章|[第 9 章（计划）](course/roadmap.md)|
 |toy stack|教学模型栈|本章用于梯度/损失检查的小模型：Embedding、Linear、LayerNorm、GELU 逐步接入；不是 TinyGPT|[3.2](course/ch03/3.2.md)|
 |stage|训练阶段|本章每节对应的训练快照；3.2 产生 stage2，3.3–3.8 从 stage2 开始；3.1 不训练|[3.2](course/ch03/3.2.md)|
@@ -168,3 +168,6 @@
 |CDF|累积分布函数|cumulative distribution function；$\Phi(x)$ 是标准正态变量小于等于 $x$ 的概率|[3.6](course/ch03/3.6.md)|
 |PDF|概率密度函数|probability density function；$\varphi(x)$ 是标准正态分布的密度|[3.6](course/ch03/3.6.md)|
 |GELU derivative|GELU 导数|精确式 $G'(x)=\Phi(x)+x\varphi(x)$|[3.6](course/ch03/3.6.md)|
+|log-sum-exp|对数求和指数|$\log\sum_j e^{z_j}$ 的数值稳定计算；softmax 的分母| [3.7](course/ch03/3.7.md)|
+|gather|按索引取值|PyTorch 的 `gather(dim, index)`，按索引从张量取元素|[3.7](course/ch03/3.7.md)|
+|next-token shift|下一 token 错位|输入 `ids[:-1]`、目标 `ids[1:]`，位置 $t$ 预测下一位|[3.7](course/ch03/3.7.md)|
