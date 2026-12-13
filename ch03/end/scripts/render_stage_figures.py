@@ -825,11 +825,11 @@ def render_gelu_curve(path: Path, *, exact: bool) -> None:
 
 
 def render_gelu_phi_erf(path: Path) -> None:
-    """Draw erf(z), Phi(x) and exact GELU(x)=x Phi(x) as three stacked panels."""
+    """Draw erf, Phi, phi and exact GELU as four stacked panels."""
     content: list[str] = [
-        _text(280, 30, "erf、Φ 与 GELU 的函数图", size=22, weight="bold"),
+        _text(280, 30, "erf、Φ、φ 与 GELU 的函数图", size=22, weight="bold"),
         _text(
-            280, 54, "erf(z) → Φ(x)=½(1+erf(x/√2)) → GELU(x)=xΦ(x)", size=13, fill=MUTED
+            280, 54, "erf(z) → Φ(x)；φ=Φ′；GELU(x)=xΦ(x)", size=13, fill=MUTED
         ),
     ]
 
@@ -909,7 +909,18 @@ def render_gelu_phi_erf(path: Path) -> None:
     )
     panel(
         top=534,
-        bottom=714,
+        bottom=674,
+        y_min=-0.02,
+        y_max=0.45,
+        y_ticks=(0, 0.2, 0.4),
+        function=lambda x: math.exp(-0.5 * x * x) / math.sqrt(2.0 * math.pi),
+        title="φ(x)：标准正态 PDF",
+        y_label="φ(x)",
+        x_label="x",
+    )
+    panel(
+        top=756,
+        bottom=936,
         y_min=-0.5,
         y_max=4.2,
         y_ticks=(0, 1, 2, 3, 4),
@@ -921,13 +932,13 @@ def render_gelu_phi_erf(path: Path) -> None:
     content.append(
         _text(
             280,
-            750,
-            "三个面板使用相同的横轴范围；橙色点都在自变量 0 处",
+            1000,
+            "四个面板使用相同的横轴范围；橙色点都在自变量 0 处",
             size=12,
             fill=MUTED,
         )
     )
-    path.write_text(_svg(560, 770, content), encoding="utf-8")
+    path.write_text(_svg(560, 1020, content), encoding="utf-8")
 
 
 def render_gelu_derivative(path: Path) -> None:
