@@ -149,4 +149,7 @@ $h$ 在导数定义里趋于 0，在有限差分里取固定的 $10^{-6}$；它�
 |$V$|词表大小|512|`logits.shape[-1]`|[3.7](course/ch03/3.7.md)|
 |$N_t$|参与平均的目标位置数|7（stage7）或 5/4（序列检查）|`targets.numel()`|[3.7](course/ch03/3.7.md)|
 |$p$|softmax 概率|与 logits 同形状|`probabilities`|[3.7](course/ch03/3.7.md)|
+|$S$|softmax 分母|$\sum_k e^{z_k}$|`S`|[3.7](course/ch03/3.7.md)|
+|$J$|softmax 雅可比|$V\times V$|`J`|[3.7](course/ch03/3.7.md)|
+|$\delta_{ij}$|克罗内克 delta|$i=j$ 时为 1|`—`|[3.7](course/ch03/3.7.md)|
 |$\operatorname{PPL}$|困惑度|$e^L$|`torch.exp(loss)`|[3.7](course/ch03/3.7.md)|

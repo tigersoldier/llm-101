@@ -171,3 +171,5 @@
 |log-sum-exp|对数求和指数|$\log\sum_j e^{z_j}$ 的数值稳定计算；softmax 的分母| [3.7](course/ch03/3.7.md)|
 |gather|按索引取值|PyTorch 的 `gather(dim, index)`，按索引从张量取元素|[3.7](course/ch03/3.7.md)|
 |next-token shift|下一 token 错位|输入 `ids[:-1]`、目标 `ids[1:]`，位置 $t$ 预测下一位|[3.7](course/ch03/3.7.md)|
+|Jacobian|雅可比矩阵|多元向量函数的全部一阶偏导；softmax 的是 $J_{ij}=p_i(\delta_{ij}-p_j)$|[3.7](course/ch03/3.7.md)|
+|Kronecker delta|克罗内克 delta|$\delta_{ij}=1$ 当 $i=j$，否则为 0|[3.7](course/ch03/3.7.md)|
