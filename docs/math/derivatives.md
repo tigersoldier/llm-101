@@ -96,6 +96,144 @@ $$
 
 梯度指向函数上升最快的方向；沿负梯度走，函数下降最快。训练时把 loss 当函数、把参数当变量，就是在这个意义上使用梯度。方向的具体约定见 [3.2](../course/ch03/3.2.md)。
 
+## 向量函数的导数：雅可比矩阵
+
+前面的函数输出一个数。softmax 不一样：输入是一个向量 $z$，输出也是一个向量 $p$。这种“向量进、向量出”的函数，导数不再是一个数，而是一张表。
+
+设函数
+
+<div class="math-scroll" markdown="1">
+
+$$
+f(x)=
+\begin{bmatrix}
+f_1(x_1,\dots,x_n)\\
+\vdots\\
+f_m(x_1,\dots,x_n)
+\end{bmatrix},
+\qquad
+x=
+\begin{bmatrix}
+x_1\\
+\vdots\\
+x_n
+\end{bmatrix}.
+$$
+
+</div>
+
+它有 $n$ 个输入、$m$ 个输出。每个输出 $f_i$ 都可以对每个输入 $x_j$ 求偏导，把这些偏导排成 $m\times n$ 的矩阵，就是雅可比矩阵（Jacobian）：
+
+<div class="math-scroll" markdown="1">
+
+$$
+J=
+\begin{bmatrix}
+\dfrac{\partial f_1}{\partial x_1}&\cdots&\dfrac{\partial f_1}{\partial x_n}\\
+\vdots&\ddots&\vdots\\
+\dfrac{\partial f_m}{\partial x_1}&\cdots&\dfrac{\partial f_m}{\partial x_n}
+\end{bmatrix},
+\qquad
+J_{ij}=\frac{\partial f_i}{\partial x_j}.
+$$
+
+</div>
+
+记法是“分子里的输出索引 $i$ 在行，分母里的输入索引 $j$ 在列”。所以：
+
+- 第 $i$ 行是第 $i$ 个输出的梯度；
+- 第 $j$ 列是“只改变第 $j$ 个输入时，所有输出分别怎么变”。
+
+它和一元导数的关系是线性近似：
+
+<div class="math-scroll" markdown="1">
+
+$$
+f(x+\Delta x)\approx f(x)+J\Delta x.
+$$
+
+</div>
+
+一元函数里 $f(x+\Delta x)\approx f(x)+f'(x)\Delta x$；到了多变量，$f'(x)$ 变成了矩阵 $J$，乘法代替了数乘。
+
+如果输出只有一个数（$m=1$），$J$ 只有一行，就是梯度的转置：
+
+<div class="math-scroll" markdown="1">
+
+$$
+J=
+\begin{bmatrix}
+\dfrac{\partial f}{\partial x_1}&\cdots&\dfrac{\partial f}{\partial x_n}
+\end{bmatrix}.
+$$
+
+</div>
+
+例如
+
+<div class="math-scroll" markdown="1">
+
+$$
+f(x,y)=
+\begin{bmatrix}
+x^2y\\
+\sin x
+\end{bmatrix},
+$$
+
+</div>
+
+它的雅可比是
+
+<div class="math-scroll" markdown="1">
+
+$$
+J=
+\begin{bmatrix}
+2xy & x^2\\
+\cos x & 0
+\end{bmatrix}.
+$$
+
+</div>
+
+第一行是第一个输出对 $(x,y)$ 的梯度，第二行是第二个输出的梯度。
+
+softmax 就是一个 $V$ 进、$V$ 出的函数。3.7 推出的
+
+<div class="math-scroll" markdown="1">
+
+$$
+J_{ij}=\frac{\partial p_i}{\partial z_j}
+=p_i(\delta_{ij}-p_j)
+$$
+
+</div>
+
+就是它的雅可比矩阵，矩阵形式是
+
+<div class="math-scroll" markdown="1">
+
+$$
+J=\operatorname{diag}(p)-pp^{\mathsf T}.
+$$
+
+</div>
+
+它是一个 $V\times V$ 的矩阵。实际训练时不会真的构造这个矩阵：交叉熵把上游梯度压成一个向量，代进 $J$ 后正好化简成 $p-\operatorname{onehot}(y)$。雅可比矩阵在这里的作用是解释“为什么所有 logits 都会收到梯度”，而不是要求把 $V^2$ 个数都算出来。
+
+链式法则也可以写成雅可比矩阵相乘。若 $h(x)=g(f(x))$，则
+
+<div class="math-scroll" markdown="1">
+
+$$
+J_h=J_gJ_f.
+$$
+
+</div>
+
+对一个标量 loss $L$，最后要的是梯度向量，可以只算“上游梯度 × 雅可比”的向量—雅可比乘积，不必显式保存整个矩阵。这就是反向传播在实现上节省内存的原因。
+
 ## 微分：线性近似
 
 导数描述“变化率”，微分描述“变化量”。对一元函数，微分写成
