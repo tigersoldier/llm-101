@@ -53,7 +53,7 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 
 参数量：3.2–3.4 为 25,632（Embedding 8,192 + 隐藏 Linear 544 + 输出 Linear 16,896）；3.5 起加 LayerNorm 32，总计 25,664；GELU 没有参数。3.1 评估的是第 2 章 `TinyGPT`（12,928 参数），不计入 toy stack。训练协议：全批量 7 对、平均交叉熵、固定步长 0.1、最小 SGD、seed 7；3.2–3.6 用临时平均交叉熵，3.7 换成稳定 `softmax_cross_entropy` 并用测试证明数值一致。优化器/训练循环的正式实现仍在第 5、6 章。
 
-3.1 有三张图：`-\log p` 函数曲线、三组 loss 对比和评估流程，不是训练曲线；3.2–3.8 每节两张 stage 图：`architecture-3.N`（冻结/可训练参数、参数量）和 `loss-3.N`（第 0 步、训练终点、起始 checkpoint）。3.5/3.6 插入新结构后第 0 步可能跳变，图注要标出。机制图另计：3.2 的标量模型/导数/偏导数/张量规则/斜率/链式/自动微分，3.3 的 `Parameter` 容器，3.4 的 Linear/Embedding，3.5 的 LayerNorm，3.6 的 GELU（erf/Φ/φ/GELU 函数图、tanh/精确对照、导数），3.7 的 softmax/next-token/损失梯度，3.8 的梯度检查。
+3.1 有三张图：$-\log p$ 函数曲线、三组 loss 对比和评估流程，不是训练曲线；3.2–3.8 每节两张 stage 图：`architecture-3.N`（冻结/可训练参数、参数量）和 `loss-3.N`（第 0 步、训练终点、起始 checkpoint）。3.5/3.6 插入新结构后第 0 步可能跳变，图注要标出。机制图另计：3.2 的标量模型/导数/偏导数/张量规则/斜率/链式/自动微分，3.3 的 `Parameter` 容器，3.4 的 Linear/Embedding，3.5 的 LayerNorm，3.6 的 GELU（erf/Φ/φ/GELU 函数图、tanh/精确对照、导数），3.7 的 softmax/next-token/损失梯度，3.8 的梯度检查。
 
 ## 小节清单
 
@@ -62,10 +62,10 @@ Embedding(512,16) → [LayerNorm(16)] → Linear(16,32) → [GELU] → Linear(32
 |3.1|[学习与 loss：怎样判断模型变好了](3.1.md)|用第 2 章随机权重、另一组随机权重和均匀预测对比 7 对上的平均 loss；从“概率越低惩罚越大、取对数防下溢、取平均可比”引入 $-\log p$；只定义目标，不训练|
 |3.2|[梯度、链式法则与有限差分](3.2.md)|先从输出层单个偏置的试探找方向，再引入导数/偏导数/梯度、链式法则、中心差分与 float64；从初始权重训练输出 Linear 200 步，保存 `stage2`|
 |3.3|[Parameter：值、梯度与清零](3.3.md)|`value`/`grad`/`zero_grad`/`numel`；梯度累加与清零；从 `stage2` 包装同一组参数继续训练 200 步，并证明与裸张量对照一致|
-|3.4|[Linear 与 Embedding：梯度怎样累加到参数](3.4.md)|`dX`/`dW`/`db`；批次展平；重复 token 的 `index_add_`；从 `stage2` 开始训练 Embedding + 两个 Linear，保存 `stage4`|
+|3.4|[Linear 与 Embedding：梯度怎样累加到参数](3.4.md)|$dX$/$dW$/$db$；批次展平；重复 token 的 `index_add_`；从 `stage2` 开始训练 Embedding + 两个 Linear，保存 `stage4`|
 |3.5|[LayerNorm 的反向](3.5.md)|均值/方差耦合、两个修正项、`dgain`/`dbias`；从 `stage2` 插入 LayerNorm 并训练 200 步，保存 `stage5`|
 |3.6|[GELU：从 tanh 近似到精确式](3.6.md)|精确 `erf` 形式与导数；与第 1 章 tanh 近似的输出差异；从 `stage2` 插入 LayerNorm+GELU 并训练 200 步，保存 `stage6`|
-|3.7|[Softmax 交叉熵与 next-token 目标](3.7.md)|稳定 softmax、交叉熵、`(p - onehot) / N_t`、shift、逐位置 loss、平均 loss 与 PPL；从 `stage2` 换成稳定 CE 并训练 200 步，保存 `stage7`|
+|3.7|[Softmax 交叉熵与 next-token 目标](3.7.md)|稳定 softmax、交叉熵、$(p-\operatorname{onehot})/N_t$、shift、逐位置 loss、平均 loss 与 PPL；从 `stage2` 换成稳定 CE 并训练 200 步，保存 `stage7`|
 |3.8|[梯度检查、全章验收与交接](3.8.md)|统一有限差分检查、常见错误、从 `stage2` 最终训练 400 步、全量测试与第 4 章交接|
 
 8 个小节均已上线。
