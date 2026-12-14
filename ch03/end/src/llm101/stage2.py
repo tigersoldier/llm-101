@@ -53,13 +53,20 @@ class ToyStack:
         seed: int = SEED,
         use_layer_norm: bool = False,
         use_gelu: bool = False,
+        dtype: torch.dtype = torch.float32,
     ) -> None:
         generator = torch.Generator().manual_seed(seed)
-        self.embedding = Embedding(VOCAB_SIZE, MODEL_WIDTH, generator=generator)
-        self.norm: LayerNorm | None = LayerNorm(MODEL_WIDTH) if use_layer_norm else None
-        self.hidden = Linear(MODEL_WIDTH, HIDDEN_WIDTH, generator=generator)
+        self.embedding = Embedding(
+            VOCAB_SIZE, MODEL_WIDTH, generator=generator, dtype=dtype
+        )
+        self.norm: LayerNorm | None = (
+            LayerNorm(MODEL_WIDTH, dtype=dtype) if use_layer_norm else None
+        )
+        self.hidden = Linear(
+            MODEL_WIDTH, HIDDEN_WIDTH, generator=generator, dtype=dtype
+        )
         self.gelu: GELU | None = GELU() if use_gelu else None
-        self.output = Linear(HIDDEN_WIDTH, VOCAB_SIZE, generator=generator)
+        self.output = Linear(HIDDEN_WIDTH, VOCAB_SIZE, generator=generator, dtype=dtype)
 
     def hidden_activations(self, last_ids: torch.Tensor) -> torch.Tensor:
         """Return the frozen hidden activations for the last-token ids."""
@@ -333,6 +340,16 @@ def train_stage_seven(
     return model, history
 
 
+def train_stage_eight(
+    *,
+    checkpoint: str | Path,
+    steps: int = 400,
+    step_size: float = DEFAULT_STEP_SIZE,
+) -> tuple[ToyStack, list[Stage2Metrics]]:
+    """Run the same stage-7 stack for the chapter's final 400-step training."""
+    return train_stage_seven(checkpoint=checkpoint, steps=steps, step_size=step_size)
+
+
 def save_checkpoint(
     path: str | Path,
     model: ToyStack,
@@ -369,6 +386,7 @@ def load_checkpoint(
     expected_stage: int | None = 2,
     use_layer_norm: bool = False,
     use_gelu: bool = False,
+    dtype: torch.dtype = torch.float32,
 ) -> tuple[ToyStack, dict[str, float | int]]:
     """Restore a toy-stack checkpoint and its metadata."""
     payload = torch.load(Path(path), map_location="cpu", weights_only=True)
@@ -380,6 +398,7 @@ def load_checkpoint(
         seed=int(payload["seed"]),
         use_layer_norm=use_layer_norm,
         use_gelu=use_gelu,
+        dtype=dtype,
     )
     model.embedding.weight.value.copy_(payload["embedding"])
     model.hidden.weight.value.copy_(payload["hidden_weight"])

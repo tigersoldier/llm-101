@@ -18,6 +18,7 @@ from llm101.stage2 import (
     ToyStack,
     load_checkpoint,
     save_checkpoint,
+    train_stage_eight,
     train_stage_five,
     train_stage_four,
     train_stage_seven,
@@ -42,7 +43,9 @@ DEFAULT_STAGE6_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-
 DEFAULT_STAGE6_CHECKPOINT = PROJECT_ROOT / "artifacts" / "stages" / "stage6.pt"
 DEFAULT_STAGE7_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-7.jsonl"
 DEFAULT_STAGE7_CHECKPOINT = PROJECT_ROOT / "artifacts" / "stages" / "stage7.pt"
-REPORT_STEPS = (0, 1, 2, 5, 10, 20, 50, 100, 200)
+DEFAULT_STAGE8_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-8.jsonl"
+DEFAULT_STAGE8_CHECKPOINT = PROJECT_ROOT / "artifacts" / "stages" / "stage8.pt"
+REPORT_STEPS = (0, 1, 2, 5, 10, 20, 50, 100, 200, 400)
 
 
 def _line(label: str, value: object) -> None:
@@ -350,6 +353,51 @@ def run_stage_seven(
     return model, history
 
 
+def run_stage_eight(
+    *,
+    from_checkpoint: Path,
+    steps: int,
+    step_size: float,
+    metrics: Path,
+    checkpoint: Path,
+) -> tuple[ToyStack, list[Stage2Metrics]]:
+    """Load stage2, run the final stable-CE training, and save stage8."""
+    model, history = train_stage_eight(
+        checkpoint=from_checkpoint,
+        steps=steps,
+        step_size=step_size,
+    )
+    write_stage2_metrics(history, metrics)
+    save_checkpoint(
+        checkpoint,
+        model,
+        step=steps,
+        step_size=step_size,
+        seed=7,
+        stage=8,
+    )
+    total = sum(parameter.numel() for parameter in model.parameters())
+    initial = history[0]
+    final = history[-1]
+    print(
+        f"stage 8 | final stable CE + all parameters | {steps} steps | "
+        f"{len(NEXT_TOKEN_PAIRS)} pairs"
+    )
+    _line("from checkpoint", _display_path(from_checkpoint))
+    _line("step size", step_size)
+    _line("total parameters", f"{total:,}")
+    _line("trainable parameters", f"{total:,}")
+    _line("frozen parameters", "0")
+    _line("initial loss", f"{initial.mean_loss:.6f}")
+    print()
+    _print_history(history)
+    print()
+    _line("final loss", f"{final.mean_loss:.6f}")
+    _line("metrics", _display_path(metrics))
+    _report_checkpoint(checkpoint, model)
+    return model, history
+
+
 def _inputs() -> torch.Tensor:
     return torch.tensor([pair[0] for pair in NEXT_TOKEN_PAIRS], dtype=torch.long)
 
@@ -357,7 +405,7 @@ def _inputs() -> torch.Tensor:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, default=2)
-    parser.add_argument("--steps", type=int, default=200)
+    parser.add_argument("--steps", type=int, default=None)
     parser.add_argument("--step-size", type=float, default=DEFAULT_STEP_SIZE)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--output", type=Path, default=None)
@@ -371,18 +419,19 @@ def main() -> None:
         parser.error(
             "section 3.1 only evaluates fixed weights; run scripts/loss_report.py"
         )
-    if args.stage not in (2, 3, 4, 5, 6, 7):
+    if args.stage not in (2, 3, 4, 5, 6, 7, 8):
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only stages 2-7 are implemented"
+            f"unsupported stage {args.stage}; implemented stages are 2-8"
         )
-    if args.steps <= 0:
+    steps = args.steps if args.steps is not None else (400 if args.stage == 8 else 200)
+    if steps <= 0:
         parser.error("--steps must be positive")
     if args.step_size <= 0:
         parser.error("--step-size must be positive")
 
     if args.stage == 2:
         run_stage_two(
-            steps=args.steps,
+            steps=steps,
             step_size=args.step_size,
             seed=args.seed,
             metrics=args.output or DEFAULT_STAGE2_METRICS,
@@ -391,7 +440,7 @@ def main() -> None:
     elif args.stage == 3:
         run_stage_three(
             from_checkpoint=args.from_checkpoint,
-            steps=args.steps,
+            steps=steps,
             step_size=args.step_size,
             metrics=args.output or DEFAULT_STAGE3_METRICS,
             checkpoint=args.checkpoint or DEFAULT_STAGE3_CHECKPOINT,
@@ -399,7 +448,7 @@ def main() -> None:
     elif args.stage == 4:
         run_stage_four(
             from_checkpoint=args.from_checkpoint,
-            steps=args.steps,
+            steps=steps,
             step_size=args.step_size,
             metrics=args.output or DEFAULT_STAGE4_METRICS,
             checkpoint=args.checkpoint or DEFAULT_STAGE4_CHECKPOINT,
@@ -407,7 +456,7 @@ def main() -> None:
     elif args.stage == 5:
         run_stage_five(
             from_checkpoint=args.from_checkpoint,
-            steps=args.steps,
+            steps=steps,
             step_size=args.step_size,
             metrics=args.output or DEFAULT_STAGE5_METRICS,
             checkpoint=args.checkpoint or DEFAULT_STAGE5_CHECKPOINT,
@@ -415,18 +464,26 @@ def main() -> None:
     elif args.stage == 6:
         run_stage_six(
             from_checkpoint=args.from_checkpoint,
-            steps=args.steps,
+            steps=steps,
             step_size=args.step_size,
             metrics=args.output or DEFAULT_STAGE6_METRICS,
             checkpoint=args.checkpoint or DEFAULT_STAGE6_CHECKPOINT,
         )
-    else:
+    elif args.stage == 7:
         run_stage_seven(
             from_checkpoint=args.from_checkpoint,
-            steps=args.steps,
+            steps=steps,
             step_size=args.step_size,
             metrics=args.output or DEFAULT_STAGE7_METRICS,
             checkpoint=args.checkpoint or DEFAULT_STAGE7_CHECKPOINT,
+        )
+    else:
+        run_stage_eight(
+            from_checkpoint=args.from_checkpoint,
+            steps=steps,
+            step_size=args.step_size,
+            metrics=args.output or DEFAULT_STAGE8_METRICS,
+            checkpoint=args.checkpoint or DEFAULT_STAGE8_CHECKPOINT,
         )
 
 

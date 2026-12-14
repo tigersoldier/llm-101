@@ -147,7 +147,7 @@
 |finite difference|有限差分|用两次函数值估计导数；中心差分误差通常为 $O(h^2)$|[3.2](course/ch03/3.2.md)|
 |central difference|中心差分|$(f(x+h)-f(x-h))/(2h)$，两侧都取，误差比前向差分小|[3.2](course/ch03/3.2.md)|
 |relative error|相对误差|$\lvert a-n\rvert/(\lvert a\rvert+\lvert n\rvert+10^{-12})$，用于比较不同尺度的梯度|[3.2](course/ch03/3.2.md)|
-|gradient check|梯度检查|用有限差分独立验证解析梯度；不是训练算法|[3.2](course/ch03/3.2.md)|
+|gradient check|梯度检查|用有限差分独立验证解析梯度；不是训练算法|[3.2](course/ch03/3.2.md)、[3.8](course/ch03/3.8.md)|
 |numerical differentiation|数值微分|只扰动输入、用函数值估计导数，例如有限差分|[3.2](course/ch03/3.2.md)|
 |symbolic differentiation|符号微分|对公式本身用求导规则生成新公式|[3.2](course/ch03/3.2.md)|
 |automatic differentiation|自动微分|沿计算图记录局部导数，再用链式法则反向累积|[3.2](course/ch03/3.2.md)|

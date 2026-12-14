@@ -20,6 +20,7 @@ DEFAULT_STAGE4_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-
 DEFAULT_STAGE5_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-5.jsonl"
 DEFAULT_STAGE6_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-6.jsonl"
 DEFAULT_STAGE7_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-7.jsonl"
+DEFAULT_STAGE8_METRICS = PROJECT_ROOT / "artifacts" / "stages" / "metrics-stage-8.jsonl"
 DEFAULT_OUTPUT_DIR = REPOSITORY_ROOT / "docs" / "assets" / "ch03"
 
 INK = "#1f2937"
@@ -180,8 +181,10 @@ def render_architecture_stage2(
         title = "3.5 的 toy stack：插入 LayerNorm，全部参数可训练"
     elif stage == 6:
         title = "3.6 的 toy stack：插入 LayerNorm 和 GELU，全部参数可训练"
-    else:
+    elif stage == 7:
         title = "3.7 的 toy stack：稳定 CE，全部参数可训练"
+    else:
+        title = "3.8 的 toy stack：最终训练，全部参数可训练"
     content: list[str] = [_text(CENTER_X, 42, title, size=24, weight="bold")]
 
     top = 78.0
@@ -237,7 +240,7 @@ def render_architecture_stage2(
         ]
     )
 
-    if stage in (5, 6, 7):
+    if stage in (5, 6, 7, 8):
         content.append(_down_arrow(top + height))
         top += height + STAGE_ARROW
         sizes, gaps = [18, 16, 15], [30.0, 24.0]
@@ -309,7 +312,7 @@ def render_architecture_stage2(
         ]
     )
 
-    if stage in (6, 7):
+    if stage in (6, 7, 8):
         content.append(_down_arrow(top + height))
         top += height + STAGE_ARROW
         sizes, gaps = [18, 16, 15], [30.0, 24.0]
@@ -366,7 +369,7 @@ def render_architecture_stage2(
     )
 
     footer = top + height + 34.0
-    if stage in (5, 6, 7):
+    if stage in (5, 6, 7, 8):
         footer_text = "总参数 25,664 · 可训练 25,664 · 冻结 0"
     elif all_trainable:
         footer_text = "总参数 25,632 · 可训练 25,632 · 冻结 0"
@@ -393,10 +396,12 @@ def render_loss_stage2(
     stage: int = 2,
     max_loss: float = 6.5,
     all_trainable: bool = False,
+    steps: int | None = None,
+    compare_metrics: list[Stage2Metrics] | None = None,
 ) -> None:
     """Draw the mean cross-entropy curve for a stage run."""
     left, right, top, bottom = 110.0, 820.0, 84.0, 440.0
-    max_step = max(record.step for record in metrics)
+    max_step = steps or max(record.step for record in metrics)
     plot_width = right - left
     plot_height = bottom - top
     center_x = (left + right) / 2
@@ -412,14 +417,25 @@ def render_loss_stage2(
             center_x,
             38,
             (
-                f"stage {stage} 全部参数 200 步训练的平均交叉熵"
+                f"stage {stage} 全部参数 {max_step} 步训练的平均交叉熵"
                 if all_trainable
-                else f"stage {stage} 输出层 200 步训练的平均交叉熵"
+                else f"stage {stage} 输出层 {max_step} 步训练的平均交叉熵"
             ),
             size=24,
             weight="bold",
         ),
-        _text(820, 68, "蓝线：平均交叉熵", size=15, fill=MUTED, anchor="end"),
+        _text(
+            820,
+            68,
+            (
+                f"蓝线：stage {stage}（{max_step} 步） · 前 200 步同 stage {stage - 1}"
+                if compare_metrics
+                else "蓝线：平均交叉熵"
+            ),
+            size=15,
+            fill=MUTED,
+            anchor="end",
+        ),
     ]
     for loss in range(int(max_loss) + 1):
         y = y_of(loss)
@@ -427,7 +443,7 @@ def render_loss_stage2(
         content.append(
             _text(left - 14, y + 5, f"{loss:.0f}", size=14, fill=MUTED, anchor="end")
         )
-    for step in (0, 50, 100, 150, 200):
+    for step in (round(max_step * index / 4) for index in range(5)):
         x = x_of(step)
         content.append(_line(x, top, x, bottom, color="#e2e8f0", width=1.0))
         content.append(_text(x, bottom + 26, str(step), size=14, fill=MUTED))
@@ -467,7 +483,7 @@ def render_loss_stage2(
                     if final.mean_loss < 0.5
                     else y_of(final.mean_loss) + 38
                 ),
-                f"200 步 {final.mean_loss:.3f}",
+                f"{max_step} 步 {final.mean_loss:.3f}",
                 size=15,
                 fill=BLUE,
                 anchor="end",
@@ -475,6 +491,143 @@ def render_loss_stage2(
         ]
     )
     path.write_text(_svg(900, 540, content), encoding="utf-8")
+
+
+def render_gradient_check(path: Path) -> None:
+    """Draw the two-path gradient check: numeric and analytic."""
+    content: list[str] = [
+        _text(430, 36, "梯度检查：解析梯度与数值梯度对照", size=24, weight="bold"),
+        _text(
+            430,
+            64,
+            "橙色：数值差分路径；蓝色：解析梯度路径；灰色：共享节点",
+            size=15,
+            fill=MUTED,
+        ),
+        _text(
+            430,
+            88,
+            "一次只扰动一个标量；float64；h=1e-6",
+            size=15,
+            fill=MUTED,
+        ),
+    ]
+
+    def box(
+        x: float,
+        y: float,
+        width: float,
+        height: float,
+        title: str,
+        lines: tuple[str, ...],
+        *,
+        color: str = BLUE,
+        fill: str = "#eff6ff",
+    ) -> None:
+        content.append(_rect(x, y, width, height, fill=fill, stroke=color))
+        content.append(
+            _text(x + width / 2, y + 27, title, size=17, fill=color, weight="bold")
+        )
+        for index, line in enumerate(lines):
+            content.append(
+                _text(x + width / 2, y + 51 + index * 22, line, size=14, fill=color)
+            )
+
+    box(
+        250,
+        112,
+        360,
+        66,
+        "参数 θ",
+        ("取一个标量；其余元素不变",),
+        color=MUTED,
+        fill=PANEL,
+    )
+    # Split the parameter into the two independent paths.
+    content.extend(
+        [
+            _line(430, 178, 430, 194, color=MUTED),
+            _line(250, 194, 610, 194, color=MUTED),
+            _line(250, 194, 250, 218, color=ORANGE, marker=True, marker_color=ORANGE),
+            _line(610, 194, 610, 218, color=BLUE, marker=True),
+        ]
+    )
+
+    box(
+        120,
+        218,
+        260,
+        110,
+        "数值路径",
+        ("参数上下扰动 h", "重算两次 loss", "中心差分得到数值梯度"),
+        color=ORANGE,
+        fill="#fff7ed",
+    )
+    box(
+        480,
+        218,
+        260,
+        110,
+        "解析路径",
+        ("真实前向 + backward", "同一个参数", "得到解析梯度"),
+        color=BLUE,
+    )
+
+    content.extend(
+        [
+            _line(250, 328, 250, 370, color=ORANGE, marker=True, marker_color=ORANGE),
+            _line(610, 328, 610, 370, color=BLUE, marker=True),
+        ]
+    )
+    box(
+        120,
+        370,
+        260,
+        88,
+        "数值梯度",
+        ("来自两个标量损失", "对每个采样元素单独计算"),
+        color=ORANGE,
+        fill="#fff7ed",
+    )
+    box(
+        480,
+        370,
+        260,
+        88,
+        "解析梯度",
+        ("来自 backward", "与反向传播同一路"),
+        color=BLUE,
+    )
+
+    # Both paths meet at one junction on the comparison's input edge.
+    content.extend(
+        [
+            _line(250, 458, 250, 500, color=ORANGE),
+            _line(610, 458, 610, 500, color=BLUE),
+            _line(250, 500, 610, 500, color=MUTED),
+            _line(430, 500, 430, 542, color=MUTED, marker=True),
+        ]
+    )
+    box(
+        190,
+        542,
+        480,
+        88,
+        "比较",
+        ("误差在容差内则通过", "失败时回到对应层的反向检查"),
+        color=MUTED,
+        fill=PANEL,
+    )
+    content.append(
+        _text(
+            430,
+            684,
+            "每个参数张量只抽查少量元素；逐元素全查成本太高",
+            size=14,
+            fill=MUTED,
+        )
+    )
+    path.write_text(_svg(860, 714, content), encoding="utf-8")
 
 
 def render_parameter(path: Path) -> None:
@@ -2212,9 +2365,29 @@ def main() -> None:
         render_loss_stage2(metrics7, loss, stage=7, max_loss=3.5, all_trainable=True)
         render_next_token(args.output_dir / "13-next-token.svg")
         render_loss_gradient(args.output_dir / "14-loss-gradient.svg")
+    elif args.stage == 8:
+        metrics8 = load_stage2_metrics(args.metrics or DEFAULT_STAGE8_METRICS)
+        metrics7 = (
+            load_stage2_metrics(DEFAULT_STAGE7_METRICS)
+            if DEFAULT_STAGE7_METRICS.exists()
+            else None
+        )
+        architecture = args.output_dir / "architecture-3.8.svg"
+        loss = args.output_dir / "loss-3.8.svg"
+        render_architecture_stage2(metrics8, architecture, stage=8, all_trainable=True)
+        render_loss_stage2(
+            metrics8,
+            loss,
+            stage=8,
+            max_loss=3.5,
+            all_trainable=True,
+            steps=400,
+            compare_metrics=metrics7,
+        )
+        render_gradient_check(args.output_dir / "16-gradient-check.svg")
     else:
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only the section 3.1-3.7 figures are implemented"
+            f"unsupported stage {args.stage}; implemented figure stages are 1-8"
         )
     print(f"architecture: {architecture}")
     print(f"loss: {loss}")

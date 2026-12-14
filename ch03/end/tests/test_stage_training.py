@@ -13,6 +13,7 @@ from llm101.stage2 import (
     ToyStack,
     load_checkpoint,
     save_checkpoint,
+    train_stage_eight,
     train_stage_five,
     train_stage_four,
     train_stage_seven,
@@ -401,6 +402,52 @@ def test_stage7_uses_stable_ce_and_round_trips(tmp_path: Path) -> None:
     )
     inputs, _ = pair_tensors()
     torch.testing.assert_close(restored.forward(inputs), stage7_model.forward(inputs))
+    assert metadata["step"] == 5
+
+
+def test_stage8_final_training_round_trips(tmp_path: Path) -> None:
+    """Stage 8 uses the same stack and stable CE for its longer final run."""
+    stage2_model, _ = train_stage_two(steps=3, step_size=0.1)
+    stage2_path = tmp_path / "stage2.pt"
+    save_checkpoint(
+        stage2_path,
+        stage2_model,
+        step=3,
+        step_size=0.1,
+        seed=7,
+        stage=2,
+    )
+
+    stage8_model, history = train_stage_eight(
+        checkpoint=stage2_path,
+        steps=5,
+        step_size=0.1,
+    )
+
+    assert stage8_model.norm is not None
+    assert stage8_model.gelu is not None
+    assert sum(parameter.numel() for parameter in stage8_model.parameters()) == 25_664
+    assert history[-1].mean_loss < history[0].mean_loss
+    assert torch.count_nonzero(stage8_model.embedding.weight.grad) > 0
+    assert torch.count_nonzero(stage8_model.output.weight.grad) > 0
+
+    stage8_path = tmp_path / "stage8.pt"
+    save_checkpoint(
+        stage8_path,
+        stage8_model,
+        step=5,
+        step_size=0.1,
+        seed=7,
+        stage=8,
+    )
+    restored, metadata = load_checkpoint(
+        stage8_path,
+        expected_stage=8,
+        use_layer_norm=True,
+        use_gelu=True,
+    )
+    inputs, _ = pair_tensors()
+    torch.testing.assert_close(restored.forward(inputs), stage8_model.forward(inputs))
     assert metadata["step"] == 5
 
 

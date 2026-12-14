@@ -9,6 +9,9 @@ import torch
 
 from llm101.gradcheck import finite_difference, relative_error
 from llm101.layers import GELU, Embedding, LayerNorm, Linear
+from llm101.losses import softmax_cross_entropy
+from llm101.next_token import pair_tensors
+from llm101.stage2 import ToyStack
 
 
 def test_finite_difference_matches_analytic() -> None:
@@ -369,3 +372,47 @@ def test_finite_difference_rejects_bad_inputs() -> None:
         finite_difference(torch.tensor([1, 2]), lambda: torch.tensor(0.0))
     with pytest.raises(ValueError, match="positive"):
         finite_difference(torch.tensor(1.0), lambda: torch.tensor(0.0), h=0.0)
+
+
+def test_toy_stack_sampled_gradients_match_finite_differences() -> None:
+    """The full LN+GELU stack's sampled gradients match float64 differences."""
+    model = ToyStack(
+        seed=7,
+        use_layer_norm=True,
+        use_gelu=True,
+        dtype=torch.float64,
+    )
+    inputs, targets = pair_tensors()
+
+    def loss_value() -> torch.Tensor:
+        loss, _ = softmax_cross_entropy(model.forward(inputs), targets)
+        return loss
+
+    for parameter in model.parameters():
+        parameter.zero_grad()
+    _, grad_logits = softmax_cross_entropy(model.forward(inputs), targets)
+    grad_hidden = model.output.backward(grad_logits)
+    assert model.gelu is not None
+    grad_hidden = model.gelu.backward(grad_hidden)
+    grad_embedded = model.hidden.backward(grad_hidden)
+    assert model.norm is not None
+    grad_embedded = model.norm.backward(grad_embedded)
+    model.embedding.backward(grad_embedded)
+
+    samples = (
+        ("embedding", model.embedding.weight, 366 * model.embedding.embedding_dim),
+        ("norm gain", model.norm.gain, 0),
+        ("norm bias", model.norm.bias, 0),
+        ("hidden weight", model.hidden.weight, 0),
+        ("hidden bias", model.hidden.bias, 0),
+        ("output weight", model.output.weight, 0),
+        ("output bias", model.output.bias, 0),
+    )
+    errors: list[float] = []
+    for _, parameter, index in samples:
+        element = parameter.value.reshape(-1)[index : index + 1]
+        numerical = finite_difference(element, loss_value)
+        analytical = parameter.grad.reshape(-1)[index : index + 1]
+        errors.append(float(relative_error(analytical, numerical).max().item()))
+
+    assert max(errors) < 1e-5

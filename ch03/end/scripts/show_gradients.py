@@ -287,7 +287,9 @@ def _sequence_report(model: ToyStack, ids: list[int], label: str) -> None:
     targets = torch.tensor([ids[1:]], dtype=torch.long)
     logits = model.forward_sequence(input_ids)
     probabilities = softmax(logits).reshape(-1, logits.shape[-1])
-    target_probabilities = probabilities.gather(1, targets.reshape(-1)[:, None]).squeeze(1)
+    target_probabilities = probabilities.gather(
+        1, targets.reshape(-1)[:, None]
+    ).squeeze(1)
     per_position = -torch.log(target_probabilities)
     loss, _ = softmax_cross_entropy(logits, targets)
     _line(f"{label} per-position", [round(float(value), 6) for value in per_position])
@@ -426,6 +428,81 @@ def _parameter_counts() -> None:
     _line("toy stack", f"{sum(parameter.numel() for parameter in toy_parameters):,}")
 
 
+def _toy_stack_check() -> None:
+    """Check sampled full-stack gradients in float64."""
+    print("\nfull toy stack: sampled gradients (float64)")
+    model = ToyStack(
+        seed=7,
+        use_layer_norm=True,
+        use_gelu=True,
+        dtype=torch.float64,
+    )
+    inputs, targets = pair_tensors()
+
+    def loss_value() -> torch.Tensor:
+        loss, _ = softmax_cross_entropy(model.forward(inputs), targets)
+        return loss
+
+    for parameter in model.parameters():
+        parameter.zero_grad()
+    _, grad_logits = softmax_cross_entropy(model.forward(inputs), targets)
+    grad_hidden = model.output.backward(grad_logits)
+    assert model.gelu is not None
+    grad_hidden = model.gelu.backward(grad_hidden)
+    grad_embedded = model.hidden.backward(grad_hidden)
+    assert model.norm is not None
+    grad_embedded = model.norm.backward(grad_embedded)
+    model.embedding.backward(grad_embedded)
+
+    samples = (
+        (
+            "embedding[366,0]",
+            model.embedding.weight,
+            366 * model.embedding.embedding_dim,
+        ),
+        ("norm gain[0]", model.norm.gain, 0),
+        ("norm bias[0]", model.norm.bias, 0),
+        ("hidden weight[0,0]", model.hidden.weight, 0),
+        ("hidden bias[0]", model.hidden.bias, 0),
+        ("output weight[0,0]", model.output.weight, 0),
+        ("output bias[0]", model.output.bias, 0),
+    )
+    errors: list[float] = []
+    for label, parameter, index in samples:
+        element = parameter.value.reshape(-1)[index : index + 1]
+        numerical = finite_difference(element, loss_value)
+        analytical = parameter.grad.reshape(-1)[index : index + 1]
+        error = float(relative_error(analytical, numerical).max().item())
+        errors.append(error)
+        _line(
+            label,
+            f"analytic {float(analytical.item()):.9f} numeric "
+            f"{float(numerical.item()):.9f} rel {error:.3e}",
+        )
+    _line("max relative error", f"{max(errors):.3e}")
+
+
+def _stage8_report() -> None:
+    print("\nstage 8: final 400-step stable-CE training")
+    checkpoint = (
+        Path(__file__).resolve().parents[1] / "artifacts" / "stages" / "stage8.pt"
+    )
+    if checkpoint.exists():
+        model, metadata = load_checkpoint(
+            checkpoint,
+            expected_stage=8,
+            use_layer_norm=True,
+            use_gelu=True,
+        )
+        _line("checkpoint step", metadata["step"])
+    else:
+        model = ToyStack(seed=7, use_layer_norm=True, use_gelu=True)
+    _line("total parameters", f"{sum(p.numel() for p in model.parameters()):,}")
+    _sequence_report(model, [1, 366, 185, 186, 21, 2], "English")
+    _sequence_report(model, [1, 365, 184, 207, 2], "Chinese")
+    _toy_stack_check()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=int, default=2)
@@ -459,9 +536,12 @@ def main() -> None:
     elif args.stage == 7:
         print("stage 7 | stable softmax cross entropy and next-token targets")
         _stage7_report()
+    elif args.stage == 8:
+        print("stage 8 | final training and full-stack gradient check")
+        _stage8_report()
     else:
         raise NotImplementedError(
-            f"TODO 3.{args.stage}: only stages 2-7 are implemented"
+            f"unsupported stage {args.stage}; implemented stages are 2-8"
         )
 
 
