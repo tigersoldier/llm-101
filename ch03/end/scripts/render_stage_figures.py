@@ -68,7 +68,12 @@ def _line(
     marker_color: str = MUTED,
 ) -> str:
     dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
-    marker_id = "arrow-orange" if marker_color == ORANGE else "arrow"
+    if marker_color == ORANGE:
+        marker_id = "arrow-orange"
+    elif marker_color == BLUE:
+        marker_id = "arrow-blue"
+    else:
+        marker_id = "arrow"
     marker_attr = f' marker-end="url(#{marker_id})"' if marker else ""
     return (
         f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
@@ -108,12 +113,20 @@ def _svg(width: int, height: int, content: list[str]) -> str:
             'refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" '
             'fill="#ea580c"/></marker>'
         )
+    blue_marker = ""
+    if any("arrow-blue" in item for item in content):
+        blue_marker = (
+            '<marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" '
+            'refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" '
+            'fill="#2563eb"/></marker>'
+        )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}" role="img">\n'
         '<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" '
         'refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#64748b"/></marker>'
         + orange_marker
+        + blue_marker
         + "</defs>\n"
         '<rect width="100%" height="100%" fill="#ffffff"/>\n'
         + "\n".join(content)
@@ -759,7 +772,7 @@ def render_embedding_scatter(path: Path) -> None:
         _text(380, 58, "ids [1, 2, 1]；三个 dY 行散射到两行梯度", size=15, fill=MUTED),
         _text(140, 82, "位置与 dY", size=14, fill=ORANGE, weight="bold"),
         _text(
-            575, 82, "weight.grad（C=2 特征列）", size=13, fill=ORANGE, weight="bold"
+            565, 82, "weight.grad（C=2 特征列）", size=13, fill=ORANGE, weight="bold"
         ),
     ]
     positions = [
@@ -783,33 +796,63 @@ def render_embedding_scatter(path: Path) -> None:
         ("row 3", "[0, 0]"),
         ("row 4", "[0, 0]"),
     ]
+    row_top = 98.0
+    row_height = 38.0
+    content.append(_rect(440, row_top, 250, row_height * 5, fill=PANEL, stroke=BORDER))
     for index, (label, vector) in enumerate(row_values):
-        y = 98 + index * 40
+        y = row_top + index * row_height
         highlighted = label in {"row 1", "row 2"}
-        content.extend(
-            [
+        if highlighted:
+            content.append(
                 _rect(
                     440,
                     y,
                     250,
-                    34,
-                    fill="#fff7ed" if highlighted else "#f8fafc",
-                    stroke=ORANGE if highlighted else BORDER,
-                ),
-                _text(
-                    480, y + 22, label, size=14, fill=ORANGE if highlighted else MUTED
-                ),
-                _text(
-                    610, y + 22, vector, size=14, fill=ORANGE if highlighted else MUTED
-                ),
+                    row_height,
+                    fill="#fff7ed" if label == "row 1" else "#eff6ff",
+                    stroke="none",
+                )
+            )
+        first, second = vector[1:-1].split(",")
+        text_color = BLUE if label == "row 2" else ORANGE if highlighted else MUTED
+        content.extend(
+            [
+                _line(440, y, 690, y, color=BORDER, width=1.0),
+                _text(485, y + 24, label, size=14, fill=text_color),
+                _text(570, y + 24, first.strip(), size=14, fill=text_color),
+                _text(650, y + 24, second.strip(), size=14, fill=text_color),
             ]
         )
-    for tail_y, head_y in ((119, 155), (171, 195), (223, 155)):
+    content.extend(
+        [
+            _line(
+                440,
+                row_top + row_height * 5,
+                690,
+                row_top + row_height * 5,
+                color=BORDER,
+                width=1.0,
+            ),
+            _line(530, row_top, 530, row_top + row_height * 5, color=BORDER, width=1.0),
+            _line(610, row_top, 610, row_top + row_height * 5, color=BORDER, width=1.0),
+        ]
+    )
+    for tail_y, head_y, color in ((119, 155, ORANGE), (171, 193, BLUE)):
         content.append(
             _line(
-                245, tail_y, 440, head_y, color=ORANGE, marker=True, marker_color=ORANGE
+                245,
+                tail_y,
+                440,
+                head_y,
+                color=color,
+                marker=True,
+                marker_color=color,
             )
         )
+    content.append('<circle cx="357.7" cy="183.7" r="5" fill="#ffffff"/>')
+    content.append(
+        _line(245, 223, 440, 155, color=ORANGE, marker=True, marker_color=ORANGE)
+    )
     content.extend(
         [
             _text(
@@ -1189,8 +1232,8 @@ def render_next_token(path: Path) -> None:
     ]
     ids = [1, 366, 185, 186, 21]
     targets = [366, 185, 186, 21, 2]
-    tokens = ["BOS", "the cat sat", "on the", "mat", "."]
-    target_tokens = ["the cat sat", "on the", "mat", ".", "EOS"]
+    tokens = ["<bos>", "the cat sat", "on the", "ma", "t"]
+    target_tokens = ["the cat sat", "on the", "ma", "t", "<eos>"]
     for index in range(5):
         x = 55 + index * 135
         content.extend(
@@ -1266,19 +1309,20 @@ def render_loss_gradient(path: Path) -> None:
     box(520, 100, 190, 58, ["loss", "−log p[0] = 0.408"], BLUE)
     content.extend(
         [
-            _line(230, 129, 280, 129, color=BLUE, marker=True),
-            _line(470, 129, 520, 129, color=BLUE, marker=True),
+            _line(230, 129, 280, 129, color=BLUE, marker=True, marker_color=BLUE),
+            _line(470, 129, 520, 129, color=BLUE, marker=True, marker_color=BLUE),
             _text(380, 70, "前向", size=14, fill=BLUE, weight="bold"),
             _text(380, 220, "反向", size=14, fill=ORANGE, weight="bold"),
-            _line(615, 158, 615, 250, color=ORANGE, marker=True),
-            _line(615, 250, 400, 250, color=ORANGE, marker=True),
+            _line(615, 158, 615, 250, color=ORANGE),
+            _line(615, 250, 400, 250, color=ORANGE),
+            _line(400, 250, 400, 280, color=ORANGE, marker=True, marker_color=ORANGE),
         ]
     )
     box(280, 280, 240, 58, ["onehot(0)", "[1, 0, 0]"], ORANGE)
     box(40, 280, 190, 58, ["p − onehot(0)", "[-.335, .245, .090]"], ORANGE)
     content.extend(
         [
-            _line(280, 309, 230, 309, color=ORANGE, marker=True),
+            _line(280, 309, 230, 309, color=ORANGE, marker=True, marker_color=ORANGE),
             _text(
                 380,
                 370,
@@ -1577,6 +1621,8 @@ def render_tensor_matmul(path: Path) -> None:
         ),
         _text(178, 92, "dY  [1,2]", size=14, fill=BLUE, anchor="start"),
         _text(268, 92, "Wᵀ  [2,2]", size=14, fill=MUTED, anchor="start"),
+        _text(178, 172, "位置（1 行）↓", size=11, fill=MUTED, anchor="start"),
+        _text(268, 172, "特征（2 列）→", size=11, fill=MUTED, anchor="start"),
         _text(358, 92, "dX  [1,2]", size=14, fill=ORANGE, anchor="start"),
         _text(195, 222, "Xᵀ  [2,1]", size=14, fill=BLUE, anchor="start"),
         _text(252, 242, "dY  [1,2]", size=14, fill=BLUE, anchor="start"),
@@ -1585,14 +1631,14 @@ def render_tensor_matmul(path: Path) -> None:
     content.extend(
         [
             _matrix_cells(
-                178, 100, [["1", "-1"]], fill="#eff6ff", stroke=BLUE, text_fill=BLUE
+                178, 115, [["1", "-1"]], fill="#eff6ff", stroke=BLUE, text_fill=BLUE
             ),
             _text(256, 140, "×", size=22),
             _matrix_cells(268, 100, [["3", "5"], ["4", "6"]], fill=PANEL),
             _text(346, 140, "=", size=22),
             _matrix_cells(
                 358,
-                100,
+                115,
                 [["-1", "-1"]],
                 fill="#fff7ed",
                 stroke=ORANGE,
@@ -1685,11 +1731,11 @@ def render_tensor_embedding(path: Path) -> None:
     # dY[0] and dY[2] are both id=1: route them to one junction, then into dE[1].
     content.extend(
         [
-            '<polyline points="172,129 220,129 220,150 340,150 340,167" fill="none" stroke="#ea580c" stroke-width="2"/>',
-            '<polyline points="172,205 260,205 260,184 340,184 340,167" fill="none" stroke="#ea580c" stroke-width="2"/>',
-            '<line x1="340" y1="167" x2="390" y2="167" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow)"/>',
-            '<circle cx="340" cy="167" r="4" fill="#ea580c"/>',
-            '<polyline points="172,167 300,167 300,205 390,205" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow)"/>',
+            '<polyline points="172,129 220,129 220,150 390,150 390,167" fill="none" stroke="#ea580c" stroke-width="2"/>',
+            '<polyline points="172,205 260,205 260,184 390,184 390,167" fill="none" stroke="#ea580c" stroke-width="2"/>',
+            '<line x1="390" y1="184" x2="390" y2="167" stroke="#ea580c" stroke-width="2" marker-end="url(#arrow-orange)"/>',
+            '<polyline points="172,167 300,167 300,181" fill="none" stroke="#2563eb" stroke-width="2"/>',
+            '<polyline points="300,187 300,205 390,205" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>',
             _text(
                 104, 275, "dY[0] + dY[2] → dE[1]", size=14, fill=ORANGE, anchor="start"
             ),
@@ -1790,7 +1836,7 @@ def render_gradient_slope(path: Path) -> None:
 
 def render_scalar_model(path: Path) -> None:
     """Draw the one-position scalar model used to introduce the chain rule."""
-    columns = [20.0, 180.0, 370.0, 540.0, 730.0]
+    columns = [10.0, 170.0, 360.0, 550.0, 740.0]
     widths = [120.0, 150.0, 150.0, 150.0, 150.0]
     top = 120.0
     height = 84.0
