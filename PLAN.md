@@ -1,10 +1,10 @@
 # 课程重构计划：快照链
 
-记录日期：2026-11-23；最近调整：2026-12-13。状态：**第 1、2 章已完成；第 3 章 3.1–3.8 已完成；第 4–11 章按 §5 执行，本文件仍是可调整的规划草案。**
+记录日期：2026-11-23；最近调整：2026-12-18。状态：**第 1、2 章已完成；第 3 章 3.1–3.8 已完成；第 4–11 章按 §5 执行，本文件仍是可调整的规划草案。**
 
 > 本文件记录的是目前讨论的结论，不是最终决定。章节划分、目录命名、模型规模、页面形式都可能在实现过程中调整；不要把它当成不可变的规范。每次调整请同步修改相关段落，并在末尾“修订记录”追加一条，避免文档与实际代码不一致。
 
-本文件汇总目前的课程结构设想，供以后回顾。当前仓库里的 `src/`、`scripts/`、`tests/` 仍是旧的“先实现、再补文档”形态；`ch01/`、`ch02/` 已落地，`ch03/` 已落地 3.1–3.8（`start/` 脚手架、`end/` 的 loss 评估、stage 2–8 训练与图），`ch04/` … `ch11/` 待建，`final/` 由 `ch11/end` 产生。
+本文件汇总目前的课程结构设想，供以后回顾。当前仓库里的 `src/`、`scripts/`、`tests/` 仍是旧的“先实现、再补文档”形态；`ch01/`、`ch02/` 已落地，`ch03/` 已落地 3.1–3.8（`start/` 脚手架、`end/` 的 loss 评估、stage 2–8 训练与图），`ch04/` 已有章节入口、README 和 4.1–4.6 规划、代码待建，`ch05/` … `ch11/` 待建，`final/` 由 `ch11/end` 产生。
 
 ## 1. 教学目标的变化
 
@@ -568,7 +568,63 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 |`<pad>`、padding mask|推迟|真正需要补齐的章节|固定序列不补齐|本章不加|
 |`torch.nn.Parameter`、autograd|不采用|生产实践|本章手写；避免读者误用|3.3 明确区别；3.2 扩展阅读解释生产做法|
 
+## 18. 第 4 章详细设计与编排审计
+
+第 4 章当前是**规划状态**：`docs/course/ch04/index.md` 是章节入口，`ch04/README.md` 是交接说明，`ch04/sections/4.1.md`–`4.6.md` 是逐节计划；`ch04/start/`、`ch04/end/` 尚未创建。新 agent 应先读 `ch04/README.md`，再读六节计划，最后按 4.1→4.6 建代码和正文。
+
+章节页和逐节计划沿用第 2、3 章的教科书式结构：`docs/course/ch04/index.md` 先接手第 3 章（层反向已完成、真实模型仍只有前向），用一句话说明本章目标，明确这是机制章、不训练，验收标准是形状、数值正确性、接口契约和可复现性；然后给 `本章流程`、逐节目标、固定配置、cache 契约、图计划、验收、实现取舍和“不做什么”。每节计划按 `目标`、`内容安排`、`涉及代码`、`涉及图`、`验收`、`写作注意` 组织，目标用“能推导/能写出/能解释/能验证”的读者可检验表述；不强行编造度量或基线。
+
+### 小节流程与每节目标
+
+|小节|标题|本节目标与依赖|
+|---|---|---|
+|4.1|注意力反向：softmax 与 mask|从 `C = A V` 推出 `dA`/`dV`、softmax 向量—雅可比 `dS` 与 mask 零梯度；**不放缩放**|
+|4.2|缩放、多头与 Q/K/V 输出投影|4.1 的 `dS` 除以 `sqrt(d_head)` 得原始 `QKᵀ` 的梯度 `dR`，推出 `dQ`/`dK`；拆头/拼头、`out_proj`、Q/K/V 投影|
+|4.3|缓存、形状与接口|固定 `(output, cache)`、`TinyGPT` 内部缓存、`forward_with_cache`、`[T]`/`[B,T]`；必须在 block/model 之前|
+|4.4|残差与 Pre-LN 的 block 反向|两条残差、`norm1`/`norm2`、MLP up/GELU/down 的逆序反向|
+|4.5|整模型反向与绑定权重|final norm、绑定输出头、token/position embedding 梯度累加、未出现 token 和 position 批次求和|
+|4.6|有限差分、因果性与交接|tiny config 检查、模型级因果性、缓存错误、回归和第 5 章交接|
+
+调整理由：4.1 和 4.2 原来都提缩放，现统一归 4.2；4.5 的 cache/接口原在 block/整模型之后，现前移到 4.3，避免写 4.4/4.5 时猜缓存契约；4.6 增加交接，和第 3 章的收尾方式一致。
+
+符号约定：4.1 的 `scores` 指缩放并加因果 mask 后、送入 softmax 的矩阵，`dS` 是这个矩阵的梯度；4.2 先写原始分数 `R = QKᵀ` 与 `dR = dS / sqrt(d_head)`，再写 `dQ = dR K`、`dK = dRᵀ Q`，不把缩放后的梯度命名为 `dS_scaled`。
+
+### 固定契约
+
+- `MultiHeadSelfAttention.forward`、`TransformerBlock.forward` 仍返回 `(output, cache)`；`TinyGPT.forward(token_ids)` 仍只返回 logits，避免破坏第 1–3 章测试。
+- 新增 `TinyGPT.forward_with_cache(token_ids) -> (logits, cache)` 作为检查接口；`forward` 不返回 tuple。
+- attention/block/TinyGPT 的 `forward` 保存 `self._cache`；`backward` 使用最近一次前向的缓存并在 `finally` 清空；`Linear`/`LayerNorm`/`GELU` 的单槽缓存继续生效。
+- `MultiHeadSelfAttention.backward(grad_output) -> d_inputs`、`TransformerBlock.backward(grad_output) -> d_inputs`、`TinyGPT.backward(grad_logits) -> None`。
+- 绑定输出：没有独立 `output` Linear；`TinyGPT` 用 `hidden @ token_embedding.weight.T`；`parameters()` 只列一次 `token_embedding.weight`，反向同时累加输出头 `dE_out` 和输入查表梯度。
+- position embedding 前向按 `[T]` 查表并广播；批量反向先对 `B` 求和，再调用 `position_embedding.backward`。
+- 保留 `[T]` 和 `[B,T]` 输入；`MultiHeadSelfAttention`/`TransformerBlock` 的 cache 形状随输入是否带批次维变化。
+
+### 测试与落地
+
+- `ch04/start` 从 `ch03/end` 复制后删除 `stage2.py`、`next_token.py`、`loss_report.py`、stage 训练/渲染/检查脚本和对应测试；保留 `Parameter`、四层反向、稳定 CE、`gradcheck.py`、tokenizer、samples、通用测试和 `tests/data/`。`attention.py`/`model.py` 的 `backward` 改为 TODO 空壳，并新增注意力、block、整模型/绑定权重三个红测试。
+- `ch04/end` 只改 `attention.py`/`model.py` 和新增测试；不引入 stage/training/optimizer。正文页面写到 `docs/course/ch04/4.1.md`–`4.6.md`，每写完一节加入 `mkdocs.yml` 导航，并同步 `ch04/sections/4.N.md` 的状态、代码、图和验收数字。
+- tiny config 推荐 `GPTConfig(vocab_size=7, d_model=4, n_layers=2, n_heads=2, d_ff=8, max_seq_len=4)`，`B=2,T=3`，`float64`，全模型 396 个参数；注意力单元测试用 `d_model=8, n_heads=2, head_dim=4`。block/整模型检查必须记录是全参数还是采样检查及实际容差。
+- 验收：`ch04/end` 测试全绿；`ch03/end` 113 passed、`ch02/end` 73 passed、`ch01/end` 39 passed、根目录测试和 `uv run mkdocs build --strict` 不回归；图按 1400/700/390 审核。
+- 图：第 4 章不训练，不生成 stage 图；机制图为 `attention-backward.svg`、`multihead-backward.svg`、`block-backward.svg`、`tied-output.svg`，可选 `cache-contract.svg`，放 `docs/assets/ch04/`。
+
+### 概念审计
+
+|概念/组件|首次使用|判断|
+|---|---|---|
+|`dA`/`dV`/softmax 向量雅可比/`dS`|4.1|需要 3.7 的 `p−onehot` 与行和性质；4.3 之前不依赖 Q/K 投影|
+|缩放 `1/sqrt(d_head)`、`dQ`/`dK`|4.2|依赖 4.1 的 `dS`；4.1 不提前写|
+|拆头/拼头、`out_proj`/Q/K/V 投影|4.2|第 1 章前向已定义；第 3 章 `Linear.backward` 已具备|
+|`(output, cache)`、内部缓存、`TinyGPT.forward_with_cache`|4.3|block/model 反向必须先知道 cache；不能拖到 4.5|
+|Pre-LN/残差、MLP up/GELU/down|4.4|前向第 1 章已有；3.5/3.6 反向已有|
+|final norm、绑定输出头、输入/输出共享嵌入|4.5|先有 block 反向，再组装整模型；绑定权重必须单独测试|
+|有限差分、因果性|4.6|第 3 章工具和 `ch01` 因果性测试已有；本章只汇总和升级到模型级|
+|优化器/训练循环/真实语料|第 5–7 章|第 4 章只做反向，不提前实现|
+
 ## 修订记录
+
+- 2026-12-19：对齐第 4 章章节页与前三章的叙事结构：补章节开头接手/目标、`本章流程`、每节目标和 `本章的实现取舍`；明确第 4 章是机制章、无 stage 图；统一 4.1/4.2 的符号为 `dS`（softmax 输入梯度）与 `dR = dS / sqrt(d_head)`；补每节 `涉及图` 与写作流程。
+
+- 2026-12-18：补齐第 4 章交接记录：新增 `ch04/README.md`、`ch04/sections/4.1–4.6.md`、`PLAN.md` §18；调整 4.1/4.2 缩放归属，缓存/接口前移到 4.3，4.6 增加交接；明确 `TinyGPT.forward` 仍返回 logits、`forward_with_cache`、cache 生命周期和绑定输出头契约。
 
 - 2026-11-23：建立本文件，记录快照链结构、四项工程决策与十一章清单。
 - 2026-11-23：可视化改为 Python web server + 前端分离（**已废止**，见 §3.3）：服务器导入本章代码，每层一个 API，浏览器不重复计算；可视化资源只放章节目录内，`docs/` 不再复制；相应去掉 Node 对齐测试。
