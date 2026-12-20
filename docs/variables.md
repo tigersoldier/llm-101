@@ -97,7 +97,7 @@ $M$ 是“新增的 token 数”，不是“调用合并的次数”：如果两
 |$O$|stage 2 的 logits|形状 `[7, 512]`|`model.forward`|[3.2](course/ch03/3.2.md)|
 |$W_{\text{out}}$|stage 2 的输出层权重|形状 `[32, 512]`|`model.output.weight`|[3.2](course/ch03/3.2.md)|
 
-$h$ 在导数定义里趋于 0，在有限差分里取固定的 $10^{-6}$；它不是第 1 章 LayerNorm 分母里的 `eps`，也不是 1.4 节的位置向量 $h_t$ 或 1.6 节的头数 $H$。3.2 的梯度步长是 $\alpha$；$N_t$ 仍是 3.1 节的 7 个目标 token。$G$、$O$ 只用于 stage 2，避免与第 1 章的 $Z$ 和 1.3 节的 $o$ 混用。第 2 章的 $N$ 仍是 tokenizer 符号总数。
+$h$ 在导数定义里趋于 0，在有限差分里取固定的 $10^{-6}$；它不是第 1 章 LayerNorm 分母里的 `eps`，也不是 1.4 节的位置向量 $h_t$ 或 1.6 节的头数 $H$。3.2 的梯度步长是 $\alpha$；$N_t$ 仍是 3.1 节的 7 个目标 token。3.2 的 $G$、$O$ 只用于 stage 2，避免与第 1 章的 $Z$ 和 1.3 节的 $o$ 混用。第 2 章的 $N$ 仍是 tokenizer 符号总数。
 
 
 ## 第 3 章 3.3 的对象与字段
@@ -153,3 +153,17 @@ $h$ 在导数定义里趋于 0，在有限差分里取固定的 $10^{-6}$；它�
 |$J$|softmax 雅可比|$V\times V$|`J`|[3.7](course/ch03/3.7.md)|
 |$\delta_{ij}$|克罗内克 delta|$i=j$ 时为 1|`—`|[3.7](course/ch03/3.7.md)|
 |$\operatorname{PPL}$|困惑度|$e^L$|`torch.exp(loss)`|[3.7](course/ch03/3.7.md)|
+
+## 第 4 章 4.1 的短变量
+
+|符号|含义|4.1 取值/形状|代码名|首次出现|
+|---|---|---|---|---|
+|$A$|因果注意力权重（softmax 输出）|`[B,H,T,T]`；固定样例 `[2,2,3,3]`，严格上三角为 0|`cache["weights"]`|[4.1](course/ch04/4.1.md)|
+|$V$|每头的 value（`v_proj` 之后拆头）|`[B,H,T,D]`；固定样例 `[2,2,3,4]`|`cache["v"]`|[4.1](course/ch04/4.1.md)（前向见 [1.6](course/ch01/1.6.md)）|
+|$O$|上下文加权求和输出 $O = A V$|`[B,H,T,D]`；固定样例 `[2,2,3,4]`|`attended`（4.2 拼头前）|[4.1](course/ch04/4.1.md)|
+|$dO$|上下文的上游梯度|与 $O$ 同形状|`grad_context`|[4.1](course/ch04/4.1.md)|
+|$dA$|损失对注意力权重 $A$ 的梯度|与 $A$ 同形状|`grad_weights`|[4.1](course/ch04/4.1.md)|
+|$dV$|损失对 value $V$ 的梯度|与 $V$ 同形状|`grad_values`|[4.1](course/ch04/4.1.md)|
+|$dS$|对 softmax 输入的梯度|与 $A$ 同形状；严格上三角为 0|`grad_scores`|[4.1](course/ch04/4.1.md)|
+
+4.1 的 $A$ 是注意力权重，不同于 2.3 的初始码点数 $A$；$O$ 是注意力上下文输出 $O = A V$，不同于 3.2 的 stage 2 logits $O$；$dO$ 是注意力上下文的上游梯度，也不同于 3.2 的 stage 2 logits 梯度 $dO$；$dS$ 是 softmax 输入的梯度，不是 3.7 的 softmax 分母 $S$。单行推导里的 $s$、$a$、$da$ 分别是 softmax 输入、输出和上游梯度的一行，不引入新的全局量。

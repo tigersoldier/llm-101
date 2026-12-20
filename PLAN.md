@@ -1,10 +1,10 @@
 # 课程重构计划：快照链
 
-记录日期：2026-11-23；最近调整：2026-12-18。状态：**第 1、2 章已完成；第 3 章 3.1–3.8 已完成；第 4–11 章按 §5 执行，本文件仍是可调整的规划草案。**
+记录日期：2026-11-23；最近调整：2026-12-19。状态：**第 1、2 章已完成；第 3 章 3.1–3.8 已完成；第 4 章 4.1 已完成，4.2–4.6 规划中；第 4–11 章按 §5 执行，本文件仍是可调整的规划草案。**
 
 > 本文件记录的是目前讨论的结论，不是最终决定。章节划分、目录命名、模型规模、页面形式都可能在实现过程中调整；不要把它当成不可变的规范。每次调整请同步修改相关段落，并在末尾“修订记录”追加一条，避免文档与实际代码不一致。
 
-本文件汇总目前的课程结构设想，供以后回顾。当前仓库里的 `src/`、`scripts/`、`tests/` 仍是旧的“先实现、再补文档”形态；`ch01/`、`ch02/` 已落地，`ch03/` 已落地 3.1–3.8（`start/` 脚手架、`end/` 的 loss 评估、stage 2–8 训练与图），`ch04/` 已有章节入口、README 和 4.1–4.6 规划、代码待建，`ch05/` … `ch11/` 待建，`final/` 由 `ch11/end` 产生。
+本文件汇总目前的课程结构设想，供以后回顾。当前仓库里的 `src/`、`scripts/`、`tests/` 仍是旧的“先实现、再补文档”形态；`ch01/`、`ch02/` 已落地，`ch03/` 已落地 3.1–3.8（`start/` 脚手架、`end/` 的 loss 评估、stage 2–8 训练与图），`ch04/` 已有章节入口、README、4.1–4.6 规划和 4.1 的 `start/`/`end/`、正文与图，4.2–4.6 待写，`ch05/` … `ch11/` 待建，`final/` 由 `ch11/end` 产生。
 
 ## 1. 教学目标的变化
 
@@ -570,7 +570,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 ## 18. 第 4 章详细设计与编排审计
 
-第 4 章当前是**规划状态**：`docs/course/ch04/index.md` 是章节入口，`ch04/README.md` 是交接说明，`ch04/sections/4.1.md`–`4.6.md` 是逐节计划；`ch04/start/`、`ch04/end/` 尚未创建。新 agent 应先读 `ch04/README.md`，再读六节计划，最后按 4.1→4.6 建代码和正文。
+第 4 章目前 **4.1 已完成，4.2–4.6 仍为计划**：`docs/course/ch04/index.md` 是章节入口，`docs/course/ch04/4.1.md` 是已上线正文，`ch04/README.md` 是交接说明，`ch04/sections/4.1.md`–`4.6.md` 是逐节计划；`ch04/start/` 与 `ch04/end/` 已建立。新 agent 应先读 `ch04/README.md`，再读六节计划，继续按 4.2→4.6 补代码和正文。
 
 章节页和逐节计划沿用第 2、3 章的教科书式结构：`docs/course/ch04/index.md` 先接手第 3 章（层反向已完成、真实模型仍只有前向），用一句话说明本章目标，明确这是机制章、不训练，验收标准是形状、数值正确性、接口契约和可复现性；然后给 `本章流程`、逐节目标、固定配置、cache 契约、图计划、验收、实现取舍和“不做什么”。每节计划按 `目标`、`内容安排`、`涉及代码`、`涉及图`、`验收`、`写作注意` 组织，目标用“能推导/能写出/能解释/能验证”的读者可检验表述；不强行编造度量或基线。
 
@@ -578,7 +578,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 |小节|标题|本节目标与依赖|
 |---|---|---|
-|4.1|注意力反向：softmax 与 mask|从 `C = A V` 推出 `dA`/`dV`、softmax 向量—雅可比 `dS` 与 mask 零梯度；**不放缩放**|
+|4.1|注意力反向：softmax 与 mask|**已完成**：从 `O = A V` 推出 `dA`/`dV`、softmax 向量—雅可比 `dS` 与 mask 零梯度；**不放缩放**|
 |4.2|缩放、多头与 Q/K/V 输出投影|4.1 的 `dS` 除以 `sqrt(d_head)` 得原始 `QKᵀ` 的梯度 `dR`，推出 `dQ`/`dK`；拆头/拼头、`out_proj`、Q/K/V 投影|
 |4.3|缓存、形状与接口|固定 `(output, cache)`、`TinyGPT` 内部缓存、`forward_with_cache`、`[T]`/`[B,T]`；必须在 block/model 之前|
 |4.4|残差与 Pre-LN 的 block 反向|两条残差、`norm1`/`norm2`、MLP up/GELU/down 的逆序反向|
@@ -587,7 +587,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 调整理由：4.1 和 4.2 原来都提缩放，现统一归 4.2；4.5 的 cache/接口原在 block/整模型之后，现前移到 4.3，避免写 4.4/4.5 时猜缓存契约；4.6 增加交接，和第 3 章的收尾方式一致。
 
-符号约定：4.1 的 `scores` 指缩放并加因果 mask 后、送入 softmax 的矩阵，`dS` 是这个矩阵的梯度；4.2 先写原始分数 `R = QKᵀ` 与 `dR = dS / sqrt(d_head)`，再写 `dQ = dR K`、`dK = dRᵀ Q`，不把缩放后的梯度命名为 `dS_scaled`。
+符号约定：4.1 沿用第 1 章 1.6 的记号，注意力上下文输出用 `O = A V`，特征宽度保留给 `C`；`dO` 是上下文上游梯度，`dS` 是 softmax 输入（缩放并加因果 mask 后的 `scores`）的梯度。4.2 先写原始分数 `R = QKᵀ` 与 `dR = dS / sqrt(d_head)`，再写 `dQ = dR K`、`dK = dRᵀ Q`，不把缩放后的梯度命名为 `dS_scaled`。
 
 ### 固定契约
 
@@ -603,9 +603,10 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 - `ch04/start` 从 `ch03/end` 复制后删除 `stage2.py`、`next_token.py`、`loss_report.py`、stage 训练/渲染/检查脚本和对应测试；保留 `Parameter`、四层反向、稳定 CE、`gradcheck.py`、tokenizer、samples、通用测试和 `tests/data/`。`attention.py`/`model.py` 的 `backward` 改为 TODO 空壳，并新增注意力、block、整模型/绑定权重三个红测试。
 - `ch04/end` 只改 `attention.py`/`model.py` 和新增测试；不引入 stage/training/optimizer。正文页面写到 `docs/course/ch04/4.1.md`–`4.6.md`，每写完一节加入 `mkdocs.yml` 导航，并同步 `ch04/sections/4.N.md` 的状态、代码、图和验收数字。
+- 4.1 已落地：`attention.py` 新增 `softmax_backward`、`attention_context_backward`，`test_attention_backward.py` 5 项测试通过，`show_attention_backward.py` 与 `render_attention_backward.py` 完成，图 4.1-1 生成；`ch04/end` 100 passed，`ch04/start` 95 passed / 3 failed（预期 `TODO 4.1/4.2`、`4.4`、`4.5`）。
 - tiny config 推荐 `GPTConfig(vocab_size=7, d_model=4, n_layers=2, n_heads=2, d_ff=8, max_seq_len=4)`，`B=2,T=3`，`float64`，全模型 396 个参数；注意力单元测试用 `d_model=8, n_heads=2, head_dim=4`。block/整模型检查必须记录是全参数还是采样检查及实际容差。
 - 验收：`ch04/end` 测试全绿；`ch03/end` 113 passed、`ch02/end` 73 passed、`ch01/end` 39 passed、根目录测试和 `uv run mkdocs build --strict` 不回归；图按 1400/700/390 审核。
-- 图：第 4 章不训练，不生成 stage 图；机制图为 `attention-backward.svg`、`multihead-backward.svg`、`block-backward.svg`、`tied-output.svg`，可选 `cache-contract.svg`，放 `docs/assets/ch04/`。
+- 图：第 4 章不训练，不生成 stage 图；机制图为 `01-attention-backward.svg`、`multihead-backward.svg`、`block-backward.svg`、`tied-output.svg`，可选 `cache-contract.svg`，放 `docs/assets/ch04/`。
 
 ### 概念审计
 
@@ -621,6 +622,8 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 |优化器/训练循环/真实语料|第 5–7 章|第 4 章只做反向，不提前实现|
 
 ## 修订记录
+
+- 2026-12-19：完成第 4 章 4.1：新增 `docs/course/ch04/4.1.md`、`attention.py` 的 `softmax_backward`/`attention_context_backward`、`test_attention_backward.py`、示例与图生成脚本、图 4.1-1；建立 `ch04/start`/`ch04/end` 并清理第 3 章 stage 内容；同步章节入口、小节计划、变量表、术语表、导航和状态；把 4.1 的上下文符号统一为 `O`/`dO`。
 
 - 2026-12-19：对齐第 4 章章节页与前三章的叙事结构：补章节开头接手/目标、`本章流程`、每节目标和 `本章的实现取舍`；明确第 4 章是机制章、无 stage 图；统一 4.1/4.2 的符号为 `dS`（softmax 输入梯度）与 `dR = dS / sqrt(d_head)`；补每节 `涉及图` 与写作流程。
 

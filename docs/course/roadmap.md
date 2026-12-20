@@ -14,7 +14,7 @@
 |1|[看得见的 transformer](ch01/index.md)|已完成|完整前向、字符级 tokenizer、SVG 图与命令行输出；权重随机，不训练|
 |2|[真正的 tokenizer](ch02/index.md)|已完成|2.1–2.7 已上线；BPE、英中码点、联合词表、链表编码、压缩率与 OOV、模型接入与回归；建立教学语料|
 |3|[参数、层与手写梯度](ch03/index.md)|已完成（3.1–3.8）|8 个小节：学习与 loss 评估、梯度/链式法则/有限差分、`Parameter`、各层反向、稳定 CE/next-token；3.2 产生 `stage2`，3.3–3.8 从 `stage2` 训练，3.1 不训练|
-|4|[注意力、block 与整模型反向](ch04/index.md)|已规划（代码待建）|softmax 雅可比、因果 mask、多头、残差/Pre-LN、绑定权重梯度|
+|4|[注意力、block 与整模型反向](ch04/index.md)|写作中（4.1 已完成）|4.1 已完成；其余：缩放/多头与 Q/K/V/输出投影、cache 与接口、block 残差/Pre-LN、整模型与绑定权重、有限差分/因果性验收|
 |5|[优化器](ch05/index.md)|大纲|SGD、AdamW、偏差修正、weight decay、梯度裁剪、状态保存|
 |6|[训练循环](ch06/index.md)|大纲|小模型 + 教学语料，loss/perplexity、诊断指标、过拟合 sanity check|
 |7|[真实语料与最终 tokenizer](ch07/index.md)|大纲|TinyStories 中英、哈希切分、去重/配比观察、预切分 A/B/C、BPE 8192、token 流、许可|

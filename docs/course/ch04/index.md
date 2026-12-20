@@ -28,7 +28,7 @@
 反向：grad_logits → 绑定输出头（d_final_hidden、dE_out）→ final_norm → block N..1 → token/position embedding → Parameter.grad
 ```
 
-4.1 先截取 attention 中的 `C = A V` 与 softmax/mask；4.2 向左接到缩放、`Q`/`K` 和四个线性投影；4.3 固定 cache 的键、形状和清理规则，供 4.4/4.5 使用；4.4 把 attention 放回 Pre-LN block，接上残差和 MLP；4.5 把 block 循环、final norm、绑定输出头和输入/位置 embedding 接成整模型；4.6 用有限差分、因果性测试和回归测试验收。缩放只在 4.2 讲一次；4.3 必须排在 4.4/4.5 之前，避免后两节猜缓存契约。
+4.1 先截取 attention 中的 `O = A V` 与 softmax/mask；4.2 向左接到缩放、`Q`/`K` 和四个线性投影；4.3 固定 cache 的键、形状和清理规则，供 4.4/4.5 使用；4.4 把 attention 放回 Pre-LN block，接上残差和 MLP；4.5 把 block 循环、final norm、绑定输出头和输入/位置 embedding 接成整模型；4.6 用有限差分、因果性测试和回归测试验收。缩放只在 4.2 讲一次；4.3 必须排在 4.4/4.5 之前，避免后两节猜缓存契约。
 
 本章是机制章，不做训练：没有 `stage4.py`、`train_stage.py`、`architecture-4.N` 或 `loss-4.N`。每节的固定样例、形状和数值检查见下面的“固定配置与测试基线”；图只有机制图。
 
@@ -36,7 +36,7 @@
 
 |小节|标题|这一节做什么|
 |---|---|---|
-|4.1|注意力反向：softmax 与 mask|`dA`/`dV`、softmax 向量雅可比、`dS`、mask 位置零梯度；不包含缩放和多头合并|
+|4.1|[注意力反向：softmax 与 mask](4.1.md)|`dA`/`dV`、softmax 向量雅可比、`dS`、mask 位置零梯度；不包含缩放和多头合并|
 |4.2|缩放、多头与 Q/K/V 输出投影|4.1 的 `dS` 除以 `sqrt(d_head)` 得到对原始 `QKᵀ` 的梯度，再写 `dQ`/`dK`、拆头/拼头、`out_proj` 和 Q/K/V 投影的反向|
 |4.3|缓存、形状与接口|`(output, cache)` 契约、`TinyGPT` 内部缓存、缓存生命周期、`[T]`/`[B,T]` 兼容|
 |4.4|残差与 Pre-LN 的 block 反向|两条残差路径、`norm1`/`norm2`、MLP 的 up/GELU/down|
@@ -44,6 +44,8 @@
 |4.6|有限差分、因果性与交接|注意力、block、整模型的梯度检查；模型因果性；全章验收和第 5 章交接|
 
 4.3 必须放在 4.4/4.5 之前：block 和整模型的 `backward` 都依赖 cache 的键、形状和清理规则。4.1 与 4.2 的缩放只归 4.2 负责，4.1 不重复。
+
+小节页面随写作进度上线；4.1 已上线。
 
 ## 固定配置与测试基线
 
@@ -69,8 +71,8 @@
 ch04/
 ├── README.md                 # 交接总览、阅读顺序、验收
 ├── sections/                 # 4.1.md–4.6.md 逐节写作计划
-├── start/                    # 从 ch03/end 复制并裁剪；backward 空壳 + 红测试
-└── end/                      # 完成态参考实现和测试
+├── start/                    # 已建：从 ch03/end 裁剪；backward 空壳 + 3 个红测试
+└── end/                      # 4.1 已完成：softmax/context backward helper 与测试；4.2–4.6 待补
 ```
 
 - 复制后删除第 3 章专用内容：`stage2.py`、`next_token.py`、`loss_report.py`、`scripts/train_stage.py`、`scripts/show_gradients.py`、`scripts/render_stage_figures.py`、`scripts/loss_report.py`、`tests/test_stage_training.py`、`tests/test_loss_report.py`、`test_manual_gradients.py` 的 toy-stack 部分。
@@ -82,7 +84,7 @@ ch04/
 
 第 4 章是机制章，**不做 stage 训练，不生成 `architecture-4.N`/`loss-4.N`**；只画机制图，放在 `docs/assets/ch04/`，按 `docs/figures.md` 和 `llm101-figure-review` 在 1400/700/390 审核：
 
-- `attention-backward.svg`：scores → causal mask → softmax → `dA`/`dV`/`dS`；
+- `01-attention-backward.svg`：scores → causal mask → softmax → `dA`/`dV`/`dS`；
 - `multihead-backward.svg`：拆头 → 缩放/打分 → `dQ`/`dK` → 拼头 → `out_proj`；
 - `block-backward.svg`：Pre-LN block 的 attention、MLP、两条残差路径；
 - `tied-output.svg`：`token_embedding.weight` 同时接收输入查表和输出头的梯度；
