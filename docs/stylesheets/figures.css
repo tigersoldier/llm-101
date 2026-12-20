@@ -71,6 +71,19 @@
   .md-typeset .math-scroll mjx-container {
     font-size: 100% !important;
   }
+
+  .md-typeset span.arithmatex > mjx-container {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    vertical-align: middle;
+  }
+
+  .md-typeset p code,
+  .md-typeset li code {
+    overflow-wrap: anywhere;
+  }
 }
 
 
