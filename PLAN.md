@@ -578,7 +578,7 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 
 |小节|标题|本节目标与依赖|
 |---|---|---|
-|4.1|注意力反向：softmax 与 mask|**已完成**：从 `O = A V` 推出 `dA`/`dV`、softmax 向量—雅可比 `dS` 与 mask 零梯度；**不放缩放**|
+|4.1|注意力反向：softmax 与 mask|**已完成**：由 `O = A V` 复用第 3 章矩阵乘法反向得到 `dA`/`dV`，再推 softmax 向量—雅可比 `dS` 与 mask 零梯度；**不放缩放**|
 |4.2|缩放、多头与 Q/K/V 输出投影|4.1 的 `dS` 除以 `sqrt(d_head)` 得原始 `QKᵀ` 的梯度 `dR`，推出 `dQ`/`dK`；拆头/拼头、`out_proj`、Q/K/V 投影|
 |4.3|缓存、形状与接口|固定 `(output, cache)`、`TinyGPT` 内部缓存、`forward_with_cache`、`[T]`/`[B,T]`；必须在 block/model 之前|
 |4.4|残差与 Pre-LN 的 block 反向|两条残差、`norm1`/`norm2`、MLP up/GELU/down 的逆序反向|
@@ -622,6 +622,8 @@ uv run python scripts/show_placeholder.py --stage 1 "the cat sat"
 |优化器/训练循环/真实语料|第 5–7 章|第 4 章只做反向，不提前实现|
 
 ## 修订记录
+
+- 2026-12-20：简化 4.1 的 `dA`/`dV` 推导：直接复用第 3 章 3.2/3.4 的矩阵乘法反向公式，只保留 2×2 形状/转置例子和错误转置反例；同时修复手机端长行内公式导致的整页横向滚动。
 
 - 2026-12-19：完成第 4 章 4.1：新增 `docs/course/ch04/4.1.md`、`attention.py` 的 `softmax_backward`/`attention_context_backward`、`test_attention_backward.py`、示例与图生成脚本、图 4.1-1；建立 `ch04/start`/`ch04/end` 并清理第 3 章 stage 内容；同步章节入口、小节计划、变量表、术语表、导航和状态；把 4.1 的上下文符号统一为 `O`/`dO`。
 

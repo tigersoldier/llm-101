@@ -35,7 +35,7 @@
 
 |小节|标题|一句话目标|
 |---|---|---|
-|4.1|注意力反向：softmax 与 mask|**已完成**：从 `O = A V` 推出 `dA`/`dV` 和 softmax 向量—雅可比乘积 `dS`；解释并验证因果 mask 的严格上三角梯度为 0；不涉及缩放和多头合并|
+|4.1|注意力反向：softmax 与 mask|**已完成**：由 `O = A V` 复用第 3 章矩阵乘法反向得到 `dA`/`dV`，并推出 softmax 向量—雅可比乘积 `dS`；解释并验证因果掩码的严格上三角梯度为 0；不涉及缩放和多头合并|
 |4.2|缩放、多头与 Q/K/V 输出投影|从 4.1 的 `dS` 得到对原始 `QKᵀ` 的梯度，推导 `dQ`/`dK`，完成拆头/拼头、`out_proj` 和 Q/K/V 投影的反向|
 |4.3|缓存、形状与接口|固定 `(output, cache)`、`TinyGPT` 内部缓存和 `forward_with_cache` 的契约，写清缓存生命周期、错误边界和 `[T]`/`[B,T]` 形状|
 |4.4|残差与 Pre-LN 的 block 反向|把 attention 放回 Pre-LN block，完成两条残差路径、`norm1`/`norm2` 和 MLP up/GELU/down 的逆序反向|

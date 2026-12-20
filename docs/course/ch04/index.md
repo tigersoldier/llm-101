@@ -6,7 +6,7 @@
 
 ## 本章目标
 
-- 能推导并写出因果多头自注意力的反向传播：`dA`/`dV`、softmax 的向量—雅可比乘积 `dS`、mask 位置零梯度，以及缩放、`dQ`/`dK`、拆头/拼头、`out_proj` 和 Q/K/V 投影。
+- 能写出因果多头自注意力的反向传播：复用第 3 章矩阵乘法反向得到 `dA`/`dV`，推出 softmax 的向量—雅可比乘积 `dS`、mask 位置零梯度，以及缩放、`dQ`/`dK`、拆头/拼头、`out_proj` 和 Q/K/V 投影。
 - 能写出 `TransformerBlock.backward`：Pre-LN、两条残差路径和 MLP 的 `up`/GELU/`down`。
 - 能写出 `TinyGPT.backward`：final norm、绑定输出头，以及输入查表与输出投影共享同一张嵌入表时的梯度累加。
 - 能保持 `MultiHeadSelfAttention.forward`、`TransformerBlock.forward` 的 `(output, cache)` 返回契约，并解释 `TinyGPT.forward` 为什么仍只返回 logits、反向怎样使用内部缓存。
