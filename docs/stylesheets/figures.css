@@ -72,17 +72,17 @@
     font-size: 100% !important;
   }
 
-  .md-typeset span.arithmatex > mjx-container {
-    display: inline-block;
-    max-width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    vertical-align: middle;
-  }
-
   .md-typeset p code,
   .md-typeset li code {
     overflow-wrap: anywhere;
+  }
+
+  .md-typeset mjx-assistive-mml {
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
   }
 }
 
